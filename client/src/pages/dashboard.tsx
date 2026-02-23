@@ -10,7 +10,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
 export default function Dashboard() {
-  const [mode, setMode] = useState<AgentMode>("brand");
+  const [mode, setMode] = useState<AgentMode>("career");
   const [brand, setBrand] = useState<BrandType>("blackyak");
   const [personaId, setPersonaId] = useState<string | null>(null);
   const [messages, setMessages] = useState<SimMessage[]>([]);

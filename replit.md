@@ -12,7 +12,7 @@ Users can either observe AI-vs-AI automatic simulations (AI customer personas co
 - **Backend**: Express.js with mode-based agent routing
 - **RAG Pipeline**: TF-IDF text similarity search over 160 K-JOBS counseling cases (JSONL)
 - **AI**: OpenAI via Replit AI Integrations (gpt-5-mini) for all agents (client, brand, career)
-- **No database**: In-memory only, no persistent data needed
+- **Database**: PostgreSQL (Neon-backed) via Drizzle ORM for persistent conversation history
 
 ## Conversation Flow (Atlas-First Greeting)
 - First turn: Backend detects empty conversationHistory and returns atlas greeting only (client_message: null)
@@ -60,7 +60,10 @@ All agent prompts (client, brand, career) enforce these rules at the top of syst
 - `client/src/components/persona-selector.tsx` - Dynamic persona dropdown (filtered by mode + brand)
 - `client/src/components/chat-panel.tsx` - Chat interface (AI-vs-AI simulation controls)
 - `client/src/components/evaluation-dashboard.tsx` - Evaluation metrics panel
-- `server/routes.ts` - API endpoints (/api/chat/turn, /api/evaluate/session)
+- `client/src/components/history-sidebar.tsx` - Conversation history sidebar with session list/delete
+- `server/db.ts` - Drizzle ORM database connection
+- `server/storage.ts` - Database storage layer (session CRUD operations)
+- `server/routes.ts` - API endpoints (/api/chat/turn, /api/evaluate/session, /api/sessions/*)
 - `server/agents/client-agent.ts` - Client AI agent (OpenAI persona simulation, brand-aware)
 - `server/agents/brand-agent.ts` - Brand Atlas agent (BlackYak + KleanNara, both OpenAI + knowledge base)
 - `server/agents/career-agent.ts` - Career Atlas agent (OpenAI + RAG)
@@ -72,6 +75,19 @@ All agent prompts (client, brand, career) enforce these rules at the top of syst
 ## API Endpoints
 - `POST /api/chat/turn` - Send conversation history with mode/brand, get AI client + atlas response pair
 - `POST /api/evaluate/session` - Evaluate conversation with mode/brand-specific metrics
+- `GET /api/sessions` - List all saved sessions (newest first, max 100)
+- `GET /api/sessions/:id` - Get a specific session with messages + evaluation
+- `POST /api/sessions` - Create a new session (validated with createSessionSchema)
+- `PATCH /api/sessions/:id/messages` - Update session messages (auto-save)
+- `PATCH /api/sessions/:id/evaluation` - Save evaluation result to session
+- `DELETE /api/sessions/:id` - Delete a session
+
+## Conversation History Persistence
+- Sessions auto-save on first greeting (creates session) and after each turn (appends messages)
+- Fire-and-forget pattern: save calls don't block the chat UX
+- History sidebar ("대화 이력" button) shows saved sessions with mode/brand badges, turn count, timestamps
+- Clicking a session loads messages + evaluation into the chat panel (read-only view mode)
+- "새 상담 시작" button exits view mode and starts fresh
 
 ## Career Personas
 - career-1: 은둔형 청년 (장기 구직 단절)

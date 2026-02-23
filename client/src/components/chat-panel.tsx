@@ -2,7 +2,7 @@ import { useRef, useEffect } from "react";
 import { type AgentMode, type Persona } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Bot, User, Loader2, RotateCcw, MessageSquare, Play, SkipForward } from "lucide-react";
-import brandLogo from "@assets/image_1771809731685.png";
+import brandLogo from "@assets/blackyak_trimmed.png";
 import careerLogo from "@assets/image_1771809784332.png";
 
 export interface SimMessage {
@@ -42,7 +42,7 @@ export function ChatPanel({ mode, persona, messages, isLoading, onStartSimulatio
           <img
             src={mode === "brand" ? brandLogo : careerLogo}
             alt={modeLabel}
-            className={`${mode === "brand" ? "h-20 dark:invert" : "h-10"} w-auto shrink-0 object-contain`}
+            className={`h-10 w-auto shrink-0 object-contain ${mode === "brand" ? "dark:invert" : ""}`}
             data-testid="img-mode-logo"
           />
           {persona && (

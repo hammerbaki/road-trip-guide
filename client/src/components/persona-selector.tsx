@@ -1,4 +1,4 @@
-import { type AgentMode, type Persona, brandPersonas, careerPersonas } from "@shared/schema";
+import { type AgentMode, type BrandType, type Persona, blackyakPersonas, kleannaraPersonas, careerPersonas } from "@shared/schema";
 import {
   Select,
   SelectContent,
@@ -10,12 +10,18 @@ import { User } from "lucide-react";
 
 interface PersonaSelectorProps {
   mode: AgentMode;
+  brand: BrandType;
   selectedPersonaId: string | null;
   onPersonaChange: (personaId: string) => void;
 }
 
-export function PersonaSelector({ mode, selectedPersonaId, onPersonaChange }: PersonaSelectorProps) {
-  const personas: Persona[] = mode === "brand" ? brandPersonas : careerPersonas;
+export function PersonaSelector({ mode, brand, selectedPersonaId, onPersonaChange }: PersonaSelectorProps) {
+  let personas: Persona[];
+  if (mode === "brand") {
+    personas = brand === "kleannara" ? kleannaraPersonas : blackyakPersonas;
+  } else {
+    personas = careerPersonas;
+  }
 
   return (
     <div className="flex items-center gap-2" data-testid="persona-selector">

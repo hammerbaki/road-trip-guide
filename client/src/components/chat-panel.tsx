@@ -12,6 +12,7 @@ export interface SimMessage {
   role: "client" | "atlas";
   content: string;
   timestamp: number;
+  fadeIn?: boolean;
 }
 
 function BouncingDots({ label }: { label: string }) {
@@ -31,15 +32,38 @@ function TypewriterBubble({
   text,
   className,
   onComplete,
+  onSkip,
 }: {
   text: string;
   className: string;
   onComplete?: () => void;
+  onSkip?: () => void;
 }) {
-  const { displayText } = useTypewriter(text, true, { speed: 25, onComplete });
+  const { displayText, isTyping, skipToEnd } = useTypewriter(text, true, {
+    speed: 8,
+    chunkSize: 3,
+    onComplete,
+  });
+
+  const handleClick = () => {
+    if (isTyping) {
+      skipToEnd();
+      onSkip?.();
+    }
+  };
+
   return (
-    <div className={className}>
-      <p className="whitespace-pre-wrap">{displayText}<span className="inline-block w-0.5 h-4 bg-current animate-pulse ml-0.5 align-text-bottom" /></p>
+    <div
+      className={`${className} ${isTyping ? "cursor-pointer" : ""}`}
+      onClick={handleClick}
+      data-testid="typewriter-bubble"
+    >
+      <p className="whitespace-pre-wrap">
+        {displayText}
+        {isTyping && (
+          <span className="inline-block w-0.5 h-4 bg-current animate-pulse ml-0.5 align-text-bottom" />
+        )}
+      </p>
     </div>
   );
 }
@@ -142,8 +166,10 @@ export function ChatPanel({
       );
     }
 
+    const fadeClass = msg.fadeIn ? "animate-in fade-in duration-300" : "";
+
     return (
-      <div className={bubbleClass}>
+      <div className={`${bubbleClass} ${fadeClass}`}>
         <p className="whitespace-pre-wrap">{msg.content}</p>
       </div>
     );

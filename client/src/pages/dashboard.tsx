@@ -29,9 +29,7 @@ export default function Dashboard() {
     ? allPersonas.find((p) => p.id === personaId) || null
     : null;
 
-  const handleModeChange = useCallback((newMode: AgentMode) => {
-    setMode(newMode);
-    setPersonaId(null);
+  const resetState = useCallback(() => {
     setMessages([]);
     setEvaluation(null);
     setIsTyping(false);
@@ -39,37 +37,28 @@ export default function Dashboard() {
     setPendingChainMsg(null);
     greetingFetchedRef.current = false;
   }, []);
+
+  const handleModeChange = useCallback((newMode: AgentMode) => {
+    setMode(newMode);
+    setPersonaId(null);
+    resetState();
+  }, [resetState]);
 
   const handleBrandChange = useCallback((newBrand: BrandType) => {
     setBrand(newBrand);
     setPersonaId(null);
-    setMessages([]);
-    setEvaluation(null);
-    setIsTyping(false);
-    setTypingMessageId(null);
-    setPendingChainMsg(null);
-    greetingFetchedRef.current = false;
-  }, []);
+    resetState();
+  }, [resetState]);
 
   const handlePersonaChange = useCallback((newPersonaId: string) => {
     setPersonaId(newPersonaId);
-    setMessages([]);
-    setEvaluation(null);
-    setIsTyping(false);
-    setTypingMessageId(null);
-    setPendingChainMsg(null);
-    greetingFetchedRef.current = false;
-  }, []);
+    resetState();
+  }, [resetState]);
 
   const handleChatModeChange = useCallback((newChatMode: ChatMode) => {
     setChatMode(newChatMode);
-    setMessages([]);
-    setEvaluation(null);
-    setIsTyping(false);
-    setTypingMessageId(null);
-    setPendingChainMsg(null);
-    greetingFetchedRef.current = false;
-  }, []);
+    resetState();
+  }, [resetState]);
 
   const fetchGreeting = useCallback(async (currentMode: AgentMode, currentBrand: BrandType) => {
     const res = await apiRequest("POST", "/api/chat/turn", {
@@ -124,11 +113,9 @@ export default function Dashboard() {
 
   useEffect(() => {
     if (!isTyping && !typingMessageId && pendingChainMsg) {
-      const msg = pendingChainMsg;
+      const msg = { ...pendingChainMsg, fadeIn: true };
       setPendingChainMsg(null);
       setMessages((prev) => [...prev, msg]);
-      setTypingMessageId(msg.id);
-      setIsTyping(true);
     }
   }, [isTyping, typingMessageId, pendingChainMsg]);
 
@@ -163,6 +150,7 @@ export default function Dashboard() {
           role: "client",
           content: clientData.client_message,
           timestamp: now + 1,
+          fadeIn: true,
         };
         setPendingChainMsg(clientMsg);
       }
@@ -203,36 +191,24 @@ export default function Dashboard() {
       const newMsgs: SimMessage[] = [];
 
       if (data.client_message) {
-        const clientMsg: SimMessage = {
+        newMsgs.push({
           id: `${now}-client`,
           role: "client",
           content: data.client_message,
           timestamp: now,
-        };
-        newMsgs.push(clientMsg);
+          fadeIn: true,
+        });
       }
 
-      const atlasMsg: SimMessage = {
+      newMsgs.push({
         id: `${now}-atlas`,
         role: "atlas",
         content: data.atlas_message,
         timestamp: now + 1,
-      };
-      newMsgs.push(atlasMsg);
+        fadeIn: true,
+      });
 
-      if (newMsgs.length === 2) {
-        const first = newMsgs[0];
-        const second = newMsgs[1];
-        setMessages((prev) => [...prev, first]);
-        setTypingMessageId(first.id);
-        setIsTyping(true);
-        setPendingChainMsg(second);
-      } else {
-        const single = newMsgs[0];
-        setMessages((prev) => [...prev, single]);
-        setTypingMessageId(single.id);
-        setIsTyping(true);
-      }
+      setMessages((prev) => [...prev, ...newMsgs]);
     } catch (error: any) {
       toast({
         title: "오류 발생",
@@ -279,10 +255,9 @@ export default function Dashboard() {
         role: "atlas",
         content: data.atlas_message,
         timestamp: now + 1,
+        fadeIn: true,
       };
       setMessages((prev) => [...prev, atlasMsg]);
-      setTypingMessageId(atlasMsg.id);
-      setIsTyping(true);
     } catch (error: any) {
       toast({
         title: "오류 발생",
@@ -323,15 +298,6 @@ export default function Dashboard() {
     }
   }, [mode, brand, personaId, messages, toast]);
 
-  const handleReset = useCallback(() => {
-    setMessages([]);
-    setEvaluation(null);
-    setIsTyping(false);
-    setTypingMessageId(null);
-    setPendingChainMsg(null);
-    greetingFetchedRef.current = false;
-  }, []);
-
   return (
     <div className="flex flex-col h-screen bg-background" data-testid="dashboard">
       <header className="flex items-center justify-between gap-3 px-4 py-3 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
@@ -368,7 +334,7 @@ export default function Dashboard() {
               onStartSimulation={handleStartSimulation}
               onNextTurn={handleNextTurn}
               onSendManualMessage={handleSendManualMessage}
-              onReset={handleReset}
+              onReset={resetState}
               onTypingComplete={handleTypingComplete}
             />
           </div>

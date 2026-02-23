@@ -321,7 +321,7 @@ export async function getClientAgentResponse(ctx: ClientAgentContext): Promise<s
     const response = await openai.chat.completions.create({
       model: "gpt-5-mini",
       messages,
-      max_completion_tokens: 8192,
+      max_completion_tokens: 512,
     });
 
     const choice = response.choices[0];

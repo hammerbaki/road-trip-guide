@@ -7,7 +7,6 @@ import { EvaluationDashboard } from "@/components/evaluation-dashboard";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Zap } from "lucide-react";
 
 export default function Dashboard() {
   const [mode, setMode] = useState<AgentMode>("brand");
@@ -132,10 +131,6 @@ export default function Dashboard() {
     <div className="flex flex-col h-screen bg-background" data-testid="dashboard">
       <header className="flex items-center justify-between gap-3 px-4 py-3 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
         <div className="flex items-center gap-3 flex-wrap">
-          <div className="flex items-center gap-2">
-            <Zap className="w-5 h-5 text-primary" />
-            <span className="font-semibold text-sm hidden sm:inline">Atlas Simulator</span>
-          </div>
           <ModeSwitcher mode={mode} onModeChange={handleModeChange} />
           <PersonaSelector
             mode={mode}

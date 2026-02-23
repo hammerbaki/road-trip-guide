@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { type AgentMode, type BrandType, type EvaluationResult, type Persona, blackyakPersonas, kleannaraPersonas, careerPersonas } from "@shared/schema";
+import { type AgentMode, type BrandType, type ChatMode, type EvaluationResult, type Persona, blackyakPersonas, kleannaraPersonas, careerPersonas } from "@shared/schema";
 import { ModeSwitcher } from "@/components/mode-switcher";
 import { BrandSelector } from "@/components/brand-selector";
 import { PersonaSelector } from "@/components/persona-selector";
@@ -12,6 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 export default function Dashboard() {
   const [mode, setMode] = useState<AgentMode>("career");
   const [brand, setBrand] = useState<BrandType>("blackyak");
+  const [chatMode, setChatMode] = useState<ChatMode>("auto");
   const [personaId, setPersonaId] = useState<string | null>(null);
   const [messages, setMessages] = useState<SimMessage[]>([]);
   const [evaluation, setEvaluation] = useState<EvaluationResult | null>(null);
@@ -44,22 +45,36 @@ export default function Dashboard() {
     setEvaluation(null);
   }, []);
 
-  const executeTurn = useCallback(async (currentMessages: SimMessage[]) => {
-    if (!personaId) return;
+  const handleChatModeChange = useCallback((newChatMode: ChatMode) => {
+    setChatMode(newChatMode);
+    setMessages([]);
+    setEvaluation(null);
+  }, []);
+
+  const executeTurn = useCallback(async (currentMessages: SimMessage[], userMessage?: string) => {
+    if (chatMode === "auto" && !personaId) return;
 
     setIsLoading(true);
 
     try {
-      const res = await apiRequest("POST", "/api/chat/turn", {
+      const payload: Record<string, unknown> = {
         mode,
         brand: mode === "brand" ? brand : "blackyak",
-        personaId,
         conversationHistory: currentMessages.map((m) => ({
           role: m.role,
           content: m.content,
         })),
-      });
+      };
 
+      if (personaId) {
+        payload.personaId = personaId;
+      }
+
+      if (userMessage) {
+        payload.user_message = userMessage;
+      }
+
+      const res = await apiRequest("POST", "/api/chat/turn", payload);
       const data = await res.json();
       const now = Date.now();
 
@@ -72,34 +87,40 @@ export default function Dashboard() {
         };
         setMessages([atlasMsg]);
       } else {
-        if (!data.client_message || !data.atlas_message) {
+        if (!data.atlas_message) {
           throw new Error("서버에서 메시지를 생성하지 못했습니다.");
         }
 
-        const clientMsg: SimMessage = {
-          id: `${now}-client`,
-          role: "client",
-          content: data.client_message,
-          timestamp: now,
-        };
-        const atlasMsg: SimMessage = {
+        const newMsgs: SimMessage[] = [];
+
+        if (data.client_message) {
+          newMsgs.push({
+            id: `${now}-client`,
+            role: "client",
+            content: data.client_message,
+            timestamp: now,
+          });
+        }
+
+        newMsgs.push({
           id: `${now}-atlas`,
           role: "atlas",
           content: data.atlas_message,
           timestamp: now + 1,
-        };
-        setMessages((prev) => [...prev, clientMsg, atlasMsg]);
+        });
+
+        setMessages((prev) => [...prev, ...newMsgs]);
       }
     } catch (error: any) {
       toast({
         title: "오류 발생",
-        description: error.message || "시뮬레이션 턴 실행 중 오류가 발생했습니다.",
+        description: error.message || "대화 처리 중 오류가 발생했습니다.",
         variant: "destructive",
       });
     } finally {
       setIsLoading(false);
     }
-  }, [mode, brand, personaId, toast]);
+  }, [mode, brand, personaId, chatMode, toast]);
 
   const handleStartSimulation = useCallback(() => {
     executeTurn([]);
@@ -109,8 +130,75 @@ export default function Dashboard() {
     executeTurn(messages);
   }, [executeTurn, messages]);
 
+  const handleSendManualMessage = useCallback(async (text: string) => {
+    setIsLoading(true);
+
+    try {
+      let currentMsgs = messages;
+
+      if (currentMsgs.length === 0) {
+        const greetingRes = await apiRequest("POST", "/api/chat/turn", {
+          mode,
+          brand: mode === "brand" ? brand : "blackyak",
+          conversationHistory: [],
+        });
+        const greetingData = await greetingRes.json();
+        const now = Date.now();
+        const greetingMsg: SimMessage = {
+          id: `${now}-atlas`,
+          role: "atlas",
+          content: greetingData.atlas_message,
+          timestamp: now,
+        };
+        currentMsgs = [greetingMsg];
+        setMessages(currentMsgs);
+      }
+
+      const now2 = Date.now();
+      const clientMsg: SimMessage = {
+        id: `${now2}-client`,
+        role: "client",
+        content: text,
+        timestamp: now2,
+      };
+      const withClient = [...currentMsgs, clientMsg];
+      setMessages(withClient);
+
+      const res = await apiRequest("POST", "/api/chat/turn", {
+        mode,
+        brand: mode === "brand" ? brand : "blackyak",
+        conversationHistory: withClient.map((m) => ({
+          role: m.role,
+          content: m.content,
+        })),
+        user_message: text,
+      });
+
+      const data = await res.json();
+      if (!data.atlas_message) {
+        throw new Error("서버에서 응답을 생성하지 못했습니다.");
+      }
+
+      const atlasMsg: SimMessage = {
+        id: `${now2 + 1}-atlas`,
+        role: "atlas",
+        content: data.atlas_message,
+        timestamp: now2 + 1,
+      };
+      setMessages((prev) => [...prev, atlasMsg]);
+    } catch (error: any) {
+      toast({
+        title: "오류 발생",
+        description: error.message || "대화 처리 중 오류가 발생했습니다.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  }, [mode, brand, messages, toast]);
+
   const handleEvaluate = useCallback(async () => {
-    if (!personaId || messages.length === 0) return;
+    if (messages.length === 0) return;
 
     setIsEvaluating(true);
 
@@ -118,7 +206,7 @@ export default function Dashboard() {
       const res = await apiRequest("POST", "/api/evaluate/session", {
         mode,
         brand: mode === "brand" ? brand : "blackyak",
-        personaId,
+        personaId: personaId || "manual",
         conversationHistory: messages.map((m) => ({
           role: m.role,
           content: m.content,
@@ -151,12 +239,14 @@ export default function Dashboard() {
           {mode === "brand" && (
             <BrandSelector brand={brand} onBrandChange={handleBrandChange} />
           )}
-          <PersonaSelector
-            mode={mode}
-            brand={brand}
-            selectedPersonaId={personaId}
-            onPersonaChange={handlePersonaChange}
-          />
+          {chatMode === "auto" && (
+            <PersonaSelector
+              mode={mode}
+              brand={brand}
+              selectedPersonaId={personaId}
+              onPersonaChange={handlePersonaChange}
+            />
+          )}
         </div>
         <ThemeToggle />
       </header>
@@ -166,11 +256,14 @@ export default function Dashboard() {
           <ChatPanel
             mode={mode}
             brand={brand}
+            chatMode={chatMode}
             persona={currentPersona}
             messages={messages}
             isLoading={isLoading}
+            onChatModeChange={handleChatModeChange}
             onStartSimulation={handleStartSimulation}
             onNextTurn={handleNextTurn}
+            onSendManualMessage={handleSendManualMessage}
             onReset={handleReset}
           />
         </div>

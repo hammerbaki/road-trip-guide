@@ -28,10 +28,10 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Invalid request body", errors: parsed.error.errors });
       }
 
-      const { mode, brand, personaId, conversationHistory } = parsed.data;
+      const { mode, brand, personaId, conversationHistory, user_message } = parsed.data;
       const effectiveBrand = brand || "blackyak";
 
-      console.log("[ChatTurn] Starting turn - mode:", mode, "brand:", effectiveBrand, "persona:", personaId, "history:", conversationHistory.length, "messages");
+      console.log("[ChatTurn] Starting turn - mode:", mode, "brand:", effectiveBrand, "persona:", personaId, "history:", conversationHistory.length, "messages", "user_message:", user_message ? "present" : "none");
 
       if (conversationHistory.length === 0) {
         const greeting = getAtlasGreeting(mode, effectiveBrand);
@@ -42,14 +42,20 @@ export async function registerRoutes(
         });
       }
 
-      const clientMessage = await getClientAgentResponse({
-        mode,
-        brand: effectiveBrand,
-        personaId,
-        conversationHistory,
-      });
+      let clientMessage: string;
 
-      console.log("[ChatTurn] Client message generated:", clientMessage.substring(0, 80));
+      if (user_message) {
+        console.log("[ChatTurn] Manual mode - using user_message as client message:", user_message.substring(0, 80));
+        clientMessage = user_message;
+      } else {
+        clientMessage = await getClientAgentResponse({
+          mode,
+          brand: effectiveBrand,
+          personaId: personaId || "unknown",
+          conversationHistory,
+        });
+        console.log("[ChatTurn] Auto mode - Client message generated:", clientMessage.substring(0, 80));
+      }
 
       const updatedHistory = [
         ...conversationHistory,
@@ -60,13 +66,13 @@ export async function registerRoutes(
       if (mode === "brand") {
         atlasMessage = await getBrandAtlasResponse({
           brand: effectiveBrand,
-          personaId,
+          personaId: personaId || "manual",
           message: clientMessage,
           conversationHistory: updatedHistory,
         });
       } else {
         atlasMessage = await getCareerAtlasResponse({
-          personaId,
+          personaId: personaId || "manual",
           message: clientMessage,
           conversationHistory: updatedHistory,
         });

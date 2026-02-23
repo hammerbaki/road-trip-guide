@@ -1,7 +1,7 @@
-import { useRef, useEffect } from "react";
-import { type AgentMode, type BrandType, type Persona } from "@shared/schema";
+import { useRef, useEffect, useState } from "react";
+import { type AgentMode, type BrandType, type ChatMode, type Persona } from "@shared/schema";
 import { Button } from "@/components/ui/button";
-import { Bot, User, Loader2, RotateCcw, MessageSquare, Play, SkipForward } from "lucide-react";
+import { Bot, User, Loader2, RotateCcw, Play, SkipForward, Send } from "lucide-react";
 import brandLogo from "@assets/blackyak_trimmed.png";
 import kleannaraLogo from "@assets/kleannara_logo_trimmed.png";
 import careerLogo from "@assets/image_1771809784332.png";
@@ -16,16 +16,21 @@ export interface SimMessage {
 interface ChatPanelProps {
   mode: AgentMode;
   brand: BrandType;
+  chatMode: ChatMode;
   persona: Persona | null;
   messages: SimMessage[];
   isLoading: boolean;
+  onChatModeChange: (chatMode: ChatMode) => void;
   onStartSimulation: () => void;
   onNextTurn: () => void;
+  onSendManualMessage: (text: string) => void;
   onReset: () => void;
 }
 
-export function ChatPanel({ mode, brand, persona, messages, isLoading, onStartSimulation, onNextTurn, onReset }: ChatPanelProps) {
+export function ChatPanel({ mode, brand, chatMode, persona, messages, isLoading, onChatModeChange, onStartSimulation, onNextTurn, onSendManualMessage, onReset }: ChatPanelProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [inputText, setInputText] = useState("");
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -48,6 +53,42 @@ export function ChatPanel({ mode, brand, persona, messages, isLoading, onStartSi
     return brandLogo;
   };
 
+  const handleSend = () => {
+    const trimmed = inputText.trim();
+    if (!trimmed || isLoading) return;
+    onSendManualMessage(trimmed);
+    setInputText("");
+    inputRef.current?.focus();
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      handleSend();
+    }
+  };
+
+  const getClientLabel = () => {
+    return chatMode === "manual" ? "나 (직접 상담)" : "AI 고객";
+  };
+
+  const getEmptyStateContent = () => {
+    if (chatMode === "manual") {
+      return {
+        title: "직접 상담 모드",
+        description: "아틀라스 AI 상담사와 직접 대화합니다. 아래 입력창에 메시지를 입력하세요.",
+      };
+    }
+    return {
+      title: "AI 자동 시뮬레이션",
+      description: persona
+        ? `"${persona.name}" 페르소나로 AI 고객과 AI 상담사의 자동 대화를 시작합니다. 아래 버튼을 클릭하세요.`
+        : "먼저 페르소나를 선택해주세요.",
+    };
+  };
+
+  const emptyState = getEmptyStateContent();
+
   return (
     <div className="flex flex-col h-full" data-testid="chat-panel">
       <div className="flex items-center justify-between gap-2 p-4 border-b">
@@ -58,8 +99,36 @@ export function ChatPanel({ mode, brand, persona, messages, isLoading, onStartSi
             className={`h-10 w-auto shrink-0 object-contain ${mode === "brand" && brand !== "kleannara" ? "dark:invert" : ""}`}
             data-testid="img-mode-logo"
           />
-          {persona && (
-            <p className="text-xs text-muted-foreground truncate">{persona.name} - {persona.description}</p>
+          <div className="flex items-center gap-1 p-0.5 rounded-md bg-muted" data-testid="chat-mode-switcher">
+            <button
+              onClick={() => onChatModeChange("auto")}
+              data-testid="button-chat-mode-auto"
+              className={`
+                px-3 py-1.5 rounded text-xs font-medium transition-all duration-200
+                ${chatMode === "auto"
+                  ? "bg-background text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+                }
+              `}
+            >
+              자동 시뮬레이션
+            </button>
+            <button
+              onClick={() => onChatModeChange("manual")}
+              data-testid="button-chat-mode-manual"
+              className={`
+                px-3 py-1.5 rounded text-xs font-medium transition-all duration-200
+                ${chatMode === "manual"
+                  ? "bg-background text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+                }
+              `}
+            >
+              직접 상담
+            </button>
+          </div>
+          {chatMode === "auto" && persona && (
+            <p className="text-xs text-muted-foreground truncate hidden lg:block">{persona.name}</p>
           )}
         </div>
         <Button
@@ -79,11 +148,9 @@ export function ChatPanel({ mode, brand, persona, messages, isLoading, onStartSi
               <Bot className={`w-7 h-7 ${modeColor}`} />
             </div>
             <div>
-              <h3 className="font-medium text-sm">AI 자동 시뮬레이션</h3>
+              <h3 className="font-medium text-sm">{emptyState.title}</h3>
               <p className="text-xs text-muted-foreground mt-1 max-w-[280px]">
-                {persona
-                  ? `"${persona.name}" 페르소나로 AI 고객과 AI 상담사의 자동 대화를 시작합니다. 아래 버튼을 클릭하세요.`
-                  : "먼저 페르소나를 선택해주세요."}
+                {emptyState.description}
               </p>
             </div>
           </div>
@@ -109,7 +176,7 @@ export function ChatPanel({ mode, brand, persona, messages, isLoading, onStartSi
                   <span className={`text-[10px] font-medium uppercase tracking-wider mb-1 block ${
                     msg.role === "client" ? "text-destructive/70" : `${modeColor} opacity-70 text-right`
                   }`}>
-                    {msg.role === "client" ? "AI 고객" : "아틀라스"}
+                    {msg.role === "client" ? getClientLabel() : "아틀라스"}
                   </span>
                   <div className={`
                     rounded-md px-3 py-2 text-sm leading-relaxed
@@ -135,37 +202,65 @@ export function ChatPanel({ mode, brand, persona, messages, isLoading, onStartSi
       </div>
 
       <div className="p-4 border-t">
-        <div className="flex items-center justify-center gap-3">
-          {!hasMessages ? (
+        {chatMode === "auto" ? (
+          <div className="flex items-center justify-center gap-3">
+            {!hasMessages ? (
+              <Button
+                onClick={onStartSimulation}
+                disabled={!persona || isLoading}
+                className="gap-2"
+                data-testid="button-start-simulation"
+              >
+                {isLoading ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Play className="w-4 h-4" />
+                )}
+                시뮬레이션 시작
+              </Button>
+            ) : (
+              <Button
+                onClick={onNextTurn}
+                disabled={!persona || isLoading}
+                className="gap-2"
+                data-testid="button-next-turn"
+              >
+                {isLoading ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <SkipForward className="w-4 h-4" />
+                )}
+                다음 턴 진행
+              </Button>
+            )}
+          </div>
+        ) : (
+          <div className="flex items-center gap-2">
+            <input
+              ref={inputRef}
+              type="text"
+              value={inputText}
+              onChange={(e) => setInputText(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder="메시지를 입력하세요..."
+              disabled={isLoading}
+              className="flex-1 px-3 py-2 text-sm rounded-md border bg-background focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50"
+              data-testid="input-manual-message"
+            />
             <Button
-              onClick={onStartSimulation}
-              disabled={!persona || isLoading}
-              className="gap-2"
-              data-testid="button-start-simulation"
+              onClick={handleSend}
+              disabled={!inputText.trim() || isLoading}
+              size="icon"
+              data-testid="button-send-manual"
             >
               {isLoading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
-                <Play className="w-4 h-4" />
+                <Send className="w-4 h-4" />
               )}
-              시뮬레이션 시작
             </Button>
-          ) : (
-            <Button
-              onClick={onNextTurn}
-              disabled={!persona || isLoading}
-              className="gap-2"
-              data-testid="button-next-turn"
-            >
-              {isLoading ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <SkipForward className="w-4 h-4" />
-              )}
-              다음 턴 진행
-            </Button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );

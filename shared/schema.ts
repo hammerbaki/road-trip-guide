@@ -34,14 +34,17 @@ export interface EvaluationResult {
   improvements: string[];
 }
 
+export type ChatMode = "auto" | "manual";
+
 export const chatTurnSchema = z.object({
   mode: z.enum(["brand", "career"]),
   brand: z.enum(["blackyak", "kleannara"]).optional().default("blackyak"),
-  personaId: z.string(),
+  personaId: z.string().optional(),
   conversationHistory: z.array(z.object({
     role: z.enum(["client", "atlas"]),
     content: z.string(),
   })),
+  user_message: z.string().optional(),
 });
 
 export type ChatTurnRequest = z.infer<typeof chatTurnSchema>;
@@ -49,7 +52,7 @@ export type ChatTurnRequest = z.infer<typeof chatTurnSchema>;
 export const evaluateSessionSchema = z.object({
   mode: z.enum(["brand", "career"]),
   brand: z.enum(["blackyak", "kleannara"]).optional().default("blackyak"),
-  personaId: z.string(),
+  personaId: z.string().optional().default("manual"),
   conversationHistory: z.array(z.object({
     role: z.enum(["client", "atlas"]),
     content: z.string(),

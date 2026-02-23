@@ -6,6 +6,7 @@ import { Bot, User, Loader2, RotateCcw, Play, SkipForward, Send } from "lucide-r
 import { useTypewriter } from "@/hooks/use-typewriter";
 import brandLogo from "@assets/blackyak_trimmed.png";
 import kleannaraLogo from "@assets/kleannara_logo_trimmed.png";
+import kaimLogo from "@assets/image_1771836807892.png";
 import careerLogo from "@assets/image_1771809784332.png";
 
 export interface SimMessage {
@@ -116,7 +117,7 @@ export function ChatPanel({
   const getLogo = () => {
     if (mode === "career") return careerLogo;
     if (mode === "brand" && brand === "kleannara") return kleannaraLogo;
-    if (mode === "brand" && brand === "kaim") return brandLogo;
+    if (mode === "brand" && brand === "kaim") return kaimLogo;
     return brandLogo;
   };
 

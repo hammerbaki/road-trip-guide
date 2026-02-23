@@ -6,7 +6,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { User } from "lucide-react";
 
 interface PersonaSelectorProps {
   mode: AgentMode;
@@ -24,8 +23,7 @@ export function PersonaSelector({ mode, brand, selectedPersonaId, onPersonaChang
   }
 
   return (
-    <div className="flex items-center gap-2" data-testid="persona-selector">
-      <User className="w-4 h-4 text-muted-foreground shrink-0" />
+    <div className="flex items-center" data-testid="persona-selector">
       <Select value={selectedPersonaId || ""} onValueChange={onPersonaChange}>
         <SelectTrigger className="w-[240px]" data-testid="select-persona-trigger">
           <SelectValue placeholder="페르소나 선택..." />
@@ -33,9 +31,7 @@ export function PersonaSelector({ mode, brand, selectedPersonaId, onPersonaChang
         <SelectContent>
           {personas.map((persona) => (
             <SelectItem key={persona.id} value={persona.id} data-testid={`select-persona-${persona.id}`}>
-              <div className="flex flex-col">
-                <span className="font-medium">{persona.name}</span>
-              </div>
+              <span className="font-medium">{persona.name}</span>
             </SelectItem>
           ))}
         </SelectContent>

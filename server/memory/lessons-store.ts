@@ -31,6 +31,7 @@ interface LessonsData {
   brand: {
     blackyak: LessonEntry[];
     kleannara: LessonEntry[];
+    kaim: LessonEntry[];
   };
   career: LessonEntry[];
 }
@@ -44,7 +45,7 @@ function readLessons(): LessonsData {
   } catch (err) {
     console.error("[LessonsStore] Failed to read lessons_learned.json:", err);
   }
-  return { brand: { blackyak: [], kleannara: [] }, career: [] };
+  return { brand: { blackyak: [], kleannara: [], kaim: [] }, career: [] };
 }
 
 function writeLessons(data: LessonsData): void {
@@ -65,7 +66,8 @@ export async function addLesson(
     const data = readLessons();
 
     if (mode === "brand") {
-      const key = brand === "kleannara" ? "kleannara" : "blackyak";
+      const key = brand === "kaim" ? "kaim" : brand === "kleannara" ? "kleannara" : "blackyak";
+      if (!data.brand[key]) data.brand[key] = [];
       data.brand[key].push(entry);
       if (data.brand[key].length > MAX_LESSONS_PER_CATEGORY) {
         data.brand[key] = data.brand[key].slice(-MAX_LESSONS_PER_CATEGORY);
@@ -93,8 +95,8 @@ export function getLatestLessons(
 
   let lessons: LessonEntry[];
   if (mode === "brand") {
-    const key = brand === "kleannara" ? "kleannara" : "blackyak";
-    lessons = data.brand[key];
+    const key = brand === "kaim" ? "kaim" : brand === "kleannara" ? "kleannara" : "blackyak";
+    lessons = data.brand[key] || [];
   } else {
     lessons = data.career;
   }

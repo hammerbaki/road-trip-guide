@@ -3,7 +3,7 @@ import { pgTable, serial, text, integer, timestamp, jsonb } from "drizzle-orm/pg
 import { createInsertSchema } from "drizzle-zod";
 
 export type AgentMode = "brand" | "career";
-export type BrandType = "blackyak" | "kleannara";
+export type BrandType = "blackyak" | "kleannara" | "kaim";
 
 export interface ChatMessage {
   id: string;
@@ -91,7 +91,7 @@ export const evaluationResultSchema = z.object({
 
 export const chatTurnSchema = z.object({
   mode: z.enum(["brand", "career"]),
-  brand: z.enum(["blackyak", "kleannara"]).optional().default("blackyak"),
+  brand: z.enum(["blackyak", "kleannara", "kaim"]).optional().default("blackyak"),
   personaId: z.string().optional(),
   conversationHistory: z.array(z.object({
     role: z.enum(["client", "atlas"]),
@@ -104,7 +104,7 @@ export type ChatTurnRequest = z.infer<typeof chatTurnSchema>;
 
 export const evaluateSessionSchema = z.object({
   mode: z.enum(["brand", "career"]),
-  brand: z.enum(["blackyak", "kleannara"]).optional().default("blackyak"),
+  brand: z.enum(["blackyak", "kleannara", "kaim"]).optional().default("blackyak"),
   personaId: z.string().optional().default("manual"),
   conversationHistory: z.array(z.object({
     role: z.enum(["client", "atlas"]),
@@ -176,7 +176,38 @@ export const kleannaraPersonas: Persona[] = [
   },
 ];
 
-export const brandPersonas: Persona[] = [...blackyakPersonas, ...kleannaraPersonas];
+export const kaimPersonas: Persona[] = [
+  {
+    id: "kaim-1",
+    name: "고혈압 진단 후 불안한 50대 환자",
+    description: "건강검진에서 고혈압 진단을 받고 약 복용 여부와 생활습관 개선에 대해 불안해하는 50대 직장인",
+    mode: "brand",
+    brand: "kaim",
+  },
+  {
+    id: "kaim-2",
+    name: "당뇨병 초기 관리가 궁금한 40대 주부",
+    description: "공복혈당이 높게 나와 당뇨 전단계로 판정받았으며, 식이요법과 운동 요법에 대해 자세히 알고 싶은 40대 주부",
+    mode: "brand",
+    brand: "kaim",
+  },
+  {
+    id: "kaim-3",
+    name: "부모님 심부전 진단에 걱정하는 30대 자녀",
+    description: "70대 부모님이 심부전 진단을 받았는데 예후와 치료 옵션, 일상 관리에 대해 의료진 수준의 정보를 요구하는 30대",
+    mode: "brand",
+    brand: "kaim",
+  },
+  {
+    id: "kaim-4",
+    name: "건강검진 결과 해석을 원하는 60대 환자",
+    description: "종합 건강검진 결과지를 가지고 와서 각 수치의 의미와 추가 검사 필요성을 꼼꼼히 묻는 60대 은퇴자",
+    mode: "brand",
+    brand: "kaim",
+  },
+];
+
+export const brandPersonas: Persona[] = [...blackyakPersonas, ...kleannaraPersonas, ...kaimPersonas];
 
 export const careerPersonas: Persona[] = [
   {
@@ -209,6 +240,12 @@ export const brandMetrics = [
   { key: "salesConversion", name: "세일즈 전환율", description: "고객의 구매 의사를 이끌어낸 정도" },
   { key: "brandTone", name: "브랜드 톤앤매너", description: "브랜드 가이드라인에 맞는 응대 톤" },
   { key: "productAccuracy", name: "제품 정보 정확도", description: "제품 정보의 정확성과 전문성" },
+];
+
+export const kaimMetrics = [
+  { key: "medicalAccuracy", name: "의학적 근거 정확도", description: "학회 공식 진료 지침 및 최신 학술 데이터 기반 답변 여부" },
+  { key: "ethicsCompliance", name: "의료 윤리 및 법규 준수", description: "정보 제공 범위 준수 및 단정적 표현 배제 여부" },
+  { key: "clinicalClarity", name: "학술 전문성 및 명확성", description: "의학 용어의 적절한 사용과 상담 대상 눈높이에 맞는 전달력" },
 ];
 
 export const careerMetrics = [

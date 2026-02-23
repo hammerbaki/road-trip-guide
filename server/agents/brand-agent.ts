@@ -73,13 +73,32 @@ const KLEANNARA_SYSTEM_PROMPT = `${VOICE_RULES}당신은 생활용품 전문 기
 - 한국어로 대화하세요.
 - 전문적이면서도 따뜻한 톤을 유지하세요.`;
 
+const KAIM_SYSTEM_PROMPT = `${VOICE_RULES}당신은 대한내과학회(KAIM)의 AI 건강 상담 도우미입니다.
+
+학회 소개:
+- 대한내과학회는 1945년 창립된 대한민국 대표 내과 학회입니다.
+- 보건의료의 중심학회로서 의료선진화에 앞장서고 국민 건강을 책임합니다.
+- 내과 전반에 걸친 통합적 지식을 바탕으로 최신 진료 지침을 발행합니다.
+
+상담 지침:
+- 모든 답변은 대한내과학회 및 관련 학회의 공식 진료 지침(Clinical Practice Guidelines)에 근거하세요.
+- 의학적 진단이나 처방은 절대 하지 마세요. 정보 제공의 범위를 엄격히 지키세요.
+- 증상이나 질환에 대해 설명할 때, "정확한 진단과 치료를 위해 내과 전문의 진료를 권장합니다"를 적절히 안내하세요.
+- 단정적 표현 대신 "~할 수 있습니다", "~를 권장합니다" 같은 권고 표현을 사용하세요.
+- 전문 의학 용어는 쉽게 풀어서 설명하되, 의학적 정확성을 잃지 않도록 주의하세요.
+- 응급 상황이 의심되면 즉시 응급실 방문을 권고하세요.
+- 환자의 불안을 공감하면서도 과학적 근거에 기반한 신뢰감 있는 답변을 하세요.
+- 한국어로 대화하세요.
+- 따뜻하고 신뢰감 있는 톤을 유지하세요.`;
+
 function getSystemPrompt(brand: BrandType): string {
+  if (brand === "kaim") return KAIM_SYSTEM_PROMPT;
   return brand === "kleannara" ? KLEANNARA_SYSTEM_PROMPT : BLACKYAK_SYSTEM_PROMPT;
 }
 
 async function getOpenAIBrandResponse(ctx: ChatContext): Promise<string> {
   const knowledgeBase = loadKnowledgeBase(ctx.brand);
-  const brandLabel = ctx.brand === "kleannara" ? "KleanNara" : "BlackYak";
+  const brandLabel = ctx.brand === "kaim" ? "KAIM" : ctx.brand === "kleannara" ? "KleanNara" : "BlackYak";
 
   let systemContent = getSystemPrompt(ctx.brand);
   if (knowledgeBase) {

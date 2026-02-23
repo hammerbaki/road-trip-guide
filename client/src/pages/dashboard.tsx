@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from "react";
-import { type AgentMode, type BrandType, type ChatMode, type EvaluationResult, type Persona, type Session, blackyakPersonas, kleannaraPersonas, careerPersonas } from "@shared/schema";
+import { type AgentMode, type BrandType, type ChatMode, type EvaluationResult, type Persona, type Session, blackyakPersonas, kleannaraPersonas, kaimPersonas, careerPersonas } from "@shared/schema";
 import { ModeSwitcher } from "@/components/mode-switcher";
 import { BrandSelector } from "@/components/brand-selector";
 import { ChatPanel, type SimMessage } from "@/components/chat-panel";
@@ -28,7 +28,7 @@ export default function Dashboard() {
   const greetingFetchedRef = useRef(false);
   const { toast } = useToast();
 
-  const allPersonas = [...blackyakPersonas, ...kleannaraPersonas, ...careerPersonas];
+  const allPersonas = [...blackyakPersonas, ...kleannaraPersonas, ...kaimPersonas, ...careerPersonas];
   const currentPersona: Persona | null = personaId
     ? allPersonas.find((p) => p.id === personaId) || null
     : null;
@@ -482,6 +482,7 @@ export default function Dashboard() {
         <div className="w-[380px] shrink-0 hidden md:block">
           <EvaluationDashboard
             mode={mode}
+            brand={brand}
             evaluation={evaluation}
             isEvaluating={isEvaluating}
             hasMessages={messages.length > 0}

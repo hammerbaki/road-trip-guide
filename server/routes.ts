@@ -9,6 +9,9 @@ import { storage } from "./storage";
 
 function getAtlasGreeting(mode: AgentMode, brand: BrandType): string {
   if (mode === "brand") {
+    if (brand === "kaim") {
+      return "안녕하세요. 대한내과학회 AI 건강 상담 도우미입니다. 건강 관련 궁금하신 점이 있으시면 편하게 말씀해 주세요. 다만 정확한 진단과 치료는 반드시 내과 전문의 진료를 통해 받으시길 권장드립니다.";
+    }
     if (brand === "kleannara") {
       return "안녕하세요! 깨끗한나라 AI 상담사입니다. 고객님의 건강하고 깨끗한 일상을 위해 어떤 점을 도와드릴까요?";
     }

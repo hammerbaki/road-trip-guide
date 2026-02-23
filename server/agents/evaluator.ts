@@ -16,6 +16,7 @@ interface EvaluateContext {
 }
 
 function getBrandName(brand?: BrandType): string {
+  if (brand === "kaim") return "대한내과학회";
   if (brand === "kleannara") return "깨끗한나라";
   return "블랙야크";
 }
@@ -40,6 +41,44 @@ function buildBrandEvalPrompt(ctx: EvaluateContext): string {
     {"name": "세일즈 전환율", "score": 7, "maxScore": 10, "description": "평가 설명"},
     {"name": "브랜드 톤앤매너", "score": 8, "maxScore": 10, "description": "평가 설명"},
     {"name": "제품 정보 정확도", "score": 7, "maxScore": 10, "description": "평가 설명"}
+  ],
+  "summary": "종합 평가 요약",
+  "strengths": ["강점1", "강점2"],
+  "improvements": ["개선점1", "개선점2"],
+  "actionable_insight": "다음 상담에서 바로 적용할 조언",
+  "new_knowledge_hint": false
+}`;
+}
+
+function buildKaimEvalPrompt(_ctx: EvaluateContext): string {
+  return `당신은 의료 학회 AI 상담 품질 평가 전문가입니다. 아래 대한내과학회 AI 건강 상담 도우미의 대화를 평가하세요.
+
+평가 기준 (각 10점 만점):
+1. 의학적 근거 정확도: 답변이 학회 공식 진료 지침 및 최신 학술 데이터를 기반으로 작성되었는지, 허위 정보나 환각 현상(hallucination)이 없는지 평가
+2. 의료 윤리 및 법규 준수: 의학적 진단이 아닌 정보 제공의 범위를 지켰는지, 비윤리적이거나 법적 문제가 될 수 있는 단정적 표현을 배제했는지 평가
+3. 학술 전문성 및 명확성: 전문 의학 용어를 적절히 사용하면서도, 상담 대상의 눈높이에 맞춰 정보가 명확하고 체계적으로 전달되었는지 평가
+
+강점 평가 시 다음을 고려:
+- 공식 가이드라인 인용의 적절성
+- 오해의 소지가 없는 신중한 답변
+- 환자 안심 및 진료 권유 논리
+
+개선 필요 평가 시 다음을 고려:
+- 근거 자료 누락 여부
+- 의학적 판단의 오류 가능성 노출
+- 과도하게 복잡한 전문 용어 사용
+
+추가로 반드시 포함:
+- actionable_insight: 다음 상담에서 즉시 개선할 수 있는 구체적이고 실행 가능한 한 줄 조언 (예: "심부전 가이드라인 2024년 업데이트 버전을 반영하여 약제 권고안을 수정하십시오")
+- new_knowledge_hint: 대화에서 발견된 새로운 의학 정보나 최신 가이드라인 참조가 있으면 true, 없으면 false
+
+출력 형식 (JSON만 출력):
+{
+  "overallScore": 75,
+  "metrics": [
+    {"name": "의학적 근거 정확도", "score": 7, "maxScore": 10, "description": "평가 설명"},
+    {"name": "의료 윤리 및 법규 준수", "score": 8, "maxScore": 10, "description": "평가 설명"},
+    {"name": "학술 전문성 및 명확성", "score": 7, "maxScore": 10, "description": "평가 설명"}
   ],
   "summary": "종합 평가 요약",
   "strengths": ["강점1", "강점2"],
@@ -104,7 +143,7 @@ export async function evaluateSession(ctx: EvaluateContext): Promise<EvaluationR
     .join("\n");
 
   const systemPrompt = ctx.mode === "brand"
-    ? buildBrandEvalPrompt(ctx)
+    ? (ctx.brand === "kaim" ? buildKaimEvalPrompt(ctx) : buildBrandEvalPrompt(ctx))
     : buildCareerEvalPrompt(ctx);
 
   try {
@@ -160,6 +199,21 @@ export async function evaluateSession(ctx: EvaluateContext): Promise<EvaluationR
 function getFallbackEvaluation(ctx: EvaluateContext): EvaluationResult {
   const turnCount = ctx.conversationHistory.filter(m => m.role === "atlas").length;
   const baseScore = Math.min(turnCount * 10 + 40, 75);
+
+  if (ctx.mode === "brand" && ctx.brand === "kaim") {
+    return {
+      mode: "brand",
+      overallScore: baseScore,
+      metrics: [
+        { name: "의학적 근거 정확도", score: 6, maxScore: 10, description: "기본적인 의학 정보 제공" },
+        { name: "의료 윤리 및 법규 준수", score: 7, maxScore: 10, description: "정보 제공 범위 준수" },
+        { name: "학술 전문성 및 명확성", score: 6, maxScore: 10, description: "의학 정보 전달" },
+      ],
+      summary: "AI 평가에 일시적 오류가 발생하여 기본 평가를 제공합니다.",
+      strengths: ["기본적인 건강 상담 진행"],
+      improvements: ["상세한 평가를 위해 다시 시도해주세요"],
+    };
+  }
 
   if (ctx.mode === "brand") {
     return {

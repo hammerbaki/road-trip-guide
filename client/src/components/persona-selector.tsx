@@ -1,4 +1,4 @@
-import { type AgentMode, type BrandType, type Persona, blackyakPersonas, kleannaraPersonas, careerPersonas } from "@shared/schema";
+import { type AgentMode, type BrandType, type Persona, blackyakPersonas, kleannaraPersonas, kaimPersonas, careerPersonas } from "@shared/schema";
 import {
   Select,
   SelectContent,
@@ -17,7 +17,7 @@ interface PersonaSelectorProps {
 export function PersonaSelector({ mode, brand, selectedPersonaId, onPersonaChange }: PersonaSelectorProps) {
   let personas: Persona[];
   if (mode === "brand") {
-    personas = brand === "kleannara" ? kleannaraPersonas : blackyakPersonas;
+    personas = brand === "kaim" ? kaimPersonas : brand === "kleannara" ? kleannaraPersonas : blackyakPersonas;
   } else {
     personas = careerPersonas;
   }

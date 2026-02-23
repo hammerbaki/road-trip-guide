@@ -1,4 +1,4 @@
-import { type AgentMode, type EvaluationResult, brandMetrics, careerMetrics } from "@shared/schema";
+import { type AgentMode, type BrandType, type EvaluationResult, brandMetrics, kaimMetrics, careerMetrics } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -8,6 +8,7 @@ import { Loader2 } from "lucide-react";
 
 interface EvaluationDashboardProps {
   mode: AgentMode;
+  brand: BrandType;
   evaluation: EvaluationResult | null;
   isEvaluating: boolean;
   hasMessages: boolean;
@@ -16,13 +17,18 @@ interface EvaluationDashboardProps {
 
 export function EvaluationDashboard({
   mode,
+  brand,
   evaluation,
   isEvaluating,
   hasMessages,
   onEvaluate,
 }: EvaluationDashboardProps) {
-  const metricsTemplate = mode === "brand" ? brandMetrics : careerMetrics;
-  const modeLabel = mode === "brand" ? "브랜드 아틀라스" : "커리어 아틀라스";
+  const metricsTemplate = mode === "brand"
+    ? (brand === "kaim" ? kaimMetrics : brandMetrics)
+    : careerMetrics;
+  const modeLabel = mode === "brand"
+    ? (brand === "kaim" ? "대한내과학회" : "브랜드 아틀라스")
+    : "커리어 아틀라스";
 
   const getScoreColor = (score: number, max: number) => {
     const ratio = score / max;

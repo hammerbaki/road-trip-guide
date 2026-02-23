@@ -15,6 +15,7 @@ interface BrandSelectorProps {
 const brandOptions: { value: BrandType; label: string }[] = [
   { value: "blackyak", label: "블랙야크" },
   { value: "kleannara", label: "깨끗한나라" },
+  { value: "kaim", label: "대한내과학회" },
 ];
 
 export function BrandSelector({ brand, onBrandChange }: BrandSelectorProps) {

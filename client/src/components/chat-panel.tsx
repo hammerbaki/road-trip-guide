@@ -103,7 +103,7 @@ export function ChatPanel({
 
   const getModeLabel = () => {
     if (mode === "career") return "커리어 아틀라스";
-    return brand === "kleannara" ? "깨끗한나라 아틀라스" : "브랜드 아틀라스";
+    return brand === "kaim" ? "대한내과학회 아틀라스" : brand === "kleannara" ? "깨끗한나라 아틀라스" : "브랜드 아틀라스";
   };
 
   const modeLabel = getModeLabel();
@@ -116,6 +116,7 @@ export function ChatPanel({
   const getLogo = () => {
     if (mode === "career") return careerLogo;
     if (mode === "brand" && brand === "kleannara") return kleannaraLogo;
+    if (mode === "brand" && brand === "kaim") return brandLogo;
     return brandLogo;
   };
 
@@ -186,7 +187,7 @@ export function ChatPanel({
           <img
             src={getLogo()}
             alt={modeLabel}
-            className={`h-10 w-auto shrink-0 object-contain ${mode === "brand" && brand !== "kleannara" ? "dark:invert" : ""}`}
+            className={`h-10 w-auto shrink-0 object-contain ${mode === "brand" && brand !== "kleannara" && brand !== "kaim" ? "dark:invert" : ""}`}
             data-testid="img-mode-logo"
           />
           <div className="flex items-center gap-1 p-0.5 rounded-md bg-muted" data-testid="chat-mode-switcher">

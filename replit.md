@@ -2,7 +2,7 @@
 
 ## Overview
 A unified simulation system for testing and evaluating two different AI agents:
-- **Brand Atlas** (브랜드 아틀라스): Multi-brand sales/CS agent supporting BlackYak (outdoor) and KleanNara (household goods)
+- **Brand Atlas** (브랜드 아틀라스): Multi-brand sales/CS agent supporting BlackYak (outdoor), KleanNara (household goods), and KAIM (대한내과학회, medical association)
 - **Career Atlas** (커리어 아틀라스): Career/psychological counseling agent with RAG-based knowledge retrieval
 
 Users can either observe AI-vs-AI automatic simulations (AI customer personas converse with Atlas agents) or directly chat with Atlas agents in manual mode. Both modes support evaluation with mode-specific metrics.

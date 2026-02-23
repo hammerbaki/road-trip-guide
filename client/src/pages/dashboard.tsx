@@ -252,20 +252,25 @@ export default function Dashboard() {
       </header>
 
       <div className="flex flex-1 overflow-hidden">
-        <div className="flex-1 border-r min-w-0">
-          <ChatPanel
-            mode={mode}
-            brand={brand}
-            chatMode={chatMode}
-            persona={currentPersona}
-            messages={messages}
-            isLoading={isLoading}
-            onChatModeChange={handleChatModeChange}
-            onStartSimulation={handleStartSimulation}
-            onNextTurn={handleNextTurn}
-            onSendManualMessage={handleSendManualMessage}
-            onReset={handleReset}
-          />
+        <div className="flex-1 border-r min-w-0 flex flex-col">
+          <div className="flex-1 min-h-0">
+            <ChatPanel
+              mode={mode}
+              brand={brand}
+              chatMode={chatMode}
+              persona={currentPersona}
+              messages={messages}
+              isLoading={isLoading}
+              onChatModeChange={handleChatModeChange}
+              onStartSimulation={handleStartSimulation}
+              onNextTurn={handleNextTurn}
+              onSendManualMessage={handleSendManualMessage}
+              onReset={handleReset}
+            />
+          </div>
+          <p className="text-xs text-gray-400 dark:text-gray-600 text-center py-2 px-4" data-testid="text-footer-notice">
+            ※ 본 시스템의 모든 상담 결과와 평가는 AI 응답 품질 개선을 위한 제한적 학습 데이터로만 안전하게 활용됩니다.
+          </p>
         </div>
         <div className="w-[380px] shrink-0 hidden md:block">
           <EvaluationDashboard

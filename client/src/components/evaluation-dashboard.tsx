@@ -1,19 +1,10 @@
 import { type AgentMode, type EvaluationResult, brandMetrics, careerMetrics } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import {
-  BarChart3,
-  CheckCircle2,
-  AlertTriangle,
-  Loader2,
-  ClipboardCheck,
-  TrendingUp,
-  Target,
-} from "lucide-react";
+import { Loader2 } from "lucide-react";
 
 interface EvaluationDashboardProps {
   mode: AgentMode;
@@ -32,7 +23,6 @@ export function EvaluationDashboard({
 }: EvaluationDashboardProps) {
   const metricsTemplate = mode === "brand" ? brandMetrics : careerMetrics;
   const modeLabel = mode === "brand" ? "브랜드 아틀라스" : "커리어 아틀라스";
-  const modeColor = mode === "brand" ? "text-chart-1" : "text-chart-4";
 
   const getScoreColor = (score: number, max: number) => {
     const ratio = score / max;
@@ -51,10 +41,7 @@ export function EvaluationDashboard({
   return (
     <div className="flex flex-col h-full" data-testid="evaluation-dashboard">
       <div className="flex items-center justify-between gap-2 p-4 border-b">
-        <div className="flex items-center gap-2">
-          <BarChart3 className={`w-5 h-5 ${modeColor}`} />
-          <h2 className="text-sm font-semibold">평가 대시보드</h2>
-        </div>
+        <h2 className="text-sm font-semibold">평가 대시보드</h2>
         <Button
           size="sm"
           onClick={onEvaluate}
@@ -63,9 +50,7 @@ export function EvaluationDashboard({
         >
           {isEvaluating ? (
             <Loader2 className="w-4 h-4 animate-spin mr-1" />
-          ) : (
-            <ClipboardCheck className="w-4 h-4 mr-1" />
-          )}
+          ) : null}
           {isEvaluating ? "평가 중..." : "평가 실행"}
         </Button>
       </div>
@@ -84,10 +69,7 @@ export function EvaluationDashboard({
                 return (
                   <Card key={metric.key} className="p-3" data-testid={`metric-card-${metric.key}`}>
                     <div className="flex items-center justify-between gap-2 mb-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <Target className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                        <span className="text-sm font-medium truncate">{metric.name}</span>
-                      </div>
+                      <span className="text-sm font-medium truncate">{metric.name}</span>
                       {evalMetric && (
                         <span className={`text-sm font-bold tabular-nums ${getScoreColor(evalMetric.score, evalMetric.maxScore)}`}>
                           {evalMetric.score}/{evalMetric.maxScore}
@@ -143,17 +125,13 @@ export function EvaluationDashboard({
 
               {evaluation.strengths.length > 0 && (
                 <div data-testid="evaluation-strengths">
-                  <div className="flex items-center gap-1.5 mb-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-chart-4" />
-                    <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                      강점
-                    </h3>
-                  </div>
+                  <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2 border-b pb-1">
+                    강점
+                  </h3>
                   <ul className="space-y-1.5">
                     {evaluation.strengths.map((s, i) => (
-                      <li key={i} className="text-sm flex items-start gap-2">
-                        <TrendingUp className="w-3 h-3 text-chart-4 mt-1 shrink-0" />
-                        <span>{s}</span>
+                      <li key={i} className="text-sm pl-3 relative before:content-['·'] before:absolute before:left-0 before:text-muted-foreground">
+                        {s}
                       </li>
                     ))}
                   </ul>
@@ -162,17 +140,13 @@ export function EvaluationDashboard({
 
               {evaluation.improvements.length > 0 && (
                 <div data-testid="evaluation-improvements">
-                  <div className="flex items-center gap-1.5 mb-2">
-                    <AlertTriangle className="w-3.5 h-3.5 text-chart-3" />
-                    <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                      개선 필요
-                    </h3>
-                  </div>
+                  <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2 border-b pb-1">
+                    개선 필요
+                  </h3>
                   <ul className="space-y-1.5">
                     {evaluation.improvements.map((imp, i) => (
-                      <li key={i} className="text-sm flex items-start gap-2">
-                        <AlertTriangle className="w-3 h-3 text-chart-3 mt-1 shrink-0" />
-                        <span>{imp}</span>
+                      <li key={i} className="text-sm pl-3 relative before:content-['·'] before:absolute before:left-0 before:text-muted-foreground">
+                        {imp}
                       </li>
                     ))}
                   </ul>
@@ -183,9 +157,6 @@ export function EvaluationDashboard({
 
           {!evaluation && !isEvaluating && (
             <div className="flex flex-col items-center justify-center text-center py-8 gap-3">
-              <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center">
-                <BarChart3 className="w-6 h-6 text-muted-foreground" />
-              </div>
               <div>
                 <p className="text-sm font-medium">평가 결과 없음</p>
                 <p className="text-xs text-muted-foreground mt-1 max-w-[220px]">

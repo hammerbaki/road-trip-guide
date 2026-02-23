@@ -282,7 +282,7 @@ export function ChatPanel({
 
       <div className="border-t">
         {chatMode === "auto" ? (
-          <div className="flex items-center justify-between gap-4 px-4 py-3 bg-muted/40 border-b" data-testid="auto-control-bar">
+          <div className="flex items-center gap-3 px-4 py-3 bg-muted/40 border-b" data-testid="auto-control-bar">
             {!viewingSession && (
               <PersonaSelector
                 mode={mode}

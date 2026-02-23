@@ -42,7 +42,7 @@ export function ChatPanel({ mode, persona, messages, isLoading, onStartSimulatio
           <img
             src={mode === "brand" ? brandLogo : careerLogo}
             alt={modeLabel}
-            className={`h-6 w-auto shrink-0 object-contain ${mode === "brand" ? "dark:invert" : ""}`}
+            className={`h-8 w-auto shrink-0 object-contain ${mode === "brand" ? "dark:invert" : ""}`}
             data-testid="img-mode-logo"
           />
           <div className="min-w-0">

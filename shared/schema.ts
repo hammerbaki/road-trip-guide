@@ -57,26 +57,26 @@ export type EvaluateSessionRequest = z.infer<typeof evaluateSessionSchema>;
 export const brandPersonas: Persona[] = [
   {
     id: "brand-1",
-    name: "AS 불만 50대 고객",
-    description: "등산화 AS에 불만인 50대 고객 - 제품 결함으로 교환/환불 요구",
+    name: "고프코어룩 트렌드 패션 구매자 (20대)",
+    description: "일상복과 아웃도어를 믹스매치하는 고프코어 트렌드에 민감한 20대 고객",
     mode: "brand",
   },
   {
     id: "brand-2",
-    name: "고프코어룩 20대",
-    description: "고프코어룩 사이즈를 묻는 20대 - 트렌드에 민감한 패션 구매자",
+    name: "겨울 워크샵 단체복 100벌 문의 (B2B 담당자)",
+    description: "기업 사내 복지 및 워크샵용 단체 패딩 100벌 구매를 담당하는 구매팀 대리",
     mode: "brand",
   },
   {
     id: "brand-3",
-    name: "단체 주문 기업 담당자",
-    description: "단체 등산복 주문을 원하는 기업 복지 담당자",
+    name: "아크테릭스와 고민 중인 하이엔드 고객 (30대)",
+    description: "장비 스펙을 꿰고 있는 30대 전문 등산객 - 해외 명품 아웃도어와 비교",
     mode: "brand",
   },
   {
     id: "brand-4",
-    name: "온라인 구매 취소 고객",
-    description: "온라인 구매 후 색상 불일치로 반품을 원하는 고객",
+    name: "친환경 소재를 따지는 에코슈머 (가치소비자)",
+    description: "환경 보호와 윤리적 소비를 중시하는 2030 가치 소비자",
     mode: "brand",
   },
 ];

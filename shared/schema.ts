@@ -84,26 +84,26 @@ export const brandPersonas: Persona[] = [
 export const careerPersonas: Persona[] = [
   {
     id: "career-1",
-    name: "번아웃 3년차 직장인",
-    description: "번아웃이 온 3년차 직장인 - 업무 의미 상실과 만성 피로",
+    name: "은둔형 청년 (장기 구직 단절)",
+    description: "잦은 서류/면접 탈락으로 자존감이 바닥인 20대 후반 - 우울감과 대인기피, 극심한 무기력",
     mode: "career",
   },
   {
     id: "career-2",
-    name: "퇴사 고민 가장",
-    description: "퇴사를 고민하지만 경제적 불안을 느끼는 가장",
+    name: "경력단절 여성 (육아 후 재취업)",
+    description: "오랜 공백기로 최신 트렌드가 두려운 3040 여성 - 시간제 일자리 희망, 나이와 공백기 위축",
     mode: "career",
   },
   {
     id: "career-3",
-    name: "이직 준비 시니어",
-    description: "이직을 준비하는 7년차 시니어 개발자 - 커리어 방향 고민",
+    name: "신중년 구직자 (은퇴 후 인생 2막)",
+    description: "수십 년 경력 후 퇴직한 5060 구직자 - 나이 제한, 체력 걱정, 스마트기기 막막함",
     mode: "career",
   },
   {
     id: "career-4",
-    name: "취업 준비 대학생",
-    description: "취업 준비 중 자존감이 낮아진 대학생 - 면접 불안",
+    name: "스펙형 취준생 (실무/면접 경험 전무)",
+    description: "자격증은 많지만 실무 경험 없는 20대 대졸자 - 면접 공포, 자격증 학원 회피 성향",
     mode: "career",
   },
 ];

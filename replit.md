@@ -11,14 +11,26 @@ Users observe AI-vs-AI automatic simulations: AI customer personas (OpenAI gpt-5
 - **Frontend**: React + Vite + TailwindCSS + Shadcn UI
 - **Backend**: Express.js with mode-based agent routing
 - **RAG Pipeline**: TF-IDF text similarity search over 160 K-JOBS counseling cases (JSONL)
-- **AI**: OpenAI via Replit AI Integrations (gpt-5-mini) for client personas, career atlas agent, and KleanNara brand agent
+- **AI**: OpenAI via Replit AI Integrations (gpt-5-mini) for all agents (client, brand, career)
 - **No database**: In-memory only, no persistent data needed
+
+## Conversation Flow (Atlas-First Greeting)
+- First turn: Backend detects empty conversationHistory and returns atlas greeting only (client_message: null)
+- Frontend shows atlas greeting bubble, then waits for user to click "다음 턴 진행"
+- Subsequent turns: Client AI responds to atlas greeting, then atlas responds back (client+atlas pair)
+- Greetings are hardcoded per mode/brand in server/routes.ts
+
+## Voice Conversation Optimization
+All agent prompts (client, brand, career) enforce these rules at the top of system prompts:
+1. Short turns: 1-3 sentences, max ~150 chars per turn (ping-pong/tiki-taka style)
+2. No special characters: No (), [], *, #, or action stage directions — pure dialogue text only
+3. Natural spoken Korean (구어체): Conversational phone-call style, not formal written style
 
 ## Multi-Brand Architecture
 - `BrandType`: "blackyak" | "kleannara"
 - Brand selector appears only in Brand Atlas mode
-- BlackYak: Mock rule-based responses (4 personas)
-- KleanNara: OpenAI-powered responses with optional knowledge base from `server/data/kleannara_knowledge.md`
+- BlackYak: OpenAI-powered responses with knowledge base from `server/data/blackyak_knowledge.md`
+- KleanNara: OpenAI-powered responses with knowledge base from `server/data/kleannara_knowledge.md`
 - Brand switching resets persona selection and chat history
 
 ## Key Files
@@ -31,7 +43,7 @@ Users observe AI-vs-AI automatic simulations: AI customer personas (OpenAI gpt-5
 - `client/src/components/evaluation-dashboard.tsx` - Evaluation metrics panel
 - `server/routes.ts` - API endpoints (/api/chat/turn, /api/evaluate/session)
 - `server/agents/client-agent.ts` - Client AI agent (OpenAI persona simulation, brand-aware)
-- `server/agents/brand-agent.ts` - Brand Atlas agent (BlackYak mock + KleanNara OpenAI)
+- `server/agents/brand-agent.ts` - Brand Atlas agent (BlackYak + KleanNara, both OpenAI + knowledge base)
 - `server/agents/career-agent.ts` - Career Atlas agent (OpenAI + RAG)
 - `server/agents/evaluator.ts` - Mode/brand-aware evaluation logic
 - `server/rag/retriever.ts` - TF-IDF RAG retriever for K-JOBS counseling cases

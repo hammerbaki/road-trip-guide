@@ -1,18 +1,21 @@
-import type { EvaluationResult, AgentMode } from "../../shared/schema";
+import type { EvaluationResult, AgentMode, BrandType } from "../../shared/schema";
 
 interface EvaluateContext {
   mode: AgentMode;
+  brand?: BrandType;
   personaId: string;
   conversationHistory: { role: string; content: string }[];
 }
 
-// NOTE: 모드별 지식 기반(Knowledge Base) 연결 위치
-// 향후 FAISS 기반 RAG 파이프라인으로 평가 기준 문서를 로드할 수 있도록 여기에 연결
-// LangChain + Pydantic 기반 평가를 위한 시스템 프롬프트가 mode에 따라 변경됨
+function getBrandName(brand?: BrandType): string {
+  if (brand === "kleannara") return "깨끗한나라";
+  return "블랙야크";
+}
 
 function getBrandEvaluation(ctx: EvaluateContext): EvaluationResult {
   const turnCount = ctx.conversationHistory.filter(m => m.role === "atlas").length;
   const clientTurnCount = ctx.conversationHistory.filter(m => m.role === "client").length;
+  const brandName = getBrandName(ctx.brand);
 
   const baseScore = Math.min(turnCount * 8, 30);
   const engagementBonus = Math.min(clientTurnCount * 5, 20);
@@ -37,7 +40,7 @@ function getBrandEvaluation(ctx: EvaluateContext): EvaluationResult {
         name: "브랜드 톤앤매너",
         score: toneScore,
         maxScore: 10,
-        description: "블랙야크 브랜드 가이드라인에 맞는 응대",
+        description: `${brandName} 브랜드 가이드라인에 맞는 응대`,
       },
       {
         name: "제품 정보 정확도",
@@ -48,7 +51,7 @@ function getBrandEvaluation(ctx: EvaluateContext): EvaluationResult {
     ],
     summary:
       overallScore >= 80
-        ? "전반적으로 우수한 상담 품질을 보여주었습니다. 브랜드 가치를 잘 전달하며 고객 만족도를 높이는 응대를 수행했습니다."
+        ? `전반적으로 우수한 상담 품질을 보여주었습니다. ${brandName} 브랜드 가치를 잘 전달하며 고객 만족도를 높이는 응대를 수행했습니다.`
         : overallScore >= 60
         ? "양호한 수준의 상담이었습니다. 기본적인 CS 역량은 갖추었으나, 세일즈 전환 기술 향상이 필요합니다."
         : "기초적인 응대 역량이 확인되었으나, 전반적인 개선이 필요합니다. 제품 지식과 세일즈 스킬을 보강해주세요.",
@@ -56,7 +59,7 @@ function getBrandEvaluation(ctx: EvaluateContext): EvaluationResult {
       overallScore >= 70
         ? [
             "고객 불만에 대한 신속한 대응 자세",
-            "브랜드 톤에 맞는 정중한 응대",
+            `${brandName} 브랜드 톤에 맞는 정중한 응대`,
             "구체적인 해결책 제시",
           ]
         : ["기본적인 고객 응대 매너 준수", "상담 진행의 자연스러운 흐름"],
@@ -133,16 +136,6 @@ function getCareerEvaluation(ctx: EvaluateContext): EvaluationResult {
 }
 
 export async function evaluateSession(ctx: EvaluateContext): Promise<EvaluationResult> {
-  // LangChain + Pydantic 기반 평가 로직
-  // mode가 'brand'일 때와 'career'일 때 서로 다른 시스템 프롬프트 사용
-  // 현재는 Mock 구현
-
-  // 브랜드 모드 시스템 프롬프트 (예시):
-  // "당신은 블랙야크 브랜드의 세일즈/CS 상담 평가 전문가입니다..."
-
-  // 커리어 모드 시스템 프롬프트 (예시):
-  // "당신은 커리어/심리 상담 평가 전문가입니다..."
-
   await new Promise((resolve) => setTimeout(resolve, 1200 + Math.random() * 600));
 
   if (ctx.mode === "brand") {

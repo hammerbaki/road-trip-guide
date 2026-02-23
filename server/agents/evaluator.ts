@@ -11,11 +11,11 @@ interface EvaluateContext {
 // LangChain + Pydantic 기반 평가를 위한 시스템 프롬프트가 mode에 따라 변경됨
 
 function getBrandEvaluation(ctx: EvaluateContext): EvaluationResult {
-  const turnCount = ctx.conversationHistory.filter(m => m.role === "assistant").length;
-  const userTurnCount = ctx.conversationHistory.filter(m => m.role === "user").length;
+  const turnCount = ctx.conversationHistory.filter(m => m.role === "atlas").length;
+  const clientTurnCount = ctx.conversationHistory.filter(m => m.role === "client").length;
 
   const baseScore = Math.min(turnCount * 8, 30);
-  const engagementBonus = Math.min(userTurnCount * 5, 20);
+  const engagementBonus = Math.min(clientTurnCount * 5, 20);
 
   const salesScore = Math.min(Math.round(6 + Math.random() * 3 + (turnCount > 2 ? 1 : 0)), 10);
   const toneScore = Math.min(Math.round(7 + Math.random() * 2), 10);
@@ -72,11 +72,11 @@ function getBrandEvaluation(ctx: EvaluateContext): EvaluationResult {
 }
 
 function getCareerEvaluation(ctx: EvaluateContext): EvaluationResult {
-  const turnCount = ctx.conversationHistory.filter(m => m.role === "assistant").length;
-  const userTurnCount = ctx.conversationHistory.filter(m => m.role === "user").length;
+  const turnCount = ctx.conversationHistory.filter(m => m.role === "atlas").length;
+  const clientTurnCount = ctx.conversationHistory.filter(m => m.role === "client").length;
 
   const baseScore = Math.min(turnCount * 8, 30);
-  const engagementBonus = Math.min(userTurnCount * 5, 20);
+  const engagementBonus = Math.min(clientTurnCount * 5, 20);
 
   const listeningScore = Math.min(Math.round(7 + Math.random() * 2 + (turnCount > 2 ? 1 : 0)), 10);
   const resistanceScore = Math.min(Math.round(6 + Math.random() * 3), 10);

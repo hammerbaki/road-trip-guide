@@ -1,8 +1,8 @@
 import { useState, useCallback } from "react";
-import { type AgentMode, type ChatMessage, type EvaluationResult, type Persona, brandPersonas, careerPersonas } from "@shared/schema";
+import { type AgentMode, type EvaluationResult, type Persona, brandPersonas, careerPersonas } from "@shared/schema";
 import { ModeSwitcher } from "@/components/mode-switcher";
 import { PersonaSelector } from "@/components/persona-selector";
-import { ChatPanel } from "@/components/chat-panel";
+import { ChatPanel, type SimMessage } from "@/components/chat-panel";
 import { EvaluationDashboard } from "@/components/evaluation-dashboard";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { apiRequest } from "@/lib/queryClient";
@@ -12,7 +12,7 @@ import { Zap } from "lucide-react";
 export default function Dashboard() {
   const [mode, setMode] = useState<AgentMode>("brand");
   const [personaId, setPersonaId] = useState<string | null>(null);
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [messages, setMessages] = useState<SimMessage[]>([]);
   const [evaluation, setEvaluation] = useState<EvaluationResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isEvaluating, setIsEvaluating] = useState(false);
@@ -36,25 +36,16 @@ export default function Dashboard() {
     setEvaluation(null);
   }, []);
 
-  const handleSendMessage = useCallback(async (message: string) => {
+  const executeTurn = useCallback(async (currentMessages: SimMessage[]) => {
     if (!personaId) return;
 
-    const userMsg: ChatMessage = {
-      id: `user-${Date.now()}`,
-      role: "user",
-      content: message,
-      timestamp: Date.now(),
-    };
-
-    setMessages((prev) => [...prev, userMsg]);
     setIsLoading(true);
 
     try {
       const res = await apiRequest("POST", "/api/chat/turn", {
         mode,
         personaId,
-        message,
-        conversationHistory: [...messages, userMsg].map((m) => ({
+        conversationHistory: currentMessages.map((m) => ({
           role: m.role,
           content: m.content,
         })),
@@ -62,24 +53,34 @@ export default function Dashboard() {
 
       const data = await res.json();
 
-      const assistantMsg: ChatMessage = {
-        id: `assistant-${Date.now()}`,
-        role: "assistant",
-        content: data.response,
-        timestamp: Date.now(),
-      };
+      const newMessages: SimMessage[] = data.new_messages.map(
+        (msg: { role: string; content: string }, i: number) => ({
+          id: `${Date.now()}-${i}`,
+          role: msg.role as "client" | "atlas",
+          content: msg.content,
+          timestamp: Date.now(),
+        })
+      );
 
-      setMessages((prev) => [...prev, assistantMsg]);
+      setMessages((prev) => [...prev, ...newMessages]);
     } catch (error: any) {
       toast({
         title: "오류 발생",
-        description: error.message || "메시지 전송 중 오류가 발생했습니다.",
+        description: error.message || "시뮬레이션 턴 실행 중 오류가 발생했습니다.",
         variant: "destructive",
       });
     } finally {
       setIsLoading(false);
     }
-  }, [mode, personaId, messages, toast]);
+  }, [mode, personaId, toast]);
+
+  const handleStartSimulation = useCallback(() => {
+    executeTurn([]);
+  }, [executeTurn]);
+
+  const handleNextTurn = useCallback(() => {
+    executeTurn(messages);
+  }, [executeTurn, messages]);
 
   const handleEvaluate = useCallback(async () => {
     if (!personaId || messages.length === 0) return;
@@ -139,7 +140,8 @@ export default function Dashboard() {
             persona={currentPersona}
             messages={messages}
             isLoading={isLoading}
-            onSendMessage={handleSendMessage}
+            onStartSimulation={handleStartSimulation}
+            onNextTurn={handleNextTurn}
             onReset={handleReset}
           />
         </div>

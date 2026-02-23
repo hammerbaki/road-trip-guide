@@ -6,7 +6,7 @@ interface ChatContext {
   conversationHistory: { role: string; content: string }[];
 }
 
-const brandResponses: Record<string, string[]> = {
+const brandMockResponses: Record<string, string[]> = {
   "brand-1": [
     "고객님, 먼저 불편을 드려 진심으로 사과드립니다. 등산화 AS 관련하여 정확히 어떤 부분에서 문제가 발생했는지 자세히 말씀해 주시겠어요? 저희가 최대한 빠르게 도와드리겠습니다.",
     "네, 충분히 이해합니다. 해당 제품의 구매일과 모델명을 확인해주시면, 무상 수리 또는 교환 가능 여부를 바로 안내해드리겠습니다. 블랙야크는 고객 만족을 최우선으로 생각합니다.",
@@ -31,19 +31,15 @@ const brandResponses: Record<string, string[]> = {
   ],
 };
 
-export async function getBrandAgentResponse(ctx: ChatContext): Promise<string> {
+export async function getBrandAtlasResponse(ctx: ChatContext): Promise<string> {
   // NOTE: 모드별 지식 기반(Knowledge Base) 연결 위치
   // 향후 FAISS 기반 RAG 파이프라인으로 브랜드 제품 정보 문서를 로드할 수 있도록 여기에 연결
 
   // Mock: 외부 API (https://api.dummy.com/brand) 대신 가짜 응답 반환
-  const responseIndex = Math.floor(ctx.conversationHistory.filter(m => m.role === "assistant").length);
-  const personaResponses = brandResponses[ctx.personaId] || brandResponses["brand-1"];
-  const response = personaResponses[Math.min(responseIndex, personaResponses.length - 1)];
+  const atlasCount = ctx.conversationHistory.filter(m => m.role === "atlas").length;
+  const personaResponses = brandMockResponses[ctx.personaId] || brandMockResponses["brand-1"];
+  const response = personaResponses[Math.min(atlasCount, personaResponses.length - 1)];
 
-  // 실제 구현 시 외부 API 호출:
-  // const res = await fetch("https://api.dummy.com/brand", { method: "POST", body: JSON.stringify(ctx) });
-  // return await res.json();
-
-  await new Promise((resolve) => setTimeout(resolve, 800 + Math.random() * 400));
+  await new Promise((resolve) => setTimeout(resolve, 300 + Math.random() * 200));
   return response;
 }

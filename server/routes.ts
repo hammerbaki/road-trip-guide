@@ -1,14 +1,16 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { chatTurnSchema, evaluateSessionSchema } from "../shared/schema";
-import { getBrandAgentResponse } from "./agents/brand-agent";
-import { getCareerAgentResponse } from "./agents/career-agent";
+import { getClientAgentResponse } from "./agents/client-agent";
+import { getBrandAtlasResponse } from "./agents/brand-agent";
+import { getCareerAtlasResponse } from "./agents/career-agent";
 import { evaluateSession } from "./agents/evaluator";
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
+
   app.post("/api/chat/turn", async (req, res) => {
     try {
       const parsed = chatTurnSchema.safeParse(req.body);
@@ -16,16 +18,40 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Invalid request body", errors: parsed.error.errors });
       }
 
-      const { mode, personaId, message, conversationHistory } = parsed.data;
+      const { mode, personaId, conversationHistory } = parsed.data;
 
-      let response: string;
+      const clientResponse = await getClientAgentResponse({
+        mode,
+        personaId,
+        conversationHistory,
+      });
+
+      const updatedHistory = [
+        ...conversationHistory,
+        { role: "client" as const, content: clientResponse },
+      ];
+
+      let atlasResponse: string;
       if (mode === "brand") {
-        response = await getBrandAgentResponse({ personaId, message, conversationHistory });
+        atlasResponse = await getBrandAtlasResponse({
+          personaId,
+          message: clientResponse,
+          conversationHistory: updatedHistory,
+        });
       } else {
-        response = await getCareerAgentResponse({ personaId, message, conversationHistory });
+        atlasResponse = await getCareerAtlasResponse({
+          personaId,
+          message: clientResponse,
+          conversationHistory: updatedHistory,
+        });
       }
 
-      return res.json({ response, mode, personaId });
+      return res.json({
+        new_messages: [
+          { role: "client", content: clientResponse },
+          { role: "atlas", content: atlasResponse },
+        ],
+      });
     } catch (error: any) {
       console.error("Chat turn error:", error);
       return res.status(500).json({ message: "Internal server error" });

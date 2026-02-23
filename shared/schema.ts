@@ -4,7 +4,7 @@ export type AgentMode = "brand" | "career";
 
 export interface ChatMessage {
   id: string;
-  role: "user" | "assistant" | "system";
+  role: "client" | "atlas";
   content: string;
   timestamp: number;
 }
@@ -35,9 +35,8 @@ export interface EvaluationResult {
 export const chatTurnSchema = z.object({
   mode: z.enum(["brand", "career"]),
   personaId: z.string(),
-  message: z.string().min(1),
   conversationHistory: z.array(z.object({
-    role: z.enum(["user", "assistant", "system"]),
+    role: z.enum(["client", "atlas"]),
     content: z.string(),
   })),
 });
@@ -48,7 +47,7 @@ export const evaluateSessionSchema = z.object({
   mode: z.enum(["brand", "career"]),
   personaId: z.string(),
   conversationHistory: z.array(z.object({
-    role: z.enum(["user", "assistant", "system"]),
+    role: z.enum(["client", "atlas"]),
     content: z.string(),
   })),
 });

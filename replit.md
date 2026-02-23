@@ -16,9 +16,21 @@ Users can either observe AI-vs-AI automatic simulations (AI customer personas co
 
 ## Conversation Flow (Atlas-First Greeting)
 - First turn: Backend detects empty conversationHistory and returns atlas greeting only (client_message: null)
-- Frontend shows atlas greeting bubble, then waits for user to click "다음 턴 진행"
-- Subsequent turns: Client AI responds to atlas greeting, then atlas responds back (client+atlas pair)
 - Greetings are hardcoded per mode/brand in server/routes.ts
+
+### Manual Mode (직접 상담):
+- On mode entry, greeting auto-fetches after 800ms delay (useEffect + greetingFetchedRef guard)
+- Greeting appears with typewriter animation (25ms/char) via TypewriterBubble
+- Input disabled during loading and typewriter animation (isBusy = isLoading || isTyping)
+- User types messages after greeting typewriter completes
+
+### Auto Mode (자동 시뮬레이션) Chain Reaction:
+- "시뮬레이션 시작" → greeting fetched + typewritten, client API called in parallel
+- Client response stored in pendingChainMsg state (not ref — for race condition safety)
+- useEffect watches (!isTyping && !typingMessageId && pendingChainMsg) to chain messages
+- After greeting typewriter completes → client message auto-appended and typewritten
+- After client typewriter completes → "다음 턴 진행" button enabled
+- Subsequent turns: client + atlas pair, each typewritten sequentially via same chain mechanism
 
 ## Voice Conversation Optimization
 All agent prompts (client, brand, career) enforce these rules at the top of system prompts:
@@ -35,7 +47,8 @@ All agent prompts (client, brand, career) enforce these rules at the top of syst
 
 ## Key Files
 - `shared/schema.ts` - Shared types, personas (brand-specific + career), metrics definitions
-- `client/src/pages/dashboard.tsx` - Main dashboard page with brand state management
+- `client/src/hooks/use-typewriter.ts` - Custom hook for character-by-character typewriter animation
+- `client/src/pages/dashboard.tsx` - Main dashboard page with brand state management, chain reaction logic
 - `client/src/components/mode-switcher.tsx` - Brand/Career mode toggle
 - `client/src/components/brand-selector.tsx` - BlackYak/KleanNara brand selector (brand mode only)
 - `client/src/components/persona-selector.tsx` - Dynamic persona dropdown (filtered by mode + brand)

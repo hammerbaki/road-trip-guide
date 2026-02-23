@@ -1,10 +1,20 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
-import { chatTurnSchema, evaluateSessionSchema } from "../shared/schema";
+import { chatTurnSchema, evaluateSessionSchema, type AgentMode, type BrandType } from "../shared/schema";
 import { getClientAgentResponse } from "./agents/client-agent";
 import { getBrandAtlasResponse } from "./agents/brand-agent";
 import { getCareerAtlasResponse } from "./agents/career-agent";
 import { evaluateSession } from "./agents/evaluator";
+
+function getAtlasGreeting(mode: AgentMode, brand: BrandType): string {
+  if (mode === "brand") {
+    if (brand === "kleannara") {
+      return "안녕하세요! 깨끗한나라 AI 상담사입니다. 고객님의 건강하고 깨끗한 일상을 위해 어떤 점을 도와드릴까요?";
+    }
+    return "안녕하세요! 블랙야크 AI 브랜드 매니저입니다. 등산복 사이즈부터 단체복 문의까지, 오늘 어떤 제품을 찾아오셨나요?";
+  }
+  return "안녕하세요. 케이잡스 AI 커리어 상담사입니다. 현재 겪고 계신 커리어 고민이나 이직에 대해 편하게 말씀해 주세요.";
+}
 
 export async function registerRoutes(
   httpServer: Server,
@@ -19,12 +29,22 @@ export async function registerRoutes(
       }
 
       const { mode, brand, personaId, conversationHistory } = parsed.data;
+      const effectiveBrand = brand || "blackyak";
 
-      console.log("[ChatTurn] Starting turn - mode:", mode, "brand:", brand, "persona:", personaId, "history:", conversationHistory.length, "messages");
+      console.log("[ChatTurn] Starting turn - mode:", mode, "brand:", effectiveBrand, "persona:", personaId, "history:", conversationHistory.length, "messages");
+
+      if (conversationHistory.length === 0) {
+        const greeting = getAtlasGreeting(mode, effectiveBrand);
+        console.log("[ChatTurn] First turn - returning atlas greeting only:", greeting.substring(0, 80));
+        return res.json({
+          client_message: null,
+          atlas_message: greeting,
+        });
+      }
 
       const clientMessage = await getClientAgentResponse({
         mode,
-        brand: brand || "blackyak",
+        brand: effectiveBrand,
         personaId,
         conversationHistory,
       });
@@ -39,7 +59,7 @@ export async function registerRoutes(
       let atlasMessage: string;
       if (mode === "brand") {
         atlasMessage = await getBrandAtlasResponse({
-          brand: brand || "blackyak",
+          brand: effectiveBrand,
           personaId,
           message: clientMessage,
           conversationHistory: updatedHistory,

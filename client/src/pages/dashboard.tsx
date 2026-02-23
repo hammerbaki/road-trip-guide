@@ -61,30 +61,35 @@ export default function Dashboard() {
       });
 
       const data = await res.json();
-
-      console.log("[SimTurn] API response:", JSON.stringify(data));
-      console.log("[SimTurn] client_message:", data.client_message);
-      console.log("[SimTurn] atlas_message:", data.atlas_message);
-
-      if (!data.client_message || !data.atlas_message) {
-        throw new Error("서버에서 메시지를 생성하지 못했습니다.");
-      }
-
       const now = Date.now();
-      const clientMsg: SimMessage = {
-        id: `${now}-client`,
-        role: "client",
-        content: data.client_message,
-        timestamp: now,
-      };
-      const atlasMsg: SimMessage = {
-        id: `${now}-atlas`,
-        role: "atlas",
-        content: data.atlas_message,
-        timestamp: now + 1,
-      };
 
-      setMessages((prev) => [...prev, clientMsg, atlasMsg]);
+      if (currentMessages.length === 0) {
+        const atlasMsg: SimMessage = {
+          id: `${now}-atlas`,
+          role: "atlas",
+          content: data.atlas_message,
+          timestamp: now,
+        };
+        setMessages([atlasMsg]);
+      } else {
+        if (!data.client_message || !data.atlas_message) {
+          throw new Error("서버에서 메시지를 생성하지 못했습니다.");
+        }
+
+        const clientMsg: SimMessage = {
+          id: `${now}-client`,
+          role: "client",
+          content: data.client_message,
+          timestamp: now,
+        };
+        const atlasMsg: SimMessage = {
+          id: `${now}-atlas`,
+          role: "atlas",
+          content: data.atlas_message,
+          timestamp: now + 1,
+        };
+        setMessages((prev) => [...prev, clientMsg, atlasMsg]);
+      }
     } catch (error: any) {
       toast({
         title: "오류 발생",

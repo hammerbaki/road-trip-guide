@@ -2,6 +2,8 @@ import { useRef, useEffect } from "react";
 import { type AgentMode, type Persona } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Bot, User, Loader2, RotateCcw, MessageSquare, Play, SkipForward } from "lucide-react";
+import brandLogo from "@assets/image_1771809731685.png";
+import careerLogo from "@assets/image_1771809784332.png";
 
 export interface SimMessage {
   id: string;
@@ -37,7 +39,12 @@ export function ChatPanel({ mode, persona, messages, isLoading, onStartSimulatio
     <div className="flex flex-col h-full" data-testid="chat-panel">
       <div className="flex items-center justify-between gap-2 p-4 border-b">
         <div className="flex items-center gap-2 min-w-0">
-          <MessageSquare className={`w-5 h-5 shrink-0 ${modeColor}`} />
+          <img
+            src={mode === "brand" ? brandLogo : careerLogo}
+            alt={modeLabel}
+            className={`h-6 w-auto shrink-0 object-contain ${mode === "brand" ? "dark:invert" : ""}`}
+            data-testid="img-mode-logo"
+          />
           <div className="min-w-0">
             <h2 className="text-sm font-semibold truncate">{modeLabel} 시뮬레이션</h2>
             {persona && (

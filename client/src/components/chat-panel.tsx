@@ -3,6 +3,7 @@ import { type AgentMode, type BrandType, type Persona } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Bot, User, Loader2, RotateCcw, MessageSquare, Play, SkipForward } from "lucide-react";
 import brandLogo from "@assets/blackyak_trimmed.png";
+import kleannaraLogo from "@assets/kleannara_logo_trimmed.png";
 import careerLogo from "@assets/image_1771809784332.png";
 
 export interface SimMessage {
@@ -43,6 +44,7 @@ export function ChatPanel({ mode, brand, persona, messages, isLoading, onStartSi
 
   const getLogo = () => {
     if (mode === "career") return careerLogo;
+    if (mode === "brand" && brand === "kleannara") return kleannaraLogo;
     return brandLogo;
   };
 
@@ -50,16 +52,12 @@ export function ChatPanel({ mode, brand, persona, messages, isLoading, onStartSi
     <div className="flex flex-col h-full" data-testid="chat-panel">
       <div className="flex items-center justify-between gap-2 p-4 border-b">
         <div className="flex items-center gap-2 min-w-0">
-          {mode === "brand" && brand === "kleannara" ? (
-            <span className="text-lg font-bold text-green-700 dark:text-green-400 shrink-0" data-testid="img-mode-logo">깨끗한나라</span>
-          ) : (
-            <img
-              src={getLogo()}
-              alt={modeLabel}
-              className={`h-10 w-auto shrink-0 object-contain ${mode === "brand" ? "dark:invert" : ""}`}
-              data-testid="img-mode-logo"
-            />
-          )}
+          <img
+            src={getLogo()}
+            alt={modeLabel}
+            className={`h-10 w-auto shrink-0 object-contain ${mode === "brand" && brand !== "kleannara" ? "dark:invert" : ""}`}
+            data-testid="img-mode-logo"
+          />
           {persona && (
             <p className="text-xs text-muted-foreground truncate">{persona.name} - {persona.description}</p>
           )}

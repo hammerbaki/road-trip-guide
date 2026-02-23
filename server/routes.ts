@@ -20,41 +20,45 @@ export async function registerRoutes(
 
       const { mode, personaId, conversationHistory } = parsed.data;
 
-      const clientResponse = await getClientAgentResponse({
+      console.log("[ChatTurn] Starting turn - mode:", mode, "persona:", personaId, "history:", conversationHistory.length, "messages");
+
+      const clientMessage = await getClientAgentResponse({
         mode,
         personaId,
         conversationHistory,
       });
 
+      console.log("[ChatTurn] Client message generated:", clientMessage.substring(0, 80));
+
       const updatedHistory = [
         ...conversationHistory,
-        { role: "client" as const, content: clientResponse },
+        { role: "client" as const, content: clientMessage },
       ];
 
-      let atlasResponse: string;
+      let atlasMessage: string;
       if (mode === "brand") {
-        atlasResponse = await getBrandAtlasResponse({
+        atlasMessage = await getBrandAtlasResponse({
           personaId,
-          message: clientResponse,
+          message: clientMessage,
           conversationHistory: updatedHistory,
         });
       } else {
-        atlasResponse = await getCareerAtlasResponse({
+        atlasMessage = await getCareerAtlasResponse({
           personaId,
-          message: clientResponse,
+          message: clientMessage,
           conversationHistory: updatedHistory,
         });
       }
 
+      console.log("[ChatTurn] Atlas message generated:", atlasMessage.substring(0, 80));
+
       return res.json({
-        new_messages: [
-          { role: "client", content: clientResponse },
-          { role: "atlas", content: atlasResponse },
-        ],
+        client_message: clientMessage,
+        atlas_message: atlasMessage,
       });
     } catch (error: any) {
-      console.error("Chat turn error:", error);
-      return res.status(500).json({ message: "Internal server error" });
+      console.error("[ChatTurn] Error:", error.message || error);
+      return res.status(500).json({ message: error.message || "Internal server error" });
     }
   });
 

@@ -53,16 +53,29 @@ export default function Dashboard() {
 
       const data = await res.json();
 
-      const newMessages: SimMessage[] = data.new_messages.map(
-        (msg: { role: string; content: string }, i: number) => ({
-          id: `${Date.now()}-${i}`,
-          role: msg.role as "client" | "atlas",
-          content: msg.content,
-          timestamp: Date.now(),
-        })
-      );
+      console.log("[SimTurn] API response:", JSON.stringify(data));
+      console.log("[SimTurn] client_message:", data.client_message);
+      console.log("[SimTurn] atlas_message:", data.atlas_message);
 
-      setMessages((prev) => [...prev, ...newMessages]);
+      if (!data.client_message || !data.atlas_message) {
+        throw new Error("서버에서 메시지를 생성하지 못했습니다.");
+      }
+
+      const now = Date.now();
+      const clientMsg: SimMessage = {
+        id: `${now}-client`,
+        role: "client",
+        content: data.client_message,
+        timestamp: now,
+      };
+      const atlasMsg: SimMessage = {
+        id: `${now}-atlas`,
+        role: "atlas",
+        content: data.atlas_message,
+        timestamp: now + 1,
+      };
+
+      setMessages((prev) => [...prev, clientMsg, atlasMsg]);
     } catch (error: any) {
       toast({
         title: "오류 발생",

@@ -74,15 +74,30 @@ export async function getClientAgentResponse(ctx: ClientAgentContext): Promise<s
   }
 
   try {
+    console.log("[ClientAgent] Sending request to OpenAI with", messages.length, "messages");
+    
     const response = await openai.chat.completions.create({
       model: "gpt-5-mini",
       messages,
-      max_completion_tokens: 300,
+      max_completion_tokens: 8192,
     });
 
-    return response.choices[0]?.message?.content || "...";
-  } catch (error) {
-    console.error("Client agent error:", error);
+    const choice = response.choices[0];
+    const content = choice?.message?.content;
+    const finishReason = choice?.finish_reason;
+
+    console.log("[ClientAgent] Response finish_reason:", finishReason);
+    console.log("[ClientAgent] Response content length:", content?.length ?? 0);
+    console.log("[ClientAgent] Response content preview:", content?.substring(0, 100) ?? "(null/empty)");
+
+    if (!content || content.trim().length === 0) {
+      console.error("[ClientAgent] WARNING: OpenAI returned empty content. Full choice:", JSON.stringify(choice));
+      throw new Error("OpenAI returned empty response for client agent");
+    }
+
+    return content;
+  } catch (error: any) {
+    console.error("[ClientAgent] Error:", error.message || error);
     throw error;
   }
 }

@@ -46,7 +46,7 @@ export function EvaluationDashboard({
 
   return (
     <div className="flex flex-col h-full" data-testid="evaluation-dashboard">
-      <div className="flex items-center justify-between gap-2 p-4 border-b">
+      <div className="flex items-center justify-between gap-2 px-4 h-[57px] shrink-0 border-b">
         <h2 className="text-sm font-semibold">평가 대시보드</h2>
         <Button
           size="sm"

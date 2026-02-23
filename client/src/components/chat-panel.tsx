@@ -183,7 +183,7 @@ export function ChatPanel({
 
   return (
     <div className="flex flex-col h-full" data-testid="chat-panel">
-      <div className="flex items-center justify-between gap-2 p-4 border-b">
+      <div className="flex items-center justify-between gap-2 px-4 h-[57px] shrink-0 border-b">
         <div className="flex items-center gap-2 min-w-0">
           <img
             src={getLogo()}

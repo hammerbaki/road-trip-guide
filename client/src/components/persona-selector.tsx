@@ -24,7 +24,7 @@ export function PersonaSelector({ mode, brand, selectedPersonaId, onPersonaChang
 
   return (
     <div className="flex items-center gap-2" data-testid="persona-selector">
-      <span className="text-[11px] text-muted-foreground whitespace-nowrap shrink-0">연습을 위한 고객 페르소나 선택</span>
+      <span className="text-[11px] text-muted-foreground whitespace-nowrap shrink-0">성능 개선을 위한 고객 페르소나 선택</span>
       <Select value={selectedPersonaId || ""} onValueChange={onPersonaChange}>
         <SelectTrigger className="w-[220px]" data-testid="select-persona-trigger">
           <SelectValue placeholder="선택..." />

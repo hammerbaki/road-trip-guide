@@ -282,18 +282,16 @@ export function ChatPanel({
 
       <div className="border-t">
         {chatMode === "auto" ? (
-          <div className="p-4 space-y-3">
+          <div className="flex items-center justify-between gap-4 px-4 py-3 bg-muted/40 border-b" data-testid="auto-control-bar">
             {!viewingSession && (
-              <div className="flex items-center gap-3" data-testid="persona-control-area">
-                <PersonaSelector
-                  mode={mode}
-                  brand={brand}
-                  selectedPersonaId={personaId}
-                  onPersonaChange={onPersonaChange}
-                />
-              </div>
+              <PersonaSelector
+                mode={mode}
+                brand={brand}
+                selectedPersonaId={personaId}
+                onPersonaChange={onPersonaChange}
+              />
             )}
-            <div className="flex items-center justify-center gap-3">
+            <div className="shrink-0">
               {!hasMessages ? (
                 <Button
                   onClick={onStartSimulation}
@@ -326,10 +324,7 @@ export function ChatPanel({
             </div>
           </div>
         ) : (
-          <div className="p-4 space-y-2">
-            <p className="text-[11px] text-muted-foreground text-center" data-testid="text-manual-hint">
-              사용자가 직접 질문을 입력하는 모드입니다.
-            </p>
+          <div className="p-4">
             <div className="flex items-center gap-2">
               <input
                 ref={inputRef}

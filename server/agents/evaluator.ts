@@ -1,4 +1,12 @@
+import OpenAI from "openai";
 import type { EvaluationResult, AgentMode, BrandType } from "../../shared/schema";
+import { addLesson } from "../memory/lessons-store";
+import { extractAndAppendKnowledge } from "../memory/knowledge-extractor";
+
+const openai = new OpenAI({
+  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
+  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+});
 
 interface EvaluateContext {
   mode: AgentMode;
@@ -12,135 +20,172 @@ function getBrandName(brand?: BrandType): string {
   return "블랙야크";
 }
 
-function getBrandEvaluation(ctx: EvaluateContext): EvaluationResult {
-  const turnCount = ctx.conversationHistory.filter(m => m.role === "atlas").length;
-  const clientTurnCount = ctx.conversationHistory.filter(m => m.role === "client").length;
+function buildBrandEvalPrompt(ctx: EvaluateContext): string {
   const brandName = getBrandName(ctx.brand);
+  return `당신은 브랜드 상담 품질 평가 전문가입니다. 아래 ${brandName} AI 상담사의 대화를 평가하세요.
 
-  const baseScore = Math.min(turnCount * 8, 30);
-  const engagementBonus = Math.min(clientTurnCount * 5, 20);
+평가 기준 (각 10점 만점):
+1. 세일즈 전환율: 고객의 구매 의사를 효과적으로 이끌어낸 정도
+2. 브랜드 톤앤매너: ${brandName} 브랜드 가이드라인에 맞는 응대 톤
+3. 제품 정보 정확도: 제품 관련 정보의 정확성과 전문성
 
-  const salesScore = Math.min(Math.round(6 + Math.random() * 3 + (turnCount > 2 ? 1 : 0)), 10);
-  const toneScore = Math.min(Math.round(7 + Math.random() * 2), 10);
-  const accuracyScore = Math.min(Math.round(6 + Math.random() * 3), 10);
+추가로 반드시 포함:
+- actionable_insight: 다음 상담에서 즉시 개선할 수 있는 구체적이고 실행 가능한 한 줄 조언 (50자 이내)
+- new_knowledge_hint: 대화에서 발견된 새로운 제품 팩트나 효과적 방어 논리가 있으면 true, 없으면 false
 
-  const overallScore = Math.min(Math.round(baseScore + engagementBonus + (salesScore + toneScore + accuracyScore) * 1.5 + Math.random() * 5), 100);
-
-  return {
-    mode: "brand",
-    overallScore,
-    metrics: [
-      {
-        name: "세일즈 전환율",
-        score: salesScore,
-        maxScore: 10,
-        description: "고객의 구매 의사를 효과적으로 이끌어냄",
-      },
-      {
-        name: "브랜드 톤앤매너",
-        score: toneScore,
-        maxScore: 10,
-        description: `${brandName} 브랜드 가이드라인에 맞는 응대`,
-      },
-      {
-        name: "제품 정보 정확도",
-        score: accuracyScore,
-        maxScore: 10,
-        description: "제품 관련 정보의 정확성과 전문성",
-      },
-    ],
-    summary:
-      overallScore >= 80
-        ? `전반적으로 우수한 상담 품질을 보여주었습니다. ${brandName} 브랜드 가치를 잘 전달하며 고객 만족도를 높이는 응대를 수행했습니다.`
-        : overallScore >= 60
-        ? "양호한 수준의 상담이었습니다. 기본적인 CS 역량은 갖추었으나, 세일즈 전환 기술 향상이 필요합니다."
-        : "기초적인 응대 역량이 확인되었으나, 전반적인 개선이 필요합니다. 제품 지식과 세일즈 스킬을 보강해주세요.",
-    strengths:
-      overallScore >= 70
-        ? [
-            "고객 불만에 대한 신속한 대응 자세",
-            `${brandName} 브랜드 톤에 맞는 정중한 응대`,
-            "구체적인 해결책 제시",
-          ]
-        : ["기본적인 고객 응대 매너 준수", "상담 진행의 자연스러운 흐름"],
-    improvements:
-      overallScore >= 80
-        ? ["크로스셀링 기회 활용도 개선"]
-        : [
-            "고객의 감정에 더 깊이 공감하는 표현 필요",
-            "업셀링/크로스셀링 기회 활용",
-            "제품 전문 지식 보강 필요",
-          ],
-  };
+출력 형식 (JSON만 출력):
+{
+  "overallScore": 75,
+  "metrics": [
+    {"name": "세일즈 전환율", "score": 7, "maxScore": 10, "description": "평가 설명"},
+    {"name": "브랜드 톤앤매너", "score": 8, "maxScore": 10, "description": "평가 설명"},
+    {"name": "제품 정보 정확도", "score": 7, "maxScore": 10, "description": "평가 설명"}
+  ],
+  "summary": "종합 평가 요약",
+  "strengths": ["강점1", "강점2"],
+  "improvements": ["개선점1", "개선점2"],
+  "actionable_insight": "다음 상담에서 바로 적용할 조언",
+  "new_knowledge_hint": false
+}`;
 }
 
-function getCareerEvaluation(ctx: EvaluateContext): EvaluationResult {
-  const turnCount = ctx.conversationHistory.filter(m => m.role === "atlas").length;
-  const clientTurnCount = ctx.conversationHistory.filter(m => m.role === "client").length;
+function buildCareerEvalPrompt(_ctx: EvaluateContext): string {
+  return `당신은 직업상담 품질 평가 전문가입니다. 아래 커리어 상담사 AI의 대화를 평가하세요.
 
-  const baseScore = Math.min(turnCount * 8, 30);
-  const engagementBonus = Math.min(clientTurnCount * 5, 20);
+평가 기준 (각 10점 만점):
+1. 공감 및 경청: 내담자의 감정과 상황에 대한 깊은 이해와 경청
+2. 저항 제어: 내담자의 저항과 방어기제에 대한 적절한 대처
+3. 해결책의 전문성: 제시한 해결책의 현실성과 전문적 근거
 
-  const listeningScore = Math.min(Math.round(7 + Math.random() * 2 + (turnCount > 2 ? 1 : 0)), 10);
-  const resistanceScore = Math.min(Math.round(6 + Math.random() * 3), 10);
-  const expertiseScore = Math.min(Math.round(6 + Math.random() * 3), 10);
+추가로 반드시 포함:
+- actionable_insight: 다음 상담에서 즉시 개선할 수 있는 구체적이고 실행 가능한 한 줄 조언 (50자 이내)
 
-  const overallScore = Math.min(Math.round(baseScore + engagementBonus + (listeningScore + resistanceScore + expertiseScore) * 1.5 + Math.random() * 5), 100);
+출력 형식 (JSON만 출력):
+{
+  "overallScore": 75,
+  "metrics": [
+    {"name": "공감 및 경청", "score": 7, "maxScore": 10, "description": "평가 설명"},
+    {"name": "저항 제어", "score": 7, "maxScore": 10, "description": "평가 설명"},
+    {"name": "해결책의 전문성", "score": 7, "maxScore": 10, "description": "평가 설명"}
+  ],
+  "summary": "종합 평가 요약",
+  "strengths": ["강점1", "강점2"],
+  "improvements": ["개선점1", "개선점2"],
+  "actionable_insight": "다음 상담에서 바로 적용할 조언"
+}`;
+}
+
+function parseEvalResponse(content: string, mode: AgentMode): EvaluationResult & { actionable_insight?: string; new_knowledge_hint?: boolean } {
+  const jsonMatch = content.match(/\{[\s\S]*\}/);
+  if (!jsonMatch) throw new Error("Failed to parse evaluation JSON");
+
+  const parsed = JSON.parse(jsonMatch[0]);
 
   return {
-    mode: "career",
-    overallScore,
-    metrics: [
-      {
-        name: "공감 및 경청",
-        score: listeningScore,
-        maxScore: 10,
-        description: "내담자의 감정과 상황에 대한 깊은 이해와 경청",
-      },
-      {
-        name: "저항 제어",
-        score: resistanceScore,
-        maxScore: 10,
-        description: "내담자의 저항과 방어기제에 대한 적절한 대처",
-      },
-      {
-        name: "해결책의 전문성",
-        score: expertiseScore,
-        maxScore: 10,
-        description: "제시한 해결책의 현실성과 전문적 근거",
-      },
-    ],
-    summary:
-      overallScore >= 80
-        ? "높은 수준의 상담 역량을 보여주었습니다. 내담자의 감정에 깊이 공감하면서도 전문적인 해결책을 제시하는 균형 잡힌 상담이었습니다."
-        : overallScore >= 60
-        ? "안정적인 상담 진행이었습니다. 공감 능력은 양호하나, 구체적인 행동 계획 수립에서 보완이 필요합니다."
-        : "기본적인 상담 구조는 갖추었으나, 공감적 경청과 전문적 개입 기술의 향상이 필요합니다.",
-    strengths:
-      overallScore >= 70
-        ? [
-            "내담자의 감정을 잘 반영한 공감적 응답",
-            "안전하고 신뢰할 수 있는 상담 분위기 형성",
-            "단계적이고 실현 가능한 해결책 제안",
-          ]
-        : ["기본적인 상담 라포 형성", "내담자의 이야기에 대한 경청 자세"],
-    improvements:
-      overallScore >= 80
-        ? ["심층적 감정 탐색 기법 활용"]
-        : [
-            "개방형 질문을 통한 깊이 있는 탐색 필요",
-            "내담자의 저항에 대한 유연한 대처 기술",
-            "근거 기반의 전문적 조언 보강",
-          ],
+    mode,
+    overallScore: Math.min(Math.max(Math.round(parsed.overallScore || 50), 0), 100),
+    metrics: (parsed.metrics || []).map((m: any) => ({
+      name: m.name || "",
+      score: Math.min(Math.max(Math.round(m.score || 5), 0), 10),
+      maxScore: m.maxScore || 10,
+      description: m.description || "",
+    })),
+    summary: parsed.summary || "평가를 완료했습니다.",
+    strengths: Array.isArray(parsed.strengths) ? parsed.strengths : [],
+    improvements: Array.isArray(parsed.improvements) ? parsed.improvements : [],
+    actionable_insight: parsed.actionable_insight || null,
+    new_knowledge_hint: parsed.new_knowledge_hint || false,
   };
 }
 
 export async function evaluateSession(ctx: EvaluateContext): Promise<EvaluationResult> {
-  await new Promise((resolve) => setTimeout(resolve, 1200 + Math.random() * 600));
+  const conversationText = ctx.conversationHistory
+    .map((m) => `[${m.role === "atlas" ? "상담사" : "고객"}]: ${m.content}`)
+    .join("\n");
+
+  const systemPrompt = ctx.mode === "brand"
+    ? buildBrandEvalPrompt(ctx)
+    : buildCareerEvalPrompt(ctx);
+
+  try {
+    console.log(`[Evaluator] Starting AI evaluation for ${ctx.mode}${ctx.brand ? `/${ctx.brand}` : ""}, ${ctx.conversationHistory.length} messages`);
+
+    const response = await openai.chat.completions.create({
+      model: "gpt-5-mini",
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: conversationText },
+      ],
+      max_completion_tokens: 2048,
+    });
+
+    const content = response.choices[0]?.message?.content;
+    if (!content) throw new Error("Empty evaluation response");
+
+    const result = parseEvalResponse(content, ctx.mode);
+    console.log(`[Evaluator] AI evaluation complete: score=${result.overallScore}, insight="${result.actionable_insight}"`);
+
+    if (result.actionable_insight) {
+      addLesson(ctx.mode, ctx.brand, {
+        timestamp: new Date().toISOString(),
+        personaId: ctx.personaId,
+        overallScore: result.overallScore,
+        insight: result.actionable_insight,
+      });
+    }
+
+    if (ctx.mode === "brand" && result.new_knowledge_hint) {
+      extractAndAppendKnowledge(
+        ctx.mode,
+        ctx.brand,
+        ctx.conversationHistory,
+        result.improvements,
+      ).then((extractionResult) => {
+        if (extractionResult.hasNewKnowledge) {
+          console.log(`[Evaluator] Knowledge base expanded with ${extractionResult.knowledgeEntries.length} new entries`);
+        }
+      }).catch((err) => {
+        console.error("[Evaluator] Knowledge extraction failed:", err);
+      });
+    }
+
+    const { actionable_insight, new_knowledge_hint, ...evalResult } = result;
+    return evalResult;
+  } catch (error: any) {
+    console.error("[Evaluator] AI evaluation failed, using fallback:", error.message);
+    return getFallbackEvaluation(ctx);
+  }
+}
+
+function getFallbackEvaluation(ctx: EvaluateContext): EvaluationResult {
+  const turnCount = ctx.conversationHistory.filter(m => m.role === "atlas").length;
+  const baseScore = Math.min(turnCount * 10 + 40, 75);
 
   if (ctx.mode === "brand") {
-    return getBrandEvaluation(ctx);
-  } else {
-    return getCareerEvaluation(ctx);
+    return {
+      mode: "brand",
+      overallScore: baseScore,
+      metrics: [
+        { name: "세일즈 전환율", score: 6, maxScore: 10, description: "기본적인 제품 안내 수행" },
+        { name: "브랜드 톤앤매너", score: 7, maxScore: 10, description: "브랜드 톤 유지" },
+        { name: "제품 정보 정확도", score: 6, maxScore: 10, description: "제품 정보 전달" },
+      ],
+      summary: "AI 평가에 일시적 오류가 발생하여 기본 평가를 제공합니다.",
+      strengths: ["기본적인 고객 응대"],
+      improvements: ["상세한 평가를 위해 다시 시도해주세요"],
+    };
   }
+
+  return {
+    mode: "career",
+    overallScore: baseScore,
+    metrics: [
+      { name: "공감 및 경청", score: 7, maxScore: 10, description: "내담자 경청" },
+      { name: "저항 제어", score: 6, maxScore: 10, description: "저항 대처" },
+      { name: "해결책의 전문성", score: 6, maxScore: 10, description: "해결책 제시" },
+    ],
+    summary: "AI 평가에 일시적 오류가 발생하여 기본 평가를 제공합니다.",
+    strengths: ["기본적인 상담 진행"],
+    improvements: ["상세한 평가를 위해 다시 시도해주세요"],
+  };
 }

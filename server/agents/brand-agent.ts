@@ -3,6 +3,7 @@ import { type BrandType } from "../../shared/schema";
 import * as fs from "fs";
 import * as path from "path";
 import { fileURLToPath } from "url";
+import { buildLessonsPromptBlock } from "../memory/lessons-store";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -83,6 +84,12 @@ async function getOpenAIBrandResponse(ctx: ChatContext): Promise<string> {
   let systemContent = getSystemPrompt(ctx.brand);
   if (knowledgeBase) {
     systemContent += `\n\n[참고 제품 지식]\n${knowledgeBase}`;
+  }
+
+  const lessonsBlock = buildLessonsPromptBlock("brand", ctx.brand);
+  if (lessonsBlock) {
+    systemContent += lessonsBlock;
+    console.log(`[BrandAtlas/${brandLabel}] Injected lessons learned into system prompt`);
   }
 
   const messages: { role: "system" | "user" | "assistant"; content: string }[] = [

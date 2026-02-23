@@ -89,6 +89,28 @@ All agent prompts (client, brand, career) enforce these rules at the top of syst
 - Clicking a session loads messages + evaluation into the chat panel (read-only view mode)
 - "새 상담 시작" button exits view mode and starts fresh
 
+## Self-Evolving AI Pipeline (Persistent Memory)
+Two-phase system ensuring Atlas agents improve across sessions:
+
+### Phase 1: Dynamic Lessons Learned (Short-term)
+- Evaluator generates actionable insights via OpenAI and saves to `server/data/lessons_learned.json`
+- Lessons are mode/brand-specific (brand.blackyak, brand.kleannara, career)
+- Latest 3 lessons are injected into agent system prompts before each response
+- Managed by `server/memory/lessons-store.ts` with async locking and size limits (max 50 per category)
+
+### Phase 2: RAG Knowledge Base Auto-Expansion (Long-term)
+- After evaluation, if new product facts or defense logic detected, triggers OpenAI-powered extraction
+- New knowledge appended to brand markdown files under `## [Auto-Learned Knowledge]` section
+- Includes deduplication, size limits (max 30 entries), and date-stamped entries
+- Managed by `server/memory/knowledge-extractor.ts`
+
+### Key Files
+- `server/memory/lessons-store.ts` - Lesson CRUD, prompt injection builder
+- `server/memory/knowledge-extractor.ts` - OpenAI knowledge extraction + markdown append
+- `server/agents/evaluator.ts` - AI-powered evaluation with insight generation (with rule-based fallback)
+- `server/data/lessons_learned.json` - Persistent lesson storage
+- `server/test_integration_loop.ts` - Integration test script (`npx tsx server/test_integration_loop.ts`)
+
 ## Career Personas
 - career-1: 은둔형 청년 (장기 구직 단절)
 - career-2: 경력단절 여성 (육아 후 재취업)

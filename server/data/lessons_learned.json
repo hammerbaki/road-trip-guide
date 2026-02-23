@@ -1,0 +1,20 @@
+{
+  "brand": {
+    "blackyak": [
+      {
+        "timestamp": "2026-02-23T08:25:16.288Z",
+        "personaId": "blackyak-3",
+        "overallScore": 73,
+        "insight": "모델 없이도 기본 스펙(RET/MVTR 등) 제공"
+      },
+      {
+        "timestamp": "2026-02-23T08:28:56.950Z",
+        "personaId": "blackyak-3",
+        "overallScore": 67,
+        "insight": "검증된 스펙만 제시하고 출처(시험/인증) 명기"
+      }
+    ],
+    "kleannara": []
+  },
+  "career": []
+}

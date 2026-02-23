@@ -1,5 +1,6 @@
 import OpenAI from "openai";
 import { retrieveSimilarCases, type CaseDocument } from "../rag/retriever";
+import { buildLessonsPromptBlock } from "../memory/lessons-store";
 
 const openai = new OpenAI({
   apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
@@ -68,9 +69,15 @@ export async function getCareerAtlasResponse(ctx: ChatContext): Promise<string> 
 
   const ragContext = buildRAGContext(retrievedCases);
 
-  const systemContent = ragContext
+  let systemContent = ragContext
     ? `${CAREER_SYSTEM_PROMPT}\n\n[참고 상담 사례]\n${ragContext}`
     : CAREER_SYSTEM_PROMPT;
+
+  const lessonsBlock = buildLessonsPromptBlock("career");
+  if (lessonsBlock) {
+    systemContent += lessonsBlock;
+    console.log(`[CareerAtlas] Injected lessons learned into system prompt`);
+  }
 
   const messages: { role: "system" | "user" | "assistant"; content: string }[] = [
     { role: "system", content: systemContent },

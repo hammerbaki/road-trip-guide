@@ -1,6 +1,7 @@
 import { useState, useCallback } from "react";
-import { type AgentMode, type EvaluationResult, type Persona, brandPersonas, careerPersonas } from "@shared/schema";
+import { type AgentMode, type BrandType, type EvaluationResult, type Persona, blackyakPersonas, kleannaraPersonas, careerPersonas } from "@shared/schema";
 import { ModeSwitcher } from "@/components/mode-switcher";
+import { BrandSelector } from "@/components/brand-selector";
 import { PersonaSelector } from "@/components/persona-selector";
 import { ChatPanel, type SimMessage } from "@/components/chat-panel";
 import { EvaluationDashboard } from "@/components/evaluation-dashboard";
@@ -10,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 
 export default function Dashboard() {
   const [mode, setMode] = useState<AgentMode>("brand");
+  const [brand, setBrand] = useState<BrandType>("blackyak");
   const [personaId, setPersonaId] = useState<string | null>(null);
   const [messages, setMessages] = useState<SimMessage[]>([]);
   const [evaluation, setEvaluation] = useState<EvaluationResult | null>(null);
@@ -17,13 +19,20 @@ export default function Dashboard() {
   const [isEvaluating, setIsEvaluating] = useState(false);
   const { toast } = useToast();
 
-  const allPersonas = [...brandPersonas, ...careerPersonas];
+  const allPersonas = [...blackyakPersonas, ...kleannaraPersonas, ...careerPersonas];
   const currentPersona: Persona | null = personaId
     ? allPersonas.find((p) => p.id === personaId) || null
     : null;
 
   const handleModeChange = useCallback((newMode: AgentMode) => {
     setMode(newMode);
+    setPersonaId(null);
+    setMessages([]);
+    setEvaluation(null);
+  }, []);
+
+  const handleBrandChange = useCallback((newBrand: BrandType) => {
+    setBrand(newBrand);
     setPersonaId(null);
     setMessages([]);
     setEvaluation(null);
@@ -43,6 +52,7 @@ export default function Dashboard() {
     try {
       const res = await apiRequest("POST", "/api/chat/turn", {
         mode,
+        brand: mode === "brand" ? brand : "blackyak",
         personaId,
         conversationHistory: currentMessages.map((m) => ({
           role: m.role,
@@ -84,7 +94,7 @@ export default function Dashboard() {
     } finally {
       setIsLoading(false);
     }
-  }, [mode, personaId, toast]);
+  }, [mode, brand, personaId, toast]);
 
   const handleStartSimulation = useCallback(() => {
     executeTurn([]);
@@ -102,6 +112,7 @@ export default function Dashboard() {
     try {
       const res = await apiRequest("POST", "/api/evaluate/session", {
         mode,
+        brand: mode === "brand" ? brand : "blackyak",
         personaId,
         conversationHistory: messages.map((m) => ({
           role: m.role,
@@ -120,7 +131,7 @@ export default function Dashboard() {
     } finally {
       setIsEvaluating(false);
     }
-  }, [mode, personaId, messages, toast]);
+  }, [mode, brand, personaId, messages, toast]);
 
   const handleReset = useCallback(() => {
     setMessages([]);
@@ -132,8 +143,12 @@ export default function Dashboard() {
       <header className="flex items-center justify-between gap-3 px-4 py-3 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
         <div className="flex items-center gap-3 flex-wrap">
           <ModeSwitcher mode={mode} onModeChange={handleModeChange} />
+          {mode === "brand" && (
+            <BrandSelector brand={brand} onBrandChange={handleBrandChange} />
+          )}
           <PersonaSelector
             mode={mode}
+            brand={brand}
             selectedPersonaId={personaId}
             onPersonaChange={handlePersonaChange}
           />
@@ -145,6 +160,7 @@ export default function Dashboard() {
         <div className="flex-1 border-r min-w-0">
           <ChatPanel
             mode={mode}
+            brand={brand}
             persona={currentPersona}
             messages={messages}
             isLoading={isLoading}

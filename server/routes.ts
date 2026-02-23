@@ -18,12 +18,13 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Invalid request body", errors: parsed.error.errors });
       }
 
-      const { mode, personaId, conversationHistory } = parsed.data;
+      const { mode, brand, personaId, conversationHistory } = parsed.data;
 
-      console.log("[ChatTurn] Starting turn - mode:", mode, "persona:", personaId, "history:", conversationHistory.length, "messages");
+      console.log("[ChatTurn] Starting turn - mode:", mode, "brand:", brand, "persona:", personaId, "history:", conversationHistory.length, "messages");
 
       const clientMessage = await getClientAgentResponse({
         mode,
+        brand: brand || "blackyak",
         personaId,
         conversationHistory,
       });
@@ -38,6 +39,7 @@ export async function registerRoutes(
       let atlasMessage: string;
       if (mode === "brand") {
         atlasMessage = await getBrandAtlasResponse({
+          brand: brand || "blackyak",
           personaId,
           message: clientMessage,
           conversationHistory: updatedHistory,

@@ -1,5 +1,5 @@
 import { useRef, useEffect } from "react";
-import { type AgentMode, type Persona } from "@shared/schema";
+import { type AgentMode, type BrandType, type Persona } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Bot, User, Loader2, RotateCcw, MessageSquare, Play, SkipForward } from "lucide-react";
 import brandLogo from "@assets/blackyak_trimmed.png";
@@ -14,6 +14,7 @@ export interface SimMessage {
 
 interface ChatPanelProps {
   mode: AgentMode;
+  brand: BrandType;
   persona: Persona | null;
   messages: SimMessage[];
   isLoading: boolean;
@@ -22,29 +23,43 @@ interface ChatPanelProps {
   onReset: () => void;
 }
 
-export function ChatPanel({ mode, persona, messages, isLoading, onStartSimulation, onNextTurn, onReset }: ChatPanelProps) {
+export function ChatPanel({ mode, brand, persona, messages, isLoading, onStartSimulation, onNextTurn, onReset }: ChatPanelProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isLoading]);
 
-  const modeLabel = mode === "brand" ? "브랜드 아틀라스" : "커리어 아틀라스";
+  const getModeLabel = () => {
+    if (mode === "career") return "커리어 아틀라스";
+    return brand === "kleannara" ? "깨끗한나라 아틀라스" : "브랜드 아틀라스";
+  };
+
+  const modeLabel = getModeLabel();
   const modeColor = mode === "brand" ? "text-chart-1" : "text-chart-4";
   const modeBg = mode === "brand" ? "bg-chart-1/10" : "bg-chart-4/10";
 
   const hasMessages = messages.length > 0;
 
+  const getLogo = () => {
+    if (mode === "career") return careerLogo;
+    return brandLogo;
+  };
+
   return (
     <div className="flex flex-col h-full" data-testid="chat-panel">
       <div className="flex items-center justify-between gap-2 p-4 border-b">
         <div className="flex items-center gap-2 min-w-0">
-          <img
-            src={mode === "brand" ? brandLogo : careerLogo}
-            alt={modeLabel}
-            className={`h-10 w-auto shrink-0 object-contain ${mode === "brand" ? "dark:invert" : ""}`}
-            data-testid="img-mode-logo"
-          />
+          {mode === "brand" && brand === "kleannara" ? (
+            <span className="text-lg font-bold text-green-700 dark:text-green-400 shrink-0" data-testid="img-mode-logo">깨끗한나라</span>
+          ) : (
+            <img
+              src={getLogo()}
+              alt={modeLabel}
+              className={`h-10 w-auto shrink-0 object-contain ${mode === "brand" ? "dark:invert" : ""}`}
+              data-testid="img-mode-logo"
+            />
+          )}
           {persona && (
             <p className="text-xs text-muted-foreground truncate">{persona.name} - {persona.description}</p>
           )}

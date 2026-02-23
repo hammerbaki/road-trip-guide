@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { type AgentMode, type BrandType, type ChatMode, type EvaluationResult, type Persona, blackyakPersonas, kleannaraPersonas, careerPersonas } from "@shared/schema";
 import { ModeSwitcher } from "@/components/mode-switcher";
 import { BrandSelector } from "@/components/brand-selector";
@@ -18,6 +18,10 @@ export default function Dashboard() {
   const [evaluation, setEvaluation] = useState<EvaluationResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isEvaluating, setIsEvaluating] = useState(false);
+  const [isTyping, setIsTyping] = useState(false);
+  const [typingMessageId, setTypingMessageId] = useState<string | null>(null);
+  const [pendingChainMsg, setPendingChainMsg] = useState<SimMessage | null>(null);
+  const greetingFetchedRef = useRef(false);
   const { toast } = useToast();
 
   const allPersonas = [...blackyakPersonas, ...kleannaraPersonas, ...careerPersonas];
@@ -30,6 +34,10 @@ export default function Dashboard() {
     setPersonaId(null);
     setMessages([]);
     setEvaluation(null);
+    setIsTyping(false);
+    setTypingMessageId(null);
+    setPendingChainMsg(null);
+    greetingFetchedRef.current = false;
   }, []);
 
   const handleBrandChange = useCallback((newBrand: BrandType) => {
@@ -37,79 +45,193 @@ export default function Dashboard() {
     setPersonaId(null);
     setMessages([]);
     setEvaluation(null);
+    setIsTyping(false);
+    setTypingMessageId(null);
+    setPendingChainMsg(null);
+    greetingFetchedRef.current = false;
   }, []);
 
   const handlePersonaChange = useCallback((newPersonaId: string) => {
     setPersonaId(newPersonaId);
     setMessages([]);
     setEvaluation(null);
+    setIsTyping(false);
+    setTypingMessageId(null);
+    setPendingChainMsg(null);
+    greetingFetchedRef.current = false;
   }, []);
 
   const handleChatModeChange = useCallback((newChatMode: ChatMode) => {
     setChatMode(newChatMode);
     setMessages([]);
     setEvaluation(null);
+    setIsTyping(false);
+    setTypingMessageId(null);
+    setPendingChainMsg(null);
+    greetingFetchedRef.current = false;
   }, []);
 
-  const executeTurn = useCallback(async (currentMessages: SimMessage[], userMessage?: string) => {
-    if (chatMode === "auto" && !personaId) return;
+  const fetchGreeting = useCallback(async (currentMode: AgentMode, currentBrand: BrandType) => {
+    const res = await apiRequest("POST", "/api/chat/turn", {
+      mode: currentMode,
+      brand: currentMode === "brand" ? currentBrand : "blackyak",
+      conversationHistory: [],
+    });
+    const data = await res.json();
+    return data.atlas_message as string;
+  }, []);
+
+  useEffect(() => {
+    if (chatMode !== "manual") return;
+    if (greetingFetchedRef.current) return;
+    if (messages.length > 0) return;
+
+    greetingFetchedRef.current = true;
+
+    const loadGreeting = async () => {
+      setIsLoading(true);
+      try {
+        const greetingText = await fetchGreeting(mode, brand);
+        const now = Date.now();
+        const greetingMsg: SimMessage = {
+          id: `${now}-atlas`,
+          role: "atlas",
+          content: greetingText,
+          timestamp: now,
+        };
+        setMessages([greetingMsg]);
+        setTypingMessageId(greetingMsg.id);
+        setIsTyping(true);
+      } catch (error: any) {
+        toast({
+          title: "오류 발생",
+          description: error.message || "인사말을 불러오지 못했습니다.",
+          variant: "destructive",
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    const timer = setTimeout(loadGreeting, 800);
+    return () => clearTimeout(timer);
+  }, [chatMode, mode, brand, messages.length, fetchGreeting, toast]);
+
+  const handleTypingComplete = useCallback((_messageId: string) => {
+    setTypingMessageId(null);
+    setIsTyping(false);
+  }, []);
+
+  useEffect(() => {
+    if (!isTyping && !typingMessageId && pendingChainMsg) {
+      const msg = pendingChainMsg;
+      setPendingChainMsg(null);
+      setMessages((prev) => [...prev, msg]);
+      setTypingMessageId(msg.id);
+      setIsTyping(true);
+    }
+  }, [isTyping, typingMessageId, pendingChainMsg]);
+
+  const handleStartSimulation = useCallback(async () => {
+    if (!personaId) return;
 
     setIsLoading(true);
-
     try {
-      const payload: Record<string, unknown> = {
+      const greetingText = await fetchGreeting(mode, brand);
+      const now = Date.now();
+      const greetingMsg: SimMessage = {
+        id: `${now}-atlas`,
+        role: "atlas",
+        content: greetingText,
+        timestamp: now,
+      };
+      setMessages([greetingMsg]);
+      setTypingMessageId(greetingMsg.id);
+      setIsTyping(true);
+
+      const clientRes = await apiRequest("POST", "/api/chat/turn", {
         mode,
         brand: mode === "brand" ? brand : "blackyak",
-        conversationHistory: currentMessages.map((m) => ({
+        personaId,
+        conversationHistory: [{ role: "atlas", content: greetingText }],
+      });
+      const clientData = await clientRes.json();
+
+      if (clientData.client_message) {
+        const clientMsg: SimMessage = {
+          id: `${now + 1}-client`,
+          role: "client",
+          content: clientData.client_message,
+          timestamp: now + 1,
+        };
+        setPendingChainMsg(clientMsg);
+      }
+    } catch (error: any) {
+      toast({
+        title: "오류 발생",
+        description: error.message || "시뮬레이션 시작 중 오류가 발생했습니다.",
+        variant: "destructive",
+      });
+      setIsTyping(false);
+      setTypingMessageId(null);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [mode, brand, personaId, fetchGreeting, toast]);
+
+  const handleNextTurn = useCallback(async () => {
+    if (!personaId) return;
+
+    setIsLoading(true);
+    try {
+      const res = await apiRequest("POST", "/api/chat/turn", {
+        mode,
+        brand: mode === "brand" ? brand : "blackyak",
+        personaId,
+        conversationHistory: messages.map((m) => ({
           role: m.role,
           content: m.content,
         })),
-      };
-
-      if (personaId) {
-        payload.personaId = personaId;
-      }
-
-      if (userMessage) {
-        payload.user_message = userMessage;
-      }
-
-      const res = await apiRequest("POST", "/api/chat/turn", payload);
+      });
       const data = await res.json();
-      const now = Date.now();
 
-      if (currentMessages.length === 0) {
-        const atlasMsg: SimMessage = {
-          id: `${now}-atlas`,
-          role: "atlas",
-          content: data.atlas_message,
+      if (!data.atlas_message) {
+        throw new Error("서버에서 메시지를 생성하지 못했습니다.");
+      }
+
+      const now = Date.now();
+      const newMsgs: SimMessage[] = [];
+
+      if (data.client_message) {
+        const clientMsg: SimMessage = {
+          id: `${now}-client`,
+          role: "client",
+          content: data.client_message,
           timestamp: now,
         };
-        setMessages([atlasMsg]);
+        newMsgs.push(clientMsg);
+      }
+
+      const atlasMsg: SimMessage = {
+        id: `${now}-atlas`,
+        role: "atlas",
+        content: data.atlas_message,
+        timestamp: now + 1,
+      };
+      newMsgs.push(atlasMsg);
+
+      if (newMsgs.length === 2) {
+        const first = newMsgs[0];
+        const second = newMsgs[1];
+        setMessages((prev) => [...prev, first]);
+        setTypingMessageId(first.id);
+        setIsTyping(true);
+        setPendingChainMsg(second);
       } else {
-        if (!data.atlas_message) {
-          throw new Error("서버에서 메시지를 생성하지 못했습니다.");
-        }
-
-        const newMsgs: SimMessage[] = [];
-
-        if (data.client_message) {
-          newMsgs.push({
-            id: `${now}-client`,
-            role: "client",
-            content: data.client_message,
-            timestamp: now,
-          });
-        }
-
-        newMsgs.push({
-          id: `${now}-atlas`,
-          role: "atlas",
-          content: data.atlas_message,
-          timestamp: now + 1,
-        });
-
-        setMessages((prev) => [...prev, ...newMsgs]);
+        const single = newMsgs[0];
+        setMessages((prev) => [...prev, single]);
+        setTypingMessageId(single.id);
+        setIsTyping(true);
       }
     } catch (error: any) {
       toast({
@@ -120,50 +242,23 @@ export default function Dashboard() {
     } finally {
       setIsLoading(false);
     }
-  }, [mode, brand, personaId, chatMode, toast]);
-
-  const handleStartSimulation = useCallback(() => {
-    executeTurn([]);
-  }, [executeTurn]);
-
-  const handleNextTurn = useCallback(() => {
-    executeTurn(messages);
-  }, [executeTurn, messages]);
+  }, [mode, brand, personaId, messages, toast]);
 
   const handleSendManualMessage = useCallback(async (text: string) => {
+    if (isTyping) return;
+
+    const now = Date.now();
+    const clientMsg: SimMessage = {
+      id: `${now}-client`,
+      role: "client",
+      content: text,
+      timestamp: now,
+    };
+    const withClient = [...messages, clientMsg];
+    setMessages(withClient);
     setIsLoading(true);
 
     try {
-      let currentMsgs = messages;
-
-      if (currentMsgs.length === 0) {
-        const greetingRes = await apiRequest("POST", "/api/chat/turn", {
-          mode,
-          brand: mode === "brand" ? brand : "blackyak",
-          conversationHistory: [],
-        });
-        const greetingData = await greetingRes.json();
-        const now = Date.now();
-        const greetingMsg: SimMessage = {
-          id: `${now}-atlas`,
-          role: "atlas",
-          content: greetingData.atlas_message,
-          timestamp: now,
-        };
-        currentMsgs = [greetingMsg];
-        setMessages(currentMsgs);
-      }
-
-      const now2 = Date.now();
-      const clientMsg: SimMessage = {
-        id: `${now2}-client`,
-        role: "client",
-        content: text,
-        timestamp: now2,
-      };
-      const withClient = [...currentMsgs, clientMsg];
-      setMessages(withClient);
-
       const res = await apiRequest("POST", "/api/chat/turn", {
         mode,
         brand: mode === "brand" ? brand : "blackyak",
@@ -180,12 +275,14 @@ export default function Dashboard() {
       }
 
       const atlasMsg: SimMessage = {
-        id: `${now2 + 1}-atlas`,
+        id: `${now + 1}-atlas`,
         role: "atlas",
         content: data.atlas_message,
-        timestamp: now2 + 1,
+        timestamp: now + 1,
       };
       setMessages((prev) => [...prev, atlasMsg]);
+      setTypingMessageId(atlasMsg.id);
+      setIsTyping(true);
     } catch (error: any) {
       toast({
         title: "오류 발생",
@@ -195,7 +292,7 @@ export default function Dashboard() {
     } finally {
       setIsLoading(false);
     }
-  }, [mode, brand, messages, toast]);
+  }, [mode, brand, messages, isTyping, toast]);
 
   const handleEvaluate = useCallback(async () => {
     if (messages.length === 0) return;
@@ -229,6 +326,10 @@ export default function Dashboard() {
   const handleReset = useCallback(() => {
     setMessages([]);
     setEvaluation(null);
+    setIsTyping(false);
+    setTypingMessageId(null);
+    setPendingChainMsg(null);
+    greetingFetchedRef.current = false;
   }, []);
 
   return (
@@ -261,11 +362,14 @@ export default function Dashboard() {
               persona={currentPersona}
               messages={messages}
               isLoading={isLoading}
+              isTyping={isTyping}
+              typingMessageId={typingMessageId}
               onChatModeChange={handleChatModeChange}
               onStartSimulation={handleStartSimulation}
               onNextTurn={handleNextTurn}
               onSendManualMessage={handleSendManualMessage}
               onReset={handleReset}
+              onTypingComplete={handleTypingComplete}
             />
           </div>
           <p className="text-xs text-gray-400 dark:text-gray-600 text-center py-2 px-4" data-testid="text-footer-notice">

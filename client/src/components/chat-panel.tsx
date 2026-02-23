@@ -2,6 +2,7 @@ import { useRef, useEffect, useState } from "react";
 import { type AgentMode, type BrandType, type ChatMode, type Persona } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Bot, User, Loader2, RotateCcw, Play, SkipForward, Send } from "lucide-react";
+import { useTypewriter } from "@/hooks/use-typewriter";
 import brandLogo from "@assets/blackyak_trimmed.png";
 import kleannaraLogo from "@assets/kleannara_logo_trimmed.png";
 import careerLogo from "@assets/image_1771809784332.png";
@@ -13,6 +14,36 @@ export interface SimMessage {
   timestamp: number;
 }
 
+function BouncingDots({ label }: { label: string }) {
+  return (
+    <div className="flex items-center gap-2 py-3" data-testid="typing-indicator">
+      <div className="flex items-center gap-1">
+        <span className="w-2 h-2 rounded-full bg-muted-foreground/50 animate-bounce [animation-delay:0ms]" />
+        <span className="w-2 h-2 rounded-full bg-muted-foreground/50 animate-bounce [animation-delay:150ms]" />
+        <span className="w-2 h-2 rounded-full bg-muted-foreground/50 animate-bounce [animation-delay:300ms]" />
+      </div>
+      <span className="text-xs text-muted-foreground">{label}</span>
+    </div>
+  );
+}
+
+function TypewriterBubble({
+  text,
+  className,
+  onComplete,
+}: {
+  text: string;
+  className: string;
+  onComplete?: () => void;
+}) {
+  const { displayText } = useTypewriter(text, true, { speed: 25, onComplete });
+  return (
+    <div className={className}>
+      <p className="whitespace-pre-wrap">{displayText}<span className="inline-block w-0.5 h-4 bg-current animate-pulse ml-0.5 align-text-bottom" /></p>
+    </div>
+  );
+}
+
 interface ChatPanelProps {
   mode: AgentMode;
   brand: BrandType;
@@ -20,21 +51,27 @@ interface ChatPanelProps {
   persona: Persona | null;
   messages: SimMessage[];
   isLoading: boolean;
+  isTyping: boolean;
+  typingMessageId: string | null;
   onChatModeChange: (chatMode: ChatMode) => void;
   onStartSimulation: () => void;
   onNextTurn: () => void;
   onSendManualMessage: (text: string) => void;
   onReset: () => void;
+  onTypingComplete: (messageId: string) => void;
 }
 
-export function ChatPanel({ mode, brand, chatMode, persona, messages, isLoading, onChatModeChange, onStartSimulation, onNextTurn, onSendManualMessage, onReset }: ChatPanelProps) {
+export function ChatPanel({
+  mode, brand, chatMode, persona, messages, isLoading, isTyping, typingMessageId,
+  onChatModeChange, onStartSimulation, onNextTurn, onSendManualMessage, onReset, onTypingComplete,
+}: ChatPanelProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [inputText, setInputText] = useState("");
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, isLoading]);
+  }, [messages, isLoading, isTyping]);
 
   const getModeLabel = () => {
     if (mode === "career") return "커리어 아틀라스";
@@ -46,6 +83,7 @@ export function ChatPanel({ mode, brand, chatMode, persona, messages, isLoading,
   const modeBg = mode === "brand" ? "bg-chart-1/10" : "bg-chart-4/10";
 
   const hasMessages = messages.length > 0;
+  const isBusy = isLoading || isTyping;
 
   const getLogo = () => {
     if (mode === "career") return careerLogo;
@@ -55,7 +93,7 @@ export function ChatPanel({ mode, brand, chatMode, persona, messages, isLoading,
 
   const handleSend = () => {
     const trimmed = inputText.trim();
-    if (!trimmed || isLoading) return;
+    if (!trimmed || isBusy) return;
     onSendManualMessage(trimmed);
     setInputText("");
     inputRef.current?.focus();
@@ -76,7 +114,7 @@ export function ChatPanel({ mode, brand, chatMode, persona, messages, isLoading,
     if (chatMode === "manual") {
       return {
         title: "직접 상담 모드",
-        description: "아틀라스 AI 상담사와 직접 대화합니다. 아래 입력창에 메시지를 입력하세요.",
+        description: "아틀라스 AI 상담사가 곧 인사를 건넵니다. 잠시만 기다려주세요.",
       };
     }
     return {
@@ -88,6 +126,28 @@ export function ChatPanel({ mode, brand, chatMode, persona, messages, isLoading,
   };
 
   const emptyState = getEmptyStateContent();
+
+  const renderMessageContent = (msg: SimMessage) => {
+    const bubbleClass = `rounded-md px-3 py-2 text-sm leading-relaxed ${
+      msg.role === "client" ? "bg-muted" : "bg-primary text-primary-foreground"
+    }`;
+
+    if (typingMessageId === msg.id) {
+      return (
+        <TypewriterBubble
+          text={msg.content}
+          className={bubbleClass}
+          onComplete={() => onTypingComplete(msg.id)}
+        />
+      );
+    }
+
+    return (
+      <div className={bubbleClass}>
+        <p className="whitespace-pre-wrap">{msg.content}</p>
+      </div>
+    );
+  };
 
   return (
     <div className="flex flex-col h-full" data-testid="chat-panel">
@@ -142,7 +202,7 @@ export function ChatPanel({ mode, brand, chatMode, persona, messages, isLoading,
       </div>
 
       <div className="flex-1 overflow-y-auto p-4">
-        {messages.length === 0 && !isLoading ? (
+        {messages.length === 0 && !isLoading && !isTyping ? (
           <div className="flex flex-col items-center justify-center h-full min-h-[300px] text-center gap-3">
             <div className="w-14 h-14 rounded-full bg-muted flex items-center justify-center">
               <Bot className={`w-7 h-7 ${modeColor}`} />
@@ -178,22 +238,13 @@ export function ChatPanel({ mode, brand, chatMode, persona, messages, isLoading,
                   }`}>
                     {msg.role === "client" ? getClientLabel() : "아틀라스"}
                   </span>
-                  <div className={`
-                    rounded-md px-3 py-2 text-sm leading-relaxed
-                    ${msg.role === "client"
-                      ? "bg-muted"
-                      : "bg-primary text-primary-foreground"
-                    }
-                  `}>
-                    <p className="whitespace-pre-wrap">{msg.content}</p>
-                  </div>
+                  {renderMessageContent(msg)}
                 </div>
               </div>
             ))}
             {isLoading && (
-              <div className="flex items-center gap-2 justify-center py-3">
-                <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
-                <span className="text-xs text-muted-foreground">AI 에이전트 대화 생성 중...</span>
+              <div className="flex justify-center">
+                <BouncingDots label="AI 응답 생성 중..." />
               </div>
             )}
             <div ref={bottomRef} />
@@ -207,7 +258,7 @@ export function ChatPanel({ mode, brand, chatMode, persona, messages, isLoading,
             {!hasMessages ? (
               <Button
                 onClick={onStartSimulation}
-                disabled={!persona || isLoading}
+                disabled={!persona || isBusy}
                 className="gap-2"
                 data-testid="button-start-simulation"
               >
@@ -221,7 +272,7 @@ export function ChatPanel({ mode, brand, chatMode, persona, messages, isLoading,
             ) : (
               <Button
                 onClick={onNextTurn}
-                disabled={!persona || isLoading}
+                disabled={!persona || isBusy}
                 className="gap-2"
                 data-testid="button-next-turn"
               >
@@ -243,17 +294,17 @@ export function ChatPanel({ mode, brand, chatMode, persona, messages, isLoading,
               onChange={(e) => setInputText(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder="메시지를 입력하세요..."
-              disabled={isLoading}
+              disabled={isBusy}
               className="flex-1 px-3 py-2 text-sm rounded-md border bg-background focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50"
               data-testid="input-manual-message"
             />
             <Button
               onClick={handleSend}
-              disabled={!inputText.trim() || isLoading}
+              disabled={!inputText.trim() || isBusy}
               size="icon"
               data-testid="button-send-manual"
             >
-              {isLoading ? (
+              {isBusy ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
                 <Send className="w-4 h-4" />

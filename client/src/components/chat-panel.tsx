@@ -1,5 +1,6 @@
 import { useRef, useEffect, useState } from "react";
 import { type AgentMode, type BrandType, type ChatMode, type Persona } from "@shared/schema";
+import { PersonaSelector } from "@/components/persona-selector";
 import { Button } from "@/components/ui/button";
 import { Bot, User, Loader2, RotateCcw, Play, SkipForward, Send } from "lucide-react";
 import { useTypewriter } from "@/hooks/use-typewriter";
@@ -73,11 +74,14 @@ interface ChatPanelProps {
   brand: BrandType;
   chatMode: ChatMode;
   persona: Persona | null;
+  personaId: string | null;
   messages: SimMessage[];
   isLoading: boolean;
   isTyping: boolean;
   typingMessageId: string | null;
+  viewingSession: boolean;
   onChatModeChange: (chatMode: ChatMode) => void;
+  onPersonaChange: (personaId: string) => void;
   onStartSimulation: () => void;
   onNextTurn: () => void;
   onSendManualMessage: (text: string) => void;
@@ -86,8 +90,8 @@ interface ChatPanelProps {
 }
 
 export function ChatPanel({
-  mode, brand, chatMode, persona, messages, isLoading, isTyping, typingMessageId,
-  onChatModeChange, onStartSimulation, onNextTurn, onSendManualMessage, onReset, onTypingComplete,
+  mode, brand, chatMode, persona, personaId, messages, isLoading, isTyping, typingMessageId,
+  viewingSession, onChatModeChange, onPersonaChange, onStartSimulation, onNextTurn, onSendManualMessage, onReset, onTypingComplete,
 }: ChatPanelProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -213,9 +217,6 @@ export function ChatPanel({
               직접 상담
             </button>
           </div>
-          {chatMode === "auto" && persona && (
-            <p className="text-xs text-muted-foreground truncate hidden lg:block">{persona.name}</p>
-          )}
         </div>
         <Button
           size="icon"
@@ -278,64 +279,81 @@ export function ChatPanel({
         )}
       </div>
 
-      <div className="p-4 border-t">
+      <div className="border-t">
         {chatMode === "auto" ? (
-          <div className="flex items-center justify-center gap-3">
-            {!hasMessages ? (
-              <Button
-                onClick={onStartSimulation}
-                disabled={!persona || isBusy}
-                className="gap-2"
-                data-testid="button-start-simulation"
-              >
-                {isLoading ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <Play className="w-4 h-4" />
-                )}
-                시뮬레이션 시작
-              </Button>
-            ) : (
-              <Button
-                onClick={onNextTurn}
-                disabled={!persona || isBusy}
-                className="gap-2"
-                data-testid="button-next-turn"
-              >
-                {isLoading ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <SkipForward className="w-4 h-4" />
-                )}
-                다음 턴 진행
-              </Button>
+          <div className="p-4 space-y-3">
+            {!viewingSession && (
+              <div className="flex items-center gap-3" data-testid="persona-control-area">
+                <PersonaSelector
+                  mode={mode}
+                  brand={brand}
+                  selectedPersonaId={personaId}
+                  onPersonaChange={onPersonaChange}
+                />
+              </div>
             )}
+            <div className="flex items-center justify-center gap-3">
+              {!hasMessages ? (
+                <Button
+                  onClick={onStartSimulation}
+                  disabled={!persona || isBusy}
+                  className="gap-2"
+                  data-testid="button-start-simulation"
+                >
+                  {isLoading ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Play className="w-4 h-4" />
+                  )}
+                  시뮬레이션 시작
+                </Button>
+              ) : (
+                <Button
+                  onClick={onNextTurn}
+                  disabled={!persona || isBusy}
+                  className="gap-2"
+                  data-testid="button-next-turn"
+                >
+                  {isLoading ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <SkipForward className="w-4 h-4" />
+                  )}
+                  다음 턴 진행
+                </Button>
+              )}
+            </div>
           </div>
         ) : (
-          <div className="flex items-center gap-2">
-            <input
-              ref={inputRef}
-              type="text"
-              value={inputText}
-              onChange={(e) => setInputText(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="메시지를 입력하세요..."
-              disabled={isBusy}
-              className="flex-1 px-3 py-2 text-sm rounded-md border bg-background focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50"
-              data-testid="input-manual-message"
-            />
-            <Button
-              onClick={handleSend}
-              disabled={!inputText.trim() || isBusy}
-              size="icon"
-              data-testid="button-send-manual"
-            >
-              {isBusy ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Send className="w-4 h-4" />
-              )}
-            </Button>
+          <div className="p-4 space-y-2">
+            <p className="text-[11px] text-muted-foreground text-center" data-testid="text-manual-hint">
+              사용자가 직접 질문을 입력하는 모드입니다.
+            </p>
+            <div className="flex items-center gap-2">
+              <input
+                ref={inputRef}
+                type="text"
+                value={inputText}
+                onChange={(e) => setInputText(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="메시지를 입력하세요..."
+                disabled={isBusy}
+                className="flex-1 px-3 py-2 text-sm rounded-md border bg-background focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50"
+                data-testid="input-manual-message"
+              />
+              <Button
+                onClick={handleSend}
+                disabled={!inputText.trim() || isBusy}
+                size="icon"
+                data-testid="button-send-manual"
+              >
+                {isBusy ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Send className="w-4 h-4" />
+                )}
+              </Button>
+            </div>
           </div>
         )}
       </div>

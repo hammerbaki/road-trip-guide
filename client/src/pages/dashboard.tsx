@@ -2,7 +2,6 @@ import { useState, useCallback, useEffect, useRef } from "react";
 import { type AgentMode, type BrandType, type ChatMode, type EvaluationResult, type Persona, type Session, blackyakPersonas, kleannaraPersonas, careerPersonas } from "@shared/schema";
 import { ModeSwitcher } from "@/components/mode-switcher";
 import { BrandSelector } from "@/components/brand-selector";
-import { PersonaSelector } from "@/components/persona-selector";
 import { ChatPanel, type SimMessage } from "@/components/chat-panel";
 import { EvaluationDashboard } from "@/components/evaluation-dashboard";
 import { HistorySidebar } from "@/components/history-sidebar";
@@ -416,14 +415,6 @@ export default function Dashboard() {
           {mode === "brand" && (
             <BrandSelector brand={brand} onBrandChange={handleBrandChange} />
           )}
-          {chatMode === "auto" && !viewingSession && (
-            <PersonaSelector
-              mode={mode}
-              brand={brand}
-              selectedPersonaId={personaId}
-              onPersonaChange={handlePersonaChange}
-            />
-          )}
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -469,11 +460,14 @@ export default function Dashboard() {
               brand={brand}
               chatMode={chatMode}
               persona={currentPersona}
+              personaId={personaId}
               messages={messages}
               isLoading={isLoading}
               isTyping={isTyping}
               typingMessageId={typingMessageId}
+              viewingSession={!!viewingSession}
               onChatModeChange={handleChatModeChange}
+              onPersonaChange={handlePersonaChange}
               onStartSimulation={handleStartSimulation}
               onNextTurn={handleNextTurn}
               onSendManualMessage={handleSendManualMessage}

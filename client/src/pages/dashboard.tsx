@@ -441,7 +441,7 @@ export default function Dashboard() {
             activeSessionId={sessionId}
           />
         )}
-        <div className="flex-1 border-r min-w-0 flex flex-col">
+        <div className="flex-1 min-w-0 flex flex-col">
           {viewingSession && (
             <div className="flex items-center justify-between px-4 py-2 bg-muted/50 border-b">
               <span className="text-xs text-muted-foreground">이전 상담 내역을 조회 중입니다.</span>
@@ -475,11 +475,8 @@ export default function Dashboard() {
               onTypingComplete={handleTypingComplete}
             />
           </div>
-          <p className="text-xs text-gray-400 dark:text-gray-600 text-center py-2 px-4" data-testid="text-footer-notice">
-            ※ 본 시스템의 모든 상담 결과와 평가는 AI 응답 품질 개선을 위한 제한적 학습 데이터로만 안전하게 활용됩니다.
-          </p>
         </div>
-        <div className="w-[380px] shrink-0 hidden md:block">
+        <div className="w-[380px] shrink-0 hidden md:block border-l">
           <EvaluationDashboard
             mode={mode}
             brand={brand}

@@ -354,6 +354,9 @@ export function ChatPanel({
           </div>
         )}
       </div>
+      <p className="text-[10px] text-gray-400 dark:text-gray-600 text-center py-1.5 px-4" data-testid="text-footer-notice">
+        ※ 본 시스템의 모든 상담 결과와 평가는 AI 응답 품질 개선을 위한 제한적 학습 데이터로만 안전하게 활용됩니다.
+      </p>
     </div>
   );
 }

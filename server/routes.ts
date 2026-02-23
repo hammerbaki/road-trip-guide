@@ -1,10 +1,11 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
-import { chatTurnSchema, evaluateSessionSchema, type AgentMode, type BrandType } from "../shared/schema";
+import { chatTurnSchema, evaluateSessionSchema, createSessionSchema, updateMessagesSchema, evaluationResultSchema, type AgentMode, type BrandType } from "../shared/schema";
 import { getClientAgentResponse } from "./agents/client-agent";
 import { getBrandAtlasResponse } from "./agents/brand-agent";
 import { getCareerAtlasResponse } from "./agents/career-agent";
 import { evaluateSession } from "./agents/evaluator";
+import { storage } from "./storage";
 
 function getAtlasGreeting(mode: AgentMode, brand: BrandType): string {
   if (mode === "brand") {
@@ -101,6 +102,96 @@ export async function registerRoutes(
       return res.json(result);
     } catch (error: any) {
       console.error("Evaluate session error:", error);
+      return res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.get("/api/sessions", async (_req, res) => {
+    try {
+      const list = await storage.listSessions();
+      return res.json(list);
+    } catch (error: any) {
+      console.error("[Sessions] List error:", error.message);
+      return res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.get("/api/sessions/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id, 10);
+      if (isNaN(id)) return res.status(400).json({ message: "Invalid session ID" });
+      const session = await storage.getSession(id);
+      if (!session) return res.status(404).json({ message: "Session not found" });
+      return res.json(session);
+    } catch (error: any) {
+      console.error("[Sessions] Get error:", error.message);
+      return res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.post("/api/sessions", async (req, res) => {
+    try {
+      const parsed = createSessionSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ message: "Invalid request body", errors: parsed.error.errors });
+      }
+      const data = parsed.data;
+      const session = await storage.createSession({
+        mode: data.mode,
+        brand: data.brand ?? null,
+        chatMode: data.chatMode,
+        personaId: data.personaId ?? null,
+        personaName: data.personaName ?? null,
+        messages: data.messages,
+        messageCount: data.messageCount ?? data.messages.length,
+      });
+      return res.json(session);
+    } catch (error: any) {
+      console.error("[Sessions] Create error:", error.message);
+      return res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.patch("/api/sessions/:id/messages", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id, 10);
+      if (isNaN(id)) return res.status(400).json({ message: "Invalid session ID" });
+      const parsed = updateMessagesSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ message: "Invalid request body", errors: parsed.error.errors });
+      }
+      await storage.updateSessionMessages(id, parsed.data.messages);
+      return res.json({ success: true });
+    } catch (error: any) {
+      console.error("[Sessions] Update messages error:", error.message);
+      return res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.patch("/api/sessions/:id/evaluation", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id, 10);
+      if (isNaN(id)) return res.status(400).json({ message: "Invalid session ID" });
+      const parsed = evaluationResultSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ message: "Invalid request body", errors: parsed.error.errors });
+      }
+      await storage.updateSessionEvaluation(id, parsed.data);
+      return res.json({ success: true });
+    } catch (error: any) {
+      console.error("[Sessions] Update evaluation error:", error.message);
+      return res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.delete("/api/sessions/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id, 10);
+      if (isNaN(id)) return res.status(400).json({ message: "Invalid session ID" });
+      await storage.deleteSession(id);
+      return res.json({ success: true });
+    } catch (error: any) {
+      console.error("[Sessions] Delete error:", error.message);
       return res.status(500).json({ message: "Internal server error" });
     }
   });

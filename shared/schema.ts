@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { pgTable, serial, text, integer, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
 
 export type AgentMode = "brand" | "career";
 export type BrandType = "blackyak" | "kleannara";
@@ -35,6 +37,57 @@ export interface EvaluationResult {
 }
 
 export type ChatMode = "auto" | "manual";
+
+export const sessions = pgTable("sessions", {
+  id: serial("id").primaryKey(),
+  mode: text("mode").notNull(),
+  brand: text("brand"),
+  chatMode: text("chat_mode").notNull(),
+  personaId: text("persona_id"),
+  personaName: text("persona_name"),
+  messages: jsonb("messages").notNull().$type<{ role: string; content: string }[]>(),
+  evaluation: jsonb("evaluation").$type<EvaluationResult | null>(),
+  messageCount: integer("message_count").notNull().default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertSessionSchema = createInsertSchema(sessions).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertSession = z.infer<typeof insertSessionSchema>;
+export type Session = typeof sessions.$inferSelect;
+
+export const createSessionSchema = z.object({
+  mode: z.enum(["brand", "career"]),
+  brand: z.string().nullable().optional(),
+  chatMode: z.enum(["auto", "manual"]),
+  personaId: z.string().nullable().optional(),
+  personaName: z.string().nullable().optional(),
+  messages: z.array(z.object({ role: z.string(), content: z.string() })),
+  messageCount: z.number().int().nonnegative().optional(),
+});
+
+export const updateMessagesSchema = z.object({
+  messages: z.array(z.object({ role: z.string(), content: z.string() })),
+});
+
+export const evaluationResultSchema = z.object({
+  mode: z.enum(["brand", "career"]),
+  overallScore: z.number(),
+  metrics: z.array(z.object({
+    name: z.string(),
+    score: z.number(),
+    maxScore: z.number(),
+    description: z.string(),
+  })),
+  summary: z.string(),
+  strengths: z.array(z.string()),
+  improvements: z.array(z.string()),
+});
 
 export const chatTurnSchema = z.object({
   mode: z.enum(["brand", "career"]),

@@ -1,12 +1,14 @@
 import { useState, useCallback, useEffect, useRef } from "react";
-import { type AgentMode, type BrandType, type ChatMode, type EvaluationResult, type Persona, blackyakPersonas, kleannaraPersonas, careerPersonas } from "@shared/schema";
+import { type AgentMode, type BrandType, type ChatMode, type EvaluationResult, type Persona, type Session, blackyakPersonas, kleannaraPersonas, careerPersonas } from "@shared/schema";
 import { ModeSwitcher } from "@/components/mode-switcher";
 import { BrandSelector } from "@/components/brand-selector";
 import { PersonaSelector } from "@/components/persona-selector";
 import { ChatPanel, type SimMessage } from "@/components/chat-panel";
 import { EvaluationDashboard } from "@/components/evaluation-dashboard";
+import { HistorySidebar } from "@/components/history-sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { apiRequest } from "@/lib/queryClient";
+import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
 export default function Dashboard() {
@@ -21,6 +23,9 @@ export default function Dashboard() {
   const [isTyping, setIsTyping] = useState(false);
   const [typingMessageId, setTypingMessageId] = useState<string | null>(null);
   const [pendingChainMsg, setPendingChainMsg] = useState<SimMessage | null>(null);
+  const [sessionId, setSessionId] = useState<number | null>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [viewingSession, setViewingSession] = useState<Session | null>(null);
   const greetingFetchedRef = useRef(false);
   const { toast } = useToast();
 
@@ -29,12 +34,45 @@ export default function Dashboard() {
     ? allPersonas.find((p) => p.id === personaId) || null
     : null;
 
+  const saveSession = useCallback(async (
+    msgs: { role: string; content: string }[],
+    currentMode: AgentMode,
+    currentBrand: BrandType,
+    currentChatMode: ChatMode,
+    currentPersonaId: string | null,
+    currentSessionId: number | null,
+  ): Promise<number | null> => {
+    try {
+      if (currentSessionId) {
+        await apiRequest("PATCH", `/api/sessions/${currentSessionId}/messages`, { messages: msgs });
+        return currentSessionId;
+      } else {
+        const persona = currentPersonaId ? allPersonas.find(p => p.id === currentPersonaId) : null;
+        const res = await apiRequest("POST", "/api/sessions", {
+          mode: currentMode,
+          brand: currentMode === "brand" ? currentBrand : null,
+          chatMode: currentChatMode,
+          personaId: currentPersonaId,
+          personaName: persona?.name || null,
+          messages: msgs,
+          messageCount: msgs.length,
+        });
+        const session = await res.json();
+        return session.id;
+      }
+    } catch {
+      return currentSessionId;
+    }
+  }, [allPersonas]);
+
   const resetState = useCallback(() => {
     setMessages([]);
     setEvaluation(null);
     setIsTyping(false);
     setTypingMessageId(null);
     setPendingChainMsg(null);
+    setSessionId(null);
+    setViewingSession(null);
     greetingFetchedRef.current = false;
   }, []);
 
@@ -74,6 +112,7 @@ export default function Dashboard() {
     if (chatMode !== "manual") return;
     if (greetingFetchedRef.current) return;
     if (messages.length > 0) return;
+    if (viewingSession) return;
 
     greetingFetchedRef.current = true;
 
@@ -91,6 +130,12 @@ export default function Dashboard() {
         setMessages([greetingMsg]);
         setTypingMessageId(greetingMsg.id);
         setIsTyping(true);
+
+        const newId = await saveSession(
+          [{ role: "atlas", content: greetingText }],
+          mode, brand, "manual", null, null,
+        );
+        if (newId) setSessionId(newId);
       } catch (error: any) {
         toast({
           title: "오류 발생",
@@ -104,7 +149,7 @@ export default function Dashboard() {
 
     const timer = setTimeout(loadGreeting, 800);
     return () => clearTimeout(timer);
-  }, [chatMode, mode, brand, messages.length, fetchGreeting, toast]);
+  }, [chatMode, mode, brand, messages.length, viewingSession, fetchGreeting, saveSession, toast]);
 
   const handleTypingComplete = useCallback((_messageId: string) => {
     setTypingMessageId(null);
@@ -136,6 +181,12 @@ export default function Dashboard() {
       setTypingMessageId(greetingMsg.id);
       setIsTyping(true);
 
+      const newId = await saveSession(
+        [{ role: "atlas", content: greetingText }],
+        mode, brand, "auto", personaId, null,
+      );
+      if (newId) setSessionId(newId);
+
       const clientRes = await apiRequest("POST", "/api/chat/turn", {
         mode,
         brand: mode === "brand" ? brand : "blackyak",
@@ -153,6 +204,13 @@ export default function Dashboard() {
           fadeIn: true,
         };
         setPendingChainMsg(clientMsg);
+
+        if (newId) {
+          saveSession(
+            [{ role: "atlas", content: greetingText }, { role: "client", content: clientData.client_message }],
+            mode, brand, "auto", personaId, newId,
+          );
+        }
       }
     } catch (error: any) {
       toast({
@@ -165,7 +223,7 @@ export default function Dashboard() {
     } finally {
       setIsLoading(false);
     }
-  }, [mode, brand, personaId, fetchGreeting, toast]);
+  }, [mode, brand, personaId, fetchGreeting, saveSession, toast]);
 
   const handleNextTurn = useCallback(async () => {
     if (!personaId) return;
@@ -208,7 +266,13 @@ export default function Dashboard() {
         fadeIn: true,
       });
 
-      setMessages((prev) => [...prev, ...newMsgs]);
+      const updatedMessages = [...messages, ...newMsgs];
+      setMessages(updatedMessages);
+
+      saveSession(
+        updatedMessages.map(m => ({ role: m.role, content: m.content })),
+        mode, brand, "auto", personaId, sessionId,
+      );
     } catch (error: any) {
       toast({
         title: "오류 발생",
@@ -218,7 +282,7 @@ export default function Dashboard() {
     } finally {
       setIsLoading(false);
     }
-  }, [mode, brand, personaId, messages, toast]);
+  }, [mode, brand, personaId, messages, sessionId, saveSession, toast]);
 
   const handleSendManualMessage = useCallback(async (text: string) => {
     if (isTyping) return;
@@ -257,7 +321,13 @@ export default function Dashboard() {
         timestamp: now + 1,
         fadeIn: true,
       };
-      setMessages((prev) => [...prev, atlasMsg]);
+      const allMsgs = [...withClient, atlasMsg];
+      setMessages(allMsgs);
+
+      saveSession(
+        allMsgs.map(m => ({ role: m.role, content: m.content })),
+        mode, brand, "manual", personaId, sessionId,
+      );
     } catch (error: any) {
       toast({
         title: "오류 발생",
@@ -267,7 +337,7 @@ export default function Dashboard() {
     } finally {
       setIsLoading(false);
     }
-  }, [mode, brand, messages, isTyping, toast]);
+  }, [mode, brand, messages, isTyping, sessionId, personaId, saveSession, toast]);
 
   const handleEvaluate = useCallback(async () => {
     if (messages.length === 0) return;
@@ -287,6 +357,10 @@ export default function Dashboard() {
 
       const data: EvaluationResult = await res.json();
       setEvaluation(data);
+
+      if (sessionId) {
+        apiRequest("PATCH", `/api/sessions/${sessionId}/evaluation`, data).catch(() => {});
+      }
     } catch (error: any) {
       toast({
         title: "평가 오류",
@@ -296,7 +370,43 @@ export default function Dashboard() {
     } finally {
       setIsEvaluating(false);
     }
-  }, [mode, brand, personaId, messages, toast]);
+  }, [mode, brand, personaId, messages, sessionId, toast]);
+
+  const handleSelectSession = useCallback((session: Session) => {
+    setViewingSession(session);
+    setMode(session.mode === "brand" || session.mode === "career" ? session.mode : "career");
+    if (session.brand === "blackyak" || session.brand === "kleannara") setBrand(session.brand);
+    setChatMode(session.chatMode === "auto" || session.chatMode === "manual" ? session.chatMode : "auto");
+    setPersonaId(session.personaId);
+    setSessionId(session.id);
+
+    const rawMessages = Array.isArray(session.messages) ? session.messages : [];
+    const msgs: SimMessage[] = (rawMessages as any[])
+      .filter((m) => m && typeof m.role === "string" && typeof m.content === "string")
+      .map((m, i) => ({
+        id: `history-${session.id}-${i}`,
+        role: m.role as "client" | "atlas",
+        content: m.content,
+        timestamp: new Date(session.createdAt).getTime() + i,
+      }));
+    setMessages(msgs);
+
+    const eval_ = session.evaluation as any;
+    setEvaluation(
+      eval_ && typeof eval_.overallScore === "number" && Array.isArray(eval_.metrics)
+        ? eval_ as EvaluationResult
+        : null
+    );
+    setIsTyping(false);
+    setTypingMessageId(null);
+    setPendingChainMsg(null);
+    greetingFetchedRef.current = true;
+  }, []);
+
+  const handleNewSession = useCallback(() => {
+    resetState();
+    queryClient.invalidateQueries({ queryKey: ["/api/sessions"] });
+  }, [resetState]);
 
   return (
     <div className="flex flex-col h-screen bg-background" data-testid="dashboard">
@@ -306,7 +416,7 @@ export default function Dashboard() {
           {mode === "brand" && (
             <BrandSelector brand={brand} onBrandChange={handleBrandChange} />
           )}
-          {chatMode === "auto" && (
+          {chatMode === "auto" && !viewingSession && (
             <PersonaSelector
               mode={mode}
               brand={brand}
@@ -315,11 +425,44 @@ export default function Dashboard() {
             />
           )}
         </div>
-        <ThemeToggle />
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setHistoryOpen(!historyOpen)}
+            className={`px-3 py-1.5 rounded text-xs font-medium transition-all duration-200 ${
+              historyOpen
+                ? "bg-primary text-primary-foreground"
+                : "bg-muted text-muted-foreground hover:text-foreground"
+            }`}
+            data-testid="button-toggle-history"
+          >
+            대화 이력
+          </button>
+          <ThemeToggle />
+        </div>
       </header>
 
       <div className="flex flex-1 overflow-hidden">
+        {historyOpen && (
+          <HistorySidebar
+            isOpen={historyOpen}
+            onClose={() => setHistoryOpen(false)}
+            onSelectSession={handleSelectSession}
+            activeSessionId={sessionId}
+          />
+        )}
         <div className="flex-1 border-r min-w-0 flex flex-col">
+          {viewingSession && (
+            <div className="flex items-center justify-between px-4 py-2 bg-muted/50 border-b">
+              <span className="text-xs text-muted-foreground">이전 상담 내역을 조회 중입니다.</span>
+              <button
+                onClick={handleNewSession}
+                className="text-xs font-medium text-primary hover:underline"
+                data-testid="button-new-session"
+              >
+                새 상담 시작
+              </button>
+            </div>
+          )}
           <div className="flex-1 min-h-0">
             <ChatPanel
               mode={mode}
@@ -334,7 +477,7 @@ export default function Dashboard() {
               onStartSimulation={handleStartSimulation}
               onNextTurn={handleNextTurn}
               onSendManualMessage={handleSendManualMessage}
-              onReset={resetState}
+              onReset={handleNewSession}
               onTypingComplete={handleTypingComplete}
             />
           </div>

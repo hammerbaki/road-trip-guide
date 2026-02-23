@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export type AgentMode = "brand" | "career";
+export type BrandType = "blackyak" | "kleannara";
 
 export interface ChatMessage {
   id: string;
@@ -14,6 +15,7 @@ export interface Persona {
   name: string;
   description: string;
   mode: AgentMode;
+  brand?: BrandType;
 }
 
 export interface EvaluationMetric {
@@ -34,6 +36,7 @@ export interface EvaluationResult {
 
 export const chatTurnSchema = z.object({
   mode: z.enum(["brand", "career"]),
+  brand: z.enum(["blackyak", "kleannara"]).optional().default("blackyak"),
   personaId: z.string(),
   conversationHistory: z.array(z.object({
     role: z.enum(["client", "atlas"]),
@@ -45,6 +48,7 @@ export type ChatTurnRequest = z.infer<typeof chatTurnSchema>;
 
 export const evaluateSessionSchema = z.object({
   mode: z.enum(["brand", "career"]),
+  brand: z.enum(["blackyak", "kleannara"]).optional().default("blackyak"),
   personaId: z.string(),
   conversationHistory: z.array(z.object({
     role: z.enum(["client", "atlas"]),
@@ -54,32 +58,69 @@ export const evaluateSessionSchema = z.object({
 
 export type EvaluateSessionRequest = z.infer<typeof evaluateSessionSchema>;
 
-export const brandPersonas: Persona[] = [
+export const blackyakPersonas: Persona[] = [
   {
-    id: "brand-1",
+    id: "blackyak-1",
     name: "고프코어룩 트렌드 패션 구매자 (20대)",
     description: "일상복과 아웃도어를 믹스매치하는 고프코어 트렌드에 민감한 20대 고객",
     mode: "brand",
+    brand: "blackyak",
   },
   {
-    id: "brand-2",
+    id: "blackyak-2",
     name: "겨울 워크샵 단체복 100벌 문의 (B2B 담당자)",
     description: "기업 사내 복지 및 워크샵용 단체 패딩 100벌 구매를 담당하는 구매팀 대리",
     mode: "brand",
+    brand: "blackyak",
   },
   {
-    id: "brand-3",
+    id: "blackyak-3",
     name: "아크테릭스와 고민 중인 하이엔드 고객 (30대)",
     description: "장비 스펙을 꿰고 있는 30대 전문 등산객 - 해외 명품 아웃도어와 비교",
     mode: "brand",
+    brand: "blackyak",
   },
   {
-    id: "brand-4",
+    id: "blackyak-4",
     name: "친환경 소재를 따지는 에코슈머 (가치소비자)",
     description: "환경 보호와 윤리적 소비를 중시하는 2030 가치 소비자",
     mode: "brand",
+    brand: "blackyak",
   },
 ];
+
+export const kleannaraPersonas: Persona[] = [
+  {
+    id: "kleannara-1",
+    name: "보솜이 기저귀 발진에 민감한 30대 초보 엄마",
+    description: "아기 피부가 예민해서 발진이 났고, 기저귀의 화학성분 여부와 통기성을 매우 방어적으로 따지는 깐깐한 초보 엄마",
+    mode: "brand",
+    brand: "kleannara",
+  },
+  {
+    id: "kleannara-2",
+    name: "사옥 화장실용 핸드타월/화장지 대량 구매 B2B 담당자",
+    description: "대형 오피스 빌딩 관리를 맡고 있으며 연간 단위 납품, 단가 후려치기와 물류 배송 조건을 직설적으로 요구하는 구매 담당자",
+    mode: "brand",
+    brand: "kleannara",
+  },
+  {
+    id: "kleannara-3",
+    name: "생분해/무표백 친환경 화장지를 찾는 40대 에코슈머",
+    description: "환경 오염에 민감하며 무표백/무형광 여부, FSC 인증, 재생펄프 비율을 집요하게 묻는 가치소비자",
+    mode: "brand",
+    brand: "kleannara",
+  },
+  {
+    id: "kleannara-4",
+    name: "순수한면 생리대 성분을 깐깐하게 묻는 20대 여성",
+    description: "생리대 파동 이후 성분에 극도로 민감해졌으며 100% 순면 여부, 흡수체 화학물질 유무를 날카롭게 질문하는 소비자",
+    mode: "brand",
+    brand: "kleannara",
+  },
+];
+
+export const brandPersonas: Persona[] = [...blackyakPersonas, ...kleannaraPersonas];
 
 export const careerPersonas: Persona[] = [
   {

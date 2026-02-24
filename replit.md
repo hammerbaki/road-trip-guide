@@ -115,9 +115,10 @@ Two-phase system ensuring Atlas agents improve across sessions:
 
 ## Career Personas
 - career-1: 은둔형 청년 (장기 구직 단절)
-- career-2: 경력단절 여성 (육아 후 재취업)
+- career-2: 경력보유 여성 (육아 후 재취업)
 - career-3: 신중년 구직자 (은퇴 후 인생 2막)
 - career-4: 스펙형 취준생 (실무/면접 경험 전무)
+- career-5: 진로 고민 대학생 (졸업예정자)
 
 ## BlackYak Brand Personas
 - blackyak-1: 고프코어룩 트렌드 패션 구매자

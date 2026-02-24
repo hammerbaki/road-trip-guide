@@ -218,7 +218,7 @@ export const careerPersonas: Persona[] = [
   },
   {
     id: "career-2",
-    name: "경력단절 여성 (육아 후 재취업)",
+    name: "경력보유 여성 (육아 후 재취업)",
     description: "오랜 공백기로 최신 트렌드가 두려운 3040 여성 - 시간제 일자리 희망, 나이와 공백기 위축",
     mode: "career",
   },
@@ -232,6 +232,12 @@ export const careerPersonas: Persona[] = [
     id: "career-4",
     name: "스펙형 취준생 (실무/면접 경험 전무)",
     description: "자격증은 많지만 실무 경험 없는 20대 대졸자 - 면접 공포, 자격증 학원 회피 성향",
+    mode: "career",
+  },
+  {
+    id: "career-5",
+    name: "진로 고민 대학생 (졸업예정자)",
+    description: "졸업을 앞두고 직무 경험이 없어 막막한 대학생 - 국민취업지원제도, 일경험 프로그램 문의",
     mode: "career",
   },
 ];

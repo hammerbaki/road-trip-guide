@@ -62,6 +62,8 @@ export async function getCareerAtlasResponse(ctx: ChatContext): Promise<string> 
     ? retrieveSimilarCases(queryForRAG, 3)
     : [];
 
+  const personaLabel = ctx.personaId || "manual";
+  console.log(`[RAG Check] Current Persona: ${personaLabel} | Loaded JSONL Cases: ${retrievedCases.length} | Injected to Prompt: ${retrievedCases.length > 0}`);
   console.log(`[CareerAtlas] RAG retrieved ${retrievedCases.length} cases for persona ${ctx.personaId}`);
   retrievedCases.forEach((c) => {
     console.log(`[CareerAtlas]   → case_id: ${c.caseId}, title: "${c.title}", age: ${c.age}, gender: ${c.gender}`);

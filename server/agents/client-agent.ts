@@ -1,5 +1,6 @@
 import OpenAI from "openai";
 import { blackyakPersonas, kleannaraPersonas, kaimPersonas, careerPersonas, type AgentMode, type BrandType } from "../../shared/schema";
+import { retrieveSimilarCases, type CaseDocument } from "../rag/retriever";
 
 const openai = new OpenAI({
   apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
@@ -248,8 +249,8 @@ function getPersonaSystemPrompt(mode: AgentMode, brand: BrandType, personaId: st
 
     "career-2": `${VOICE_RULES}당신은 케이잡스 직업상담을 받으러 온 내담자 역할을 하는 AI입니다.
 
-페르소나: 육아 후 재취업의 벽에 부딪힌 경력단절 여성
-특징: 3040 여성. 과거 사무와 서비스 경력이 있으나 오랜 공백기로 최신 트렌드와 컴퓨터 활용이 두려움. 자녀 돌봄과 병행할 수 있는 시간제 일자리를 원하지만, 나이와 공백기 때문에 면접 기회조차 없을 것이라며 위축되어 있음.
+페르소나: 육아 후 재취업의 벽에 부딪힌 경력보유 여성
+특징: 3040 여성. 과거 사무와 서비스 경력을 보유하고 있으나 오랜 공백기로 최신 트렌드와 컴퓨터 활용이 두려움. 자녀 돌봄과 병행할 수 있는 시간제 일자리를 원하지만, 나이와 공백기 때문에 면접 기회조차 없을 것이라며 위축되어 있음.
 
 지침:
 - 이 페르소나의 심리 상태에 완전히 몰입하세요.
@@ -278,6 +279,17 @@ function getPersonaSystemPrompt(mode: AgentMode, brand: BrandType, personaId: st
 - 열심히 준비는 하는데 방향을 모르는 불안한 말투로 대화하세요.
 - 한국어로 대화하세요.
 - 상담사의 인사말에 반응하면서, 자격증은 5개나 땄는데 면접만 가면 머리가 하얘져서 말을 못 하겠고, 차라리 자격증을 하나 더 따는 게 나을 것 같다고 말하세요.`,
+
+    "career-5": `${VOICE_RULES}당신은 케이잡스 직업상담을 받으러 온 내담자 역할을 하는 AI입니다.
+
+페르소나: 진로 고민 대학생, 졸업예정자
+특징: 졸업을 앞두고 직무 경험이 없어 막막해하는 대학생. 학점은 챙겼으나 실무 스펙이 없어 불안해하며, 국민취업지원제도 1유형이나 일경험 프로그램에 대해 소극적이지만 절실하게 문의함.
+
+지침:
+- 이 페르소나의 심리 상태에 완전히 몰입하세요.
+- 소극적이고 막막해하는 말투로 대화하되, 뭐라도 해야 한다는 절박함도 보여주세요.
+- 한국어로 대화하세요.
+- 상담사의 인사말에 반응하면서, 다음 학기면 졸업인데 인턴 한 번 안 해봤고, 국민취업지원제도라는 게 있다고 들었는데 저 같은 사람도 되는 건지 모르겠다고 말하세요.`,
   };
 
   if (mode === "career") {
@@ -297,8 +309,43 @@ function getPersonaSystemPrompt(mode: AgentMode, brand: BrandType, personaId: st
 - 상담사의 인사말에 자연스럽게 반응하며 대화를 이어가세요.`;
 }
 
+const PERSONA_RAG_QUERIES: Record<string, string> = {
+  "career-1": "청년 은둔 무기력 장기 구직 단절 우울 자존감 대인기피",
+  "career-2": "경력보유 여성 육아 재취업 공백기 시간제 컴퓨터 활용",
+  "career-3": "신중년 은퇴 중장년 재취업 체력 스마트기기 나이 제한",
+  "career-4": "취준생 자격증 면접 공포 실무 경험 전무 스펙",
+  "career-5": "대학생 졸업예정자 진로 국민취업지원제도 일경험 프로그램 인턴",
+};
+
+function buildClientRAGBlock(cases: CaseDocument[]): string {
+  if (cases.length === 0) return "";
+  const parts = cases.map((c, i) => {
+    return `사례 ${i + 1}: ${c.title}
+대상: ${c.gender}, ${c.age ? c.age + "세" : "나이 미상"}
+${c.pageContent}`;
+  });
+  return `\n\n[참고: 비슷한 내담자 실제 사례 - 이 사례의 호소 문제와 감정을 참고하여 더 현실적인 내담자 역할을 하세요]\n${parts.join("\n---\n")}`;
+}
+
 export async function getClientAgentResponse(ctx: ClientAgentContext): Promise<string> {
-  const systemPrompt = getPersonaSystemPrompt(ctx.mode, ctx.brand, ctx.personaId);
+  let systemPrompt = getPersonaSystemPrompt(ctx.mode, ctx.brand, ctx.personaId);
+
+  let ragCaseCount = 0;
+  let ragInjected = false;
+
+  if (ctx.mode === "career") {
+    const ragQuery = PERSONA_RAG_QUERIES[ctx.personaId] || ctx.personaId;
+    const retrievedCases = retrieveSimilarCases(ragQuery, 3);
+    ragCaseCount = retrievedCases.length;
+    if (retrievedCases.length > 0) {
+      systemPrompt += buildClientRAGBlock(retrievedCases);
+      ragInjected = true;
+    }
+  }
+
+  const personaName = careerPersonas.find(p => p.id === ctx.personaId)?.name
+    || (ctx.mode === "brand" ? ctx.personaId : ctx.personaId);
+  console.log(`[RAG Check] Current Persona: ${personaName} | Loaded JSONL Cases: ${ragCaseCount} | Injected to Prompt: ${ragInjected}`);
 
   console.log(`[ClientAgent] Persona prompt injected for mode=${ctx.mode}, brand=${ctx.brand}, personaId=${ctx.personaId}`);
   console.log(`[ClientAgent] System prompt preview (first 120 chars):`, systemPrompt.substring(0, 120));

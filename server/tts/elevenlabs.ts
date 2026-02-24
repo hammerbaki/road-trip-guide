@@ -1,8 +1,14 @@
 // ElevenLabs TTS service - uses Replit connector for secure API key management
 import { Readable } from "stream";
 
-const DEFAULT_VOICE_ID = "21m00Tcm4TlvDq8ikWAM"; // "Rachel" - warm, trustworthy female voice
+const ATLAS_VOICE_ID = "21m00Tcm4TlvDq8ikWAM"; // "Rachel" - warm, trustworthy female voice for Atlas agent
+const CLIENT_VOICE_ID = "29vD33N1CtxCmqQRPOHJ"; // "Drew" - casual male voice for Client AI
 const MODEL_ID = "eleven_multilingual_v2";
+
+export function getVoiceIdForRole(role?: string): string {
+  if (role === "client") return CLIENT_VOICE_ID;
+  return ATLAS_VOICE_ID;
+}
 
 let cachedApiKey: string | null = null;
 let cacheExpiry = 0;
@@ -48,7 +54,7 @@ export async function synthesizeSpeech(
   voiceId?: string
 ): Promise<Buffer> {
   const apiKey = await getApiKey();
-  const voice = voiceId || DEFAULT_VOICE_ID;
+  const voice = voiceId || ATLAS_VOICE_ID;
 
   console.log(`[TTS] Requesting synthesis: voice=${voice}, model=${MODEL_ID}, text_length=${text.length}`);
   const startTime = Date.now();

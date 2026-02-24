@@ -30,6 +30,12 @@
         "personaId": "blackyak-3",
         "overallScore": 78,
         "insight": "내구성에 대한 더 구체적인 정보를 준비하세요."
+      },
+      {
+        "timestamp": "2026-02-24T05:40:47.664Z",
+        "personaId": "blackyak-2",
+        "overallScore": 78,
+        "insight": "다음 상담에서 할인율 예시를 미리 준비해 두세요."
       }
     ],
     "kleannara": [
@@ -38,6 +44,12 @@
         "personaId": "kleannara-3",
         "overallScore": 80,
         "insight": "구매 유도 질문을 통해 고객의 의사를 더 명확히 파악하라."
+      },
+      {
+        "timestamp": "2026-02-24T05:41:32.944Z",
+        "personaId": "kleannara-2",
+        "overallScore": 73,
+        "insight": "고객 요구에 맞춘 가격 정보와 제안을 즉시 제공하세요."
       }
     ]
   },

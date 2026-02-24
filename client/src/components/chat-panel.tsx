@@ -224,58 +224,63 @@ export function ChatPanel({
   const renderManualInput = () => {
     if (voiceMode === "voice" && chatMode === "manual") {
       return (
-        <div className="p-4">
-          <div className="flex flex-col items-center gap-3">
+        <div className="py-5 px-4">
+          <div className="flex flex-col items-center gap-4">
             <button
               onClick={handleMicClick}
               disabled={(isLoading || isTyping) && !isListening}
               data-testid="button-mic-record"
               className={`
-                relative w-16 h-16 rounded-full flex items-center justify-center transition-all duration-300
+                relative w-20 h-20 rounded-full flex items-center justify-center transition-all duration-300
                 ${isListening
-                  ? "bg-red-500 text-white shadow-lg shadow-red-500/30 scale-110"
+                  ? "bg-red-500 text-white shadow-xl shadow-red-500/40 scale-110"
                   : isAgentSpeaking
-                    ? "bg-amber-500 text-white hover:bg-amber-600 hover:shadow-lg hover:shadow-amber-500/30 hover:scale-105"
+                    ? "bg-amber-500 text-white hover:bg-amber-600 shadow-lg shadow-amber-500/30 hover:scale-105 cursor-pointer"
                   : (isLoading || isTyping)
                     ? "bg-muted text-muted-foreground opacity-50 cursor-not-allowed"
-                    : "bg-blue-600 text-white hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-600/30 hover:scale-105"
+                    : "bg-blue-600 text-white hover:bg-blue-700 shadow-lg shadow-blue-600/30 hover:scale-105 cursor-pointer"
                 }
               `}
             >
               {isListening ? (
-                <MicOff className="w-7 h-7" />
+                <MicOff className="w-8 h-8" />
               ) : (
-                <Mic className="w-7 h-7" />
+                <Mic className="w-8 h-8" />
               )}
               {isListening && (
                 <>
                   <span className="absolute inset-0 rounded-full border-2 border-red-400 animate-ping opacity-40" />
-                  <span className="absolute inset-[-4px] rounded-full border-2 border-red-300 animate-pulse opacity-30" />
+                  <span className="absolute inset-[-6px] rounded-full border-2 border-red-300 animate-pulse opacity-30" />
                 </>
               )}
+              {isAgentSpeaking && !isListening && (
+                <span className="absolute inset-[-4px] rounded-full border-2 border-amber-400 animate-pulse opacity-40" />
+              )}
             </button>
-            <div className="text-center min-h-[2rem]">
+            <div className="text-center min-h-[2.5rem]">
               {isListening ? (
-                <div className="flex items-center gap-2" data-testid="stt-listening-indicator">
+                <div className="flex flex-col items-center gap-1.5" data-testid="stt-listening-indicator">
                   <div className="flex items-center gap-0.5">
                     <span className="w-1 h-3 bg-red-500 rounded-full animate-pulse" />
-                    <span className="w-1 h-4 bg-red-500 rounded-full animate-pulse [animation-delay:100ms]" />
+                    <span className="w-1 h-5 bg-red-500 rounded-full animate-pulse [animation-delay:100ms]" />
                     <span className="w-1 h-2 bg-red-500 rounded-full animate-pulse [animation-delay:200ms]" />
-                    <span className="w-1 h-5 bg-red-500 rounded-full animate-pulse [animation-delay:300ms]" />
+                    <span className="w-1 h-6 bg-red-500 rounded-full animate-pulse [animation-delay:300ms]" />
                     <span className="w-1 h-3 bg-red-500 rounded-full animate-pulse [animation-delay:400ms]" />
+                    <span className="w-1 h-4 bg-red-500 rounded-full animate-pulse [animation-delay:150ms]" />
+                    <span className="w-1 h-2 bg-red-500 rounded-full animate-pulse [animation-delay:250ms]" />
                   </div>
-                  <span className="text-xs text-red-500 font-medium">
+                  <span className="text-sm text-red-500 font-medium">
                     {transcript || "음성 인식 중..."}
                   </span>
                 </div>
               ) : isAgentSpeaking ? (
-                <span className="text-xs text-amber-500 font-medium" data-testid="text-agent-speaking">
+                <span className="text-sm text-amber-500 font-medium" data-testid="text-agent-speaking">
                   상담사가 말하는 중... (눌러서 끊기)
                 </span>
               ) : (isLoading || isTyping) ? (
-                <span className="text-xs text-muted-foreground">응답 대기 중...</span>
+                <span className="text-sm text-muted-foreground">응답 대기 중...</span>
               ) : (
-                <span className="text-xs text-muted-foreground">눌러서 말하기</span>
+                <span className="text-sm text-muted-foreground">🎤 마이크를 눌러서 말씀하세요</span>
               )}
             </div>
             {sttError && (
@@ -283,29 +288,6 @@ export function ChatPanel({
                 {sttError}
               </p>
             )}
-          </div>
-          <div className="flex items-center gap-2 mt-3 pt-3 border-t border-dashed">
-            <input
-              ref={inputRef}
-              type="text"
-              value={inputText}
-              onChange={(e) => setInputText(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="텍스트로 입력하기..."
-              disabled={(isLoading || isTyping) || isListening}
-              className="flex-1 px-3 py-1.5 text-xs rounded-md border bg-background focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50"
-              data-testid="input-manual-message"
-            />
-            <Button
-              onClick={handleSend}
-              disabled={!inputText.trim() || (isLoading || isTyping) || isListening}
-              size="sm"
-              variant="outline"
-              className="h-7 px-2"
-              data-testid="button-send-manual"
-            >
-              <Send className="w-3 h-3" />
-            </Button>
           </div>
         </div>
       );

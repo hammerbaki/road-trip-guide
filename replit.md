@@ -49,20 +49,24 @@ All agent prompts (client, brand, career) enforce these rules at the top of syst
 ## ElevenLabs TTS Integration
 - **Voice Mode Toggle**: Segmented control [텍스트 | 음성] in ChatPanel header, persisted to localStorage
 - **Backend Proxy**: `POST /api/tts` endpoint proxies to ElevenLabs API (key via Replit connector, never exposed to frontend)
-- **Model**: eleven_multilingual_v2, Voice: Rachel (21m00Tcm4TlvDq8ikWAM), stability=0.5, similarity_boost=0.75
+- **Model**: eleven_multilingual_v2, stability=0.5, similarity_boost=0.75
+- **Voice Separation (Role-based)**: `/api/tts` accepts `role` parameter ("atlas" | "client") to select different voices
+  - Atlas (상담사): Rachel (21m00Tcm4TlvDq8ikWAM) — warm, trustworthy female voice
+  - Client (고객 AI): Drew (29vD33N1CtxCmqQRPOHJ) — casual male voice
 - **Audio Playback**: HTML5 Audio element via useRef, auto-plays on atlas responses when voice mode active
+- **Bidirectional Auto-Sim TTS**: In auto mode + voice, BOTH client AI and atlas AI messages are spoken via TTS with different voices. Turn sync: client audio → atlas audio → next turn enabled
 - **Cost Optimization**: TTS API only called when voiceMode === "voice"; text mode bypasses entirely
 - **Character Limit**: 1000 chars enforced in endpoint validation
 - **Stop on Change**: Audio stops on turn change, mode switch, reset, session switch via AbortController + audio.pause()
-- **Turn Synchronization (Auto Mode)**: `playTTS()` returns Promise that resolves on `audio.onended`. `isAudioPlaying` state gates `pendingChainMsgs` dequeue — next turn waits for audio to finish before rendering
+- **Turn Synchronization (Auto Mode)**: `playTTS(text, role)` returns Promise that resolves on `audio.onended`. `isAudioPlaying` state gates `pendingChainMsgs` dequeue — messages play one at a time (client then atlas)
 - **Barge-in (Manual Mode)**: User sending message or pressing mic calls `stopAudio()` first, interrupting agent speech
-- **Key Files**: `server/tts/elevenlabs.ts` (TTS service), `POST /api/tts` in `server/routes.ts`
+- **Key Files**: `server/tts/elevenlabs.ts` (TTS service + `getVoiceIdForRole()`), `POST /api/tts` in `server/routes.ts`
 
 ## Browser STT (Speech-to-Text)
 - **API**: `window.SpeechRecognition` / `webkitSpeechRecognition` (Chrome/Edge/Safari)
 - **Hook**: `client/src/hooks/use-speech-recognition.ts` — `useSpeechRecognition(lang, onResult)` returns `{ isListening, transcript, error, isSupported, startListening, stopListening }`
 - **Language**: ko-KR (Korean), continuous=false, interimResults=true
-- **Dynamic Input UI**: Voice mode shows large mic button + waveform animation; text input as compact secondary. Text mode shows standard input field
+- **Mic-Only UI (Voice Mode)**: When voiceMode="voice" in manual mode, text input is completely hidden. Large centered mic button (w-20 h-20) with "🎤 마이크를 눌러서 말씀하세요" guidance is the sole input method
 - **Flow**: Mic click → permission → recognition start → interim transcript shown → final result auto-sent as message → TTS response plays
 
 ## Multi-Brand Architecture

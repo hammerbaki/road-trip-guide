@@ -6,7 +6,7 @@ import { getBrandAtlasResponse } from "./agents/brand-agent";
 import { getCareerAtlasResponse } from "./agents/career-agent";
 import { evaluateSession } from "./agents/evaluator";
 import { storage } from "./storage";
-import { synthesizeSpeech } from "./tts/elevenlabs";
+import { synthesizeSpeech, getVoiceIdForRole } from "./tts/elevenlabs";
 
 function getAtlasGreeting(mode: AgentMode, brand: BrandType): string {
   if (mode === "brand") {
@@ -97,7 +97,7 @@ export async function registerRoutes(
 
   app.post("/api/tts", async (req, res) => {
     try {
-      const { text, voiceId } = req.body;
+      const { text, voiceId, role } = req.body;
 
       if (!text || typeof text !== "string" || text.trim().length === 0) {
         return res.status(400).json({ message: "text is required" });
@@ -107,7 +107,8 @@ export async function registerRoutes(
         return res.status(400).json({ message: "text exceeds 1000 character limit" });
       }
 
-      const audioBuffer = await synthesizeSpeech(text.trim(), voiceId);
+      const resolvedVoiceId = voiceId || getVoiceIdForRole(role);
+      const audioBuffer = await synthesizeSpeech(text.trim(), resolvedVoiceId);
 
       res.set({
         "Content-Type": "audio/mpeg",

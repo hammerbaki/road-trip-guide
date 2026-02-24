@@ -1,10 +1,22 @@
+import { useState, useCallback, useRef } from "react";
 import { type AgentMode, type BrandType, type EvaluationResult, brandMetrics, kaimMetrics, careerMetrics } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import { Loader2 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { useToast } from "@/hooks/use-toast";
+import { Loader2, Rocket, CheckCircle2 } from "lucide-react";
+
+type DeployState = "idle" | "packaging" | "transferring" | "done";
 
 interface EvaluationDashboardProps {
   mode: AgentMode;
@@ -23,6 +35,11 @@ export function EvaluationDashboard({
   hasMessages,
   onEvaluate,
 }: EvaluationDashboardProps) {
+  const [deployState, setDeployState] = useState<DeployState>("idle");
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const { toast } = useToast();
+  const timerRefs = useRef<ReturnType<typeof setTimeout>[]>([]);
+
   const metricsTemplate = mode === "brand"
     ? (brand === "kaim" ? kaimMetrics : brandMetrics)
     : careerMetrics;
@@ -43,6 +60,49 @@ export function EvaluationDashboard({
     if (ratio >= 0.5) return "bg-chart-3";
     return "bg-chart-5";
   };
+
+  const handleDeploy = useCallback(() => {
+    timerRefs.current.forEach(clearTimeout);
+    timerRefs.current = [];
+
+    setDeployState("packaging");
+
+    const t1 = toast({
+      title: "⚙️ 패키징 중",
+      description: "에이전트 프롬프트 및 RAG 지식베이스 패키징 중...",
+      duration: 10000,
+    });
+
+    const timer1 = setTimeout(() => {
+      setDeployState("transferring");
+      t1.dismiss();
+      const t2 = toast({
+        title: "📡 전송 중",
+        description: "서버로 데이터 전송 및 음성 에이전트 변환 준비 중...",
+        duration: 10000,
+      });
+
+      const timer2 = setTimeout(() => {
+        setDeployState("done");
+        t2.dismiss();
+        toast({
+          title: "✅ 배포 완료",
+          description: "성공적으로 운영 대시보드에 배포되었습니다.",
+          duration: 4000,
+        });
+        setShowSuccessModal(true);
+
+        const timer3 = setTimeout(() => {
+          setDeployState("idle");
+        }, 3000);
+        timerRefs.current.push(timer3);
+      }, 1200);
+      timerRefs.current.push(timer2);
+    }, 1200);
+    timerRefs.current.push(timer1);
+  }, [toast]);
+
+  const isDeploying = deployState === "packaging" || deployState === "transferring";
 
   return (
     <div className="flex flex-col h-full" data-testid="evaluation-dashboard">
@@ -158,6 +218,32 @@ export function EvaluationDashboard({
                   </ul>
                 </div>
               )}
+
+              <Separator />
+
+              <div data-testid="deploy-section">
+                <Button
+                  className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold h-11 text-sm gap-2"
+                  onClick={handleDeploy}
+                  disabled={isDeploying}
+                  data-testid="button-deploy"
+                >
+                  {isDeploying ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : deployState === "done" ? (
+                    <CheckCircle2 className="w-4 h-4 text-green-300" />
+                  ) : (
+                    <Rocket className="w-4 h-4" />
+                  )}
+                  {deployState === "packaging"
+                    ? "패키징 중..."
+                    : deployState === "transferring"
+                      ? "전송 중..."
+                      : deployState === "done"
+                        ? "배포 완료"
+                        : "통합 관리 대시보드로 배포"}
+                </Button>
+              </div>
             </>
           )}
 
@@ -175,6 +261,30 @@ export function EvaluationDashboard({
           )}
         </div>
       </ScrollArea>
+
+      <Dialog open={showSuccessModal} onOpenChange={setShowSuccessModal}>
+        <DialogContent className="sm:max-w-md" data-testid="deploy-success-modal">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-lg">
+              <CheckCircle2 className="w-5 h-5 text-green-500" />
+              배포 완료
+            </DialogTitle>
+            <DialogDescription className="text-sm leading-relaxed pt-2">
+              튜닝된 아틀라스 모델이 운영 관리 대시보드로 성공적으로 이관되었습니다.
+              이제 음성 상담 및 대고객 서비스에 즉시 투입할 수 있습니다.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              onClick={() => setShowSuccessModal(false)}
+              className="bg-blue-600 hover:bg-blue-700 text-white"
+              data-testid="button-deploy-confirm"
+            >
+              확인
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

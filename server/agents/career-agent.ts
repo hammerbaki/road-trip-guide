@@ -101,7 +101,7 @@ export async function getCareerAtlasResponse(ctx: ChatContext): Promise<string> 
     const response = await openai.chat.completions.create({
       model: "gpt-5-mini",
       messages,
-      max_completion_tokens: 512,
+      max_completion_tokens: 1024,
     });
 
     const content = response.choices[0]?.message?.content;

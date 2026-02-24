@@ -6,6 +6,7 @@ import { getBrandAtlasResponse } from "./agents/brand-agent";
 import { getCareerAtlasResponse } from "./agents/career-agent";
 import { evaluateSession } from "./agents/evaluator";
 import { storage } from "./storage";
+import { synthesizeSpeech } from "./tts/elevenlabs";
 
 function getAtlasGreeting(mode: AgentMode, brand: BrandType): string {
   if (mode === "brand") {
@@ -91,6 +92,32 @@ export async function registerRoutes(
     } catch (error: any) {
       console.error("[ChatTurn] Error:", error.message || error);
       return res.status(500).json({ message: error.message || "Internal server error" });
+    }
+  });
+
+  app.post("/api/tts", async (req, res) => {
+    try {
+      const { text, voiceId } = req.body;
+
+      if (!text || typeof text !== "string" || text.trim().length === 0) {
+        return res.status(400).json({ message: "text is required" });
+      }
+
+      if (text.length > 1000) {
+        return res.status(400).json({ message: "text exceeds 1000 character limit" });
+      }
+
+      const audioBuffer = await synthesizeSpeech(text.trim(), voiceId);
+
+      res.set({
+        "Content-Type": "audio/mpeg",
+        "Content-Length": audioBuffer.length.toString(),
+        "Cache-Control": "no-cache",
+      });
+      return res.send(audioBuffer);
+    } catch (error: any) {
+      console.error("[TTS] Error:", error.message || error);
+      return res.status(500).json({ message: error.message || "TTS synthesis failed" });
     }
   });
 

@@ -2,12 +2,14 @@ import { useRef, useEffect, useState } from "react";
 import { type AgentMode, type BrandType, type ChatMode, type Persona } from "@shared/schema";
 import { PersonaSelector } from "@/components/persona-selector";
 import { Button } from "@/components/ui/button";
-import { Bot, User, Loader2, RotateCcw, Play, SkipForward, Send } from "lucide-react";
+import { Bot, User, Loader2, RotateCcw, Play, SkipForward, Send, MessageSquareText, Mic } from "lucide-react";
 import { useTypewriter } from "@/hooks/use-typewriter";
 import brandLogo from "@assets/blackyak_trimmed.png";
 import kleannaraLogo from "@assets/kleannara_logo_trimmed.png";
 import kaimLogo from "@assets/image_1771836807892.png";
 import careerLogo from "@assets/image_1771809784332.png";
+
+export type VoiceMode = "text" | "voice";
 
 export interface SimMessage {
   id: string;
@@ -15,6 +17,8 @@ export interface SimMessage {
   content: string;
   timestamp: number;
   fadeIn?: boolean;
+  audioLoading?: boolean;
+  audioReady?: boolean;
 }
 
 function BouncingDots({ label }: { label: string }) {
@@ -81,6 +85,7 @@ interface ChatPanelProps {
   isTyping: boolean;
   typingMessageId: string | null;
   viewingSession: boolean;
+  voiceMode: VoiceMode;
   onChatModeChange: (chatMode: ChatMode) => void;
   onPersonaChange: (personaId: string) => void;
   onStartSimulation: () => void;
@@ -88,11 +93,12 @@ interface ChatPanelProps {
   onSendManualMessage: (text: string) => void;
   onReset: () => void;
   onTypingComplete: (messageId: string) => void;
+  onVoiceModeChange: (mode: VoiceMode) => void;
 }
 
 export function ChatPanel({
   mode, brand, chatMode, persona, personaId, messages, isLoading, isTyping, typingMessageId,
-  viewingSession, onChatModeChange, onPersonaChange, onStartSimulation, onNextTurn, onSendManualMessage, onReset, onTypingComplete,
+  viewingSession, voiceMode, onChatModeChange, onPersonaChange, onStartSimulation, onNextTurn, onSendManualMessage, onReset, onTypingComplete, onVoiceModeChange,
 }: ChatPanelProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -158,6 +164,17 @@ export function ChatPanel({
   const emptyState = getEmptyStateContent();
 
   const renderMessageContent = (msg: SimMessage) => {
+    if (msg.audioLoading && !msg.audioReady) {
+      return (
+        <div className="rounded-md px-3 py-2 text-sm leading-relaxed bg-primary text-primary-foreground animate-pulse">
+          <div className="flex items-center gap-2">
+            <Loader2 className="w-3 h-3 animate-spin" />
+            <span className="text-xs opacity-80">음성 준비 중...</span>
+          </div>
+        </div>
+      );
+    }
+
     const bubbleClass = `rounded-md px-3 py-2 text-sm leading-relaxed ${
       msg.role === "client" ? "bg-muted" : "bg-primary text-primary-foreground"
     }`;
@@ -220,14 +237,46 @@ export function ChatPanel({
             </button>
           </div>
         </div>
-        <Button
-          size="icon"
-          variant="ghost"
-          onClick={onReset}
-          data-testid="button-reset-chat"
-        >
-          <RotateCcw className="w-4 h-4" />
-        </Button>
+        <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-0.5 p-0.5 rounded-md bg-muted" data-testid="voice-mode-switcher">
+            <button
+              onClick={() => onVoiceModeChange("text")}
+              data-testid="button-voice-mode-text"
+              className={`
+                flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium transition-all duration-200
+                ${voiceMode === "text"
+                  ? "bg-background text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+                }
+              `}
+            >
+              <MessageSquareText className="w-3 h-3" />
+              텍스트
+            </button>
+            <button
+              onClick={() => onVoiceModeChange("voice")}
+              data-testid="button-voice-mode-voice"
+              className={`
+                flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium transition-all duration-200
+                ${voiceMode === "voice"
+                  ? "bg-blue-600 text-white shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+                }
+              `}
+            >
+              <Mic className="w-3 h-3" />
+              음성
+            </button>
+          </div>
+          <Button
+            size="icon"
+            variant="ghost"
+            onClick={onReset}
+            data-testid="button-reset-chat"
+          >
+            <RotateCcw className="w-4 h-4" />
+          </Button>
+        </div>
       </div>
 
       <div className="flex-1 overflow-y-auto p-4">
@@ -273,7 +322,7 @@ export function ChatPanel({
             ))}
             {isLoading && (
               <div className="flex justify-center">
-                <BouncingDots label="AI 응답 생성 중..." />
+                <BouncingDots label={voiceMode === "voice" ? "AI 응답 및 음성 생성 중..." : "AI 응답 생성 중..."} />
               </div>
             )}
             <div ref={bottomRef} />

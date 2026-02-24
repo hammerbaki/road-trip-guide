@@ -1,0 +1,89 @@
+// ElevenLabs TTS service - uses Replit connector for secure API key management
+import { Readable } from "stream";
+
+const DEFAULT_VOICE_ID = "21m00Tcm4TlvDq8ikWAM"; // "Rachel" - warm, trustworthy female voice
+const MODEL_ID = "eleven_multilingual_v2";
+
+let cachedApiKey: string | null = null;
+let cacheExpiry = 0;
+
+async function getApiKey(): Promise<string> {
+  if (cachedApiKey && Date.now() < cacheExpiry) return cachedApiKey;
+
+  const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
+  const xReplitToken = process.env.REPL_IDENTITY
+    ? "repl " + process.env.REPL_IDENTITY
+    : process.env.WEB_REPL_RENEWAL
+      ? "depl " + process.env.WEB_REPL_RENEWAL
+      : null;
+
+  if (!xReplitToken) {
+    throw new Error("X-Replit-Token not found");
+  }
+
+  const res = await fetch(
+    "https://" + hostname + "/api/v2/connection?include_secrets=true&connector_names=elevenlabs",
+    {
+      headers: {
+        Accept: "application/json",
+        "X-Replit-Token": xReplitToken,
+      },
+    }
+  );
+
+  const data = await res.json();
+  const settings = data.items?.[0];
+
+  if (!settings || !settings.settings?.api_key) {
+    throw new Error("ElevenLabs not connected");
+  }
+
+  cachedApiKey = settings.settings.api_key;
+  cacheExpiry = Date.now() + 5 * 60 * 1000;
+  return cachedApiKey!;
+}
+
+export async function synthesizeSpeech(
+  text: string,
+  voiceId?: string
+): Promise<Buffer> {
+  const apiKey = await getApiKey();
+  const voice = voiceId || DEFAULT_VOICE_ID;
+
+  console.log(`[TTS] Requesting synthesis: voice=${voice}, model=${MODEL_ID}, text_length=${text.length}`);
+  const startTime = Date.now();
+
+  const response = await fetch(
+    `https://api.elevenlabs.io/v1/text-to-speech/${voice}`,
+    {
+      method: "POST",
+      headers: {
+        "xi-api-key": apiKey,
+        "Content-Type": "application/json",
+        Accept: "audio/mpeg",
+      },
+      body: JSON.stringify({
+        text,
+        model_id: MODEL_ID,
+        voice_settings: {
+          stability: 0.5,
+          similarity_boost: 0.75,
+          style: 0.0,
+          use_speaker_boost: true,
+        },
+      }),
+    }
+  );
+
+  if (!response.ok) {
+    const errText = await response.text().catch(() => "unknown");
+    console.error(`[TTS] ElevenLabs error ${response.status}: ${errText}`);
+    throw new Error(`ElevenLabs TTS failed: ${response.status}`);
+  }
+
+  const arrayBuffer = await response.arrayBuffer();
+  const buffer = Buffer.from(arrayBuffer);
+
+  console.log(`[TTS] Synthesis complete: ${buffer.length} bytes in ${Date.now() - startTime}ms`);
+  return buffer;
+}

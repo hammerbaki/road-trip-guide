@@ -2,7 +2,7 @@ import { useState, useCallback, useEffect, useRef } from "react";
 import { type AgentMode, type BrandType, type ChatMode, type EvaluationResult, type Persona, type Session, blackyakPersonas, kleannaraPersonas, kaimPersonas, careerPersonas } from "@shared/schema";
 import { ModeSwitcher } from "@/components/mode-switcher";
 import { BrandSelector } from "@/components/brand-selector";
-import { ChatPanel, type SimMessage } from "@/components/chat-panel";
+import { ChatPanel, type SimMessage, type VoiceMode } from "@/components/chat-panel";
 import { EvaluationDashboard } from "@/components/evaluation-dashboard";
 import { HistorySidebar } from "@/components/history-sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -27,6 +27,78 @@ export default function Dashboard() {
   const [viewingSession, setViewingSession] = useState<Session | null>(null);
   const greetingFetchedRef = useRef(false);
   const { toast } = useToast();
+
+  const [voiceMode, setVoiceMode] = useState<VoiceMode>(() => {
+    try {
+      return (localStorage.getItem("atlas_voice_mode") as VoiceMode) || "text";
+    } catch {
+      return "text";
+    }
+  });
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioUrlRef = useRef<string | null>(null);
+  const ttsAbortRef = useRef<AbortController | null>(null);
+
+  const stopAudio = useCallback(() => {
+    if (ttsAbortRef.current) {
+      ttsAbortRef.current.abort();
+      ttsAbortRef.current = null;
+    }
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+      audioRef.current = null;
+    }
+    if (audioUrlRef.current) {
+      URL.revokeObjectURL(audioUrlRef.current);
+      audioUrlRef.current = null;
+    }
+  }, []);
+
+  const playTTS = useCallback(async (text: string): Promise<void> => {
+    stopAudio();
+    const controller = new AbortController();
+    ttsAbortRef.current = controller;
+    try {
+      const res = await fetch("/api/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+        signal: controller.signal,
+      });
+      if (controller.signal.aborted) return;
+      if (!res.ok) throw new Error("TTS failed");
+      const blob = await res.blob();
+      if (controller.signal.aborted) return;
+      const url = URL.createObjectURL(blob);
+      audioUrlRef.current = url;
+      const audio = new Audio(url);
+      audioRef.current = audio;
+      audio.onended = () => {
+        URL.revokeObjectURL(url);
+        audioUrlRef.current = null;
+        audioRef.current = null;
+      };
+      if (controller.signal.aborted) {
+        URL.revokeObjectURL(url);
+        return;
+      }
+      await audio.play().catch(() => {});
+    } catch (err: any) {
+      if (err.name === "AbortError") return;
+      console.warn("[TTS] Playback failed:", err.message);
+    }
+  }, [stopAudio]);
+
+  const handleVoiceModeChange = useCallback((newMode: VoiceMode) => {
+    if (newMode === "text") {
+      stopAudio();
+    }
+    setVoiceMode(newMode);
+    try {
+      localStorage.setItem("atlas_voice_mode", newMode);
+    } catch {}
+  }, [stopAudio]);
 
   const allPersonas = [...blackyakPersonas, ...kleannaraPersonas, ...kaimPersonas, ...careerPersonas];
   const currentPersona: Persona | null = personaId
@@ -65,6 +137,7 @@ export default function Dashboard() {
   }, [allPersonas]);
 
   const resetState = useCallback(() => {
+    stopAudio();
     setMessages([]);
     setEvaluation(null);
     setIsTyping(false);
@@ -73,7 +146,7 @@ export default function Dashboard() {
     setSessionId(null);
     setViewingSession(null);
     greetingFetchedRef.current = false;
-  }, []);
+  }, [stopAudio]);
 
   const handleModeChange = useCallback((newMode: AgentMode) => {
     setMode(newMode);
@@ -107,6 +180,15 @@ export default function Dashboard() {
     return data.atlas_message as string;
   }, []);
 
+  const voiceModeRef = useRef(voiceMode);
+  voiceModeRef.current = voiceMode;
+
+  const maybePlayAtlasTTS = useCallback((text: string, msgId: string) => {
+    if (voiceModeRef.current !== "voice") return;
+    if (!text || text.length === 0) return;
+    playTTS(text);
+  }, [playTTS]);
+
   useEffect(() => {
     if (chatMode !== "manual") return;
     if (greetingFetchedRef.current) return;
@@ -130,6 +212,10 @@ export default function Dashboard() {
         setTypingMessageId(greetingMsg.id);
         setIsTyping(true);
 
+        if (voiceModeRef.current === "voice") {
+          playTTS(greetingText);
+        }
+
         const newId = await saveSession(
           [{ role: "atlas", content: greetingText }],
           mode, brand, "manual", null, null,
@@ -148,7 +234,7 @@ export default function Dashboard() {
 
     const timer = setTimeout(loadGreeting, 800);
     return () => clearTimeout(timer);
-  }, [chatMode, mode, brand, messages.length, viewingSession, fetchGreeting, saveSession, toast]);
+  }, [chatMode, mode, brand, messages.length, viewingSession, fetchGreeting, saveSession, toast, playTTS]);
 
   const handleTypingComplete = useCallback((_messageId: string) => {
     setTypingMessageId(null);
@@ -161,12 +247,17 @@ export default function Dashboard() {
       const msg = { ...next, fadeIn: true };
       setPendingChainMsgs(rest);
       setMessages((prev) => [...prev, msg]);
+
+      if (msg.role === "atlas") {
+        maybePlayAtlasTTS(msg.content, msg.id);
+      }
     }
-  }, [isTyping, typingMessageId, pendingChainMsgs]);
+  }, [isTyping, typingMessageId, pendingChainMsgs, maybePlayAtlasTTS]);
 
   const handleStartSimulation = useCallback(async () => {
     if (!personaId) return;
 
+    stopAudio();
     setIsLoading(true);
     try {
       const greetingText = await fetchGreeting(mode, brand);
@@ -180,6 +271,10 @@ export default function Dashboard() {
       setMessages([greetingMsg]);
       setTypingMessageId(greetingMsg.id);
       setIsTyping(true);
+
+      if (voiceModeRef.current === "voice") {
+        playTTS(greetingText);
+      }
 
       const newId = await saveSession(
         [{ role: "atlas", content: greetingText }],
@@ -238,11 +333,12 @@ export default function Dashboard() {
     } finally {
       setIsLoading(false);
     }
-  }, [mode, brand, personaId, fetchGreeting, saveSession, toast]);
+  }, [mode, brand, personaId, fetchGreeting, saveSession, toast, stopAudio, playTTS]);
 
   const handleNextTurn = useCallback(async () => {
     if (!personaId) return;
 
+    stopAudio();
     setIsLoading(true);
     try {
       const res = await apiRequest("POST", "/api/chat/turn", {
@@ -284,6 +380,11 @@ export default function Dashboard() {
       const updatedMessages = [...messages, ...newMsgs];
       setMessages(updatedMessages);
 
+      const atlasMsg = newMsgs.find(m => m.role === "atlas");
+      if (atlasMsg) {
+        maybePlayAtlasTTS(atlasMsg.content, atlasMsg.id);
+      }
+
       saveSession(
         updatedMessages.map(m => ({ role: m.role, content: m.content })),
         mode, brand, "auto", personaId, sessionId,
@@ -297,11 +398,12 @@ export default function Dashboard() {
     } finally {
       setIsLoading(false);
     }
-  }, [mode, brand, personaId, messages, sessionId, saveSession, toast]);
+  }, [mode, brand, personaId, messages, sessionId, saveSession, toast, stopAudio, maybePlayAtlasTTS]);
 
   const handleSendManualMessage = useCallback(async (text: string) => {
     if (isTyping) return;
 
+    stopAudio();
     const now = Date.now();
     const clientMsg: SimMessage = {
       id: `${now}-client`,
@@ -339,6 +441,8 @@ export default function Dashboard() {
       const allMsgs = [...withClient, atlasMsg];
       setMessages(allMsgs);
 
+      maybePlayAtlasTTS(data.atlas_message, atlasMsg.id);
+
       saveSession(
         allMsgs.map(m => ({ role: m.role, content: m.content })),
         mode, brand, "manual", personaId, sessionId,
@@ -352,7 +456,7 @@ export default function Dashboard() {
     } finally {
       setIsLoading(false);
     }
-  }, [mode, brand, messages, isTyping, sessionId, personaId, saveSession, toast]);
+  }, [mode, brand, messages, isTyping, sessionId, personaId, saveSession, toast, stopAudio, maybePlayAtlasTTS]);
 
   const handleEvaluate = useCallback(async () => {
     if (messages.length === 0) return;
@@ -388,6 +492,7 @@ export default function Dashboard() {
   }, [mode, brand, personaId, messages, sessionId, toast]);
 
   const handleSelectSession = useCallback((session: Session) => {
+    stopAudio();
     setViewingSession(session);
     setMode(session.mode === "brand" || session.mode === "career" ? session.mode : "career");
     if (session.brand === "blackyak" || session.brand === "kleannara") setBrand(session.brand);
@@ -416,7 +521,7 @@ export default function Dashboard() {
     setTypingMessageId(null);
     setPendingChainMsgs([]);
     greetingFetchedRef.current = true;
-  }, []);
+  }, [stopAudio]);
 
   const handleNewSession = useCallback(() => {
     resetState();
@@ -482,6 +587,7 @@ export default function Dashboard() {
               isTyping={isTyping}
               typingMessageId={typingMessageId}
               viewingSession={!!viewingSession}
+              voiceMode={voiceMode}
               onChatModeChange={handleChatModeChange}
               onPersonaChange={handlePersonaChange}
               onStartSimulation={handleStartSimulation}
@@ -489,6 +595,7 @@ export default function Dashboard() {
               onSendManualMessage={handleSendManualMessage}
               onReset={handleNewSession}
               onTypingComplete={handleTypingComplete}
+              onVoiceModeChange={handleVoiceModeChange}
             />
           </div>
         </div>

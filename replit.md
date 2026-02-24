@@ -46,6 +46,16 @@ All agent prompts (client, brand, career) enforce these rules at the top of syst
 2. No special characters: No (), [], *, #, or action stage directions — pure dialogue text only
 3. Natural spoken Korean (구어체): Conversational phone-call style, not formal written style
 
+## ElevenLabs TTS Integration
+- **Voice Mode Toggle**: Segmented control [텍스트 | 음성] in ChatPanel header, persisted to localStorage
+- **Backend Proxy**: `POST /api/tts` endpoint proxies to ElevenLabs API (key via Replit connector, never exposed to frontend)
+- **Model**: eleven_multilingual_v2, Voice: Rachel (21m00Tcm4TlvDq8ikWAM), stability=0.5, similarity_boost=0.75
+- **Audio Playback**: HTML5 Audio element via useRef, auto-plays on atlas responses when voice mode active
+- **Cost Optimization**: TTS API only called when voiceMode === "voice"; text mode bypasses entirely
+- **Character Limit**: 1000 chars enforced in endpoint validation
+- **Stop on Change**: Audio stops on turn change, mode switch, reset, session switch
+- **Key Files**: `server/tts/elevenlabs.ts` (TTS service), `POST /api/tts` in `server/routes.ts`
+
 ## Multi-Brand Architecture
 - `BrandType`: "blackyak" | "kleannara"
 - Brand selector appears only in Brand Atlas mode

@@ -24,6 +24,12 @@
         "personaId": "blackyak-4",
         "overallScore": 78,
         "insight": "고객의 구매 의사를 더욱 끌어낼 질문을 추가하세요."
+      },
+      {
+        "timestamp": "2026-02-24T05:00:34.994Z",
+        "personaId": "blackyak-3",
+        "overallScore": 78,
+        "insight": "내구성에 대한 더 구체적인 정보를 준비하세요."
       }
     ],
     "kleannara": [

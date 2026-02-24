@@ -115,7 +115,10 @@ async function getOpenAIBrandResponse(ctx: ChatContext): Promise<string> {
     { role: "system", content: systemContent },
   ];
 
-  const recentHistory = ctx.conversationHistory.slice(-10);
+  let recentHistory = ctx.conversationHistory.slice(-10);
+  if (recentHistory.length > 0 && recentHistory[0].role !== "client") {
+    recentHistory = recentHistory.slice(1);
+  }
   for (const msg of recentHistory) {
     if (msg.role === "client") {
       messages.push({ role: "user", content: msg.content });

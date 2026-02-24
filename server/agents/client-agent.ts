@@ -307,7 +307,10 @@ export async function getClientAgentResponse(ctx: ClientAgentContext): Promise<s
     { role: "system", content: systemPrompt },
   ];
 
-  const recentHistory = ctx.conversationHistory.slice(-10);
+  let recentHistory = ctx.conversationHistory.slice(-10);
+  if (recentHistory.length > 0 && recentHistory[0].role !== "atlas") {
+    recentHistory = recentHistory.slice(1);
+  }
   for (const msg of recentHistory) {
     if (msg.role === "client") {
       messages.push({ role: "assistant", content: msg.content });

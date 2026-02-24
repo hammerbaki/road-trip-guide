@@ -102,8 +102,7 @@ async function getOpenAIBrandResponse(ctx: ChatContext): Promise<string> {
 
   let systemContent = getSystemPrompt(ctx.brand);
   if (knowledgeBase) {
-    const trimmedKB = knowledgeBase.length > 2000 ? knowledgeBase.substring(0, 2000) + "\n…(이하 생략)" : knowledgeBase;
-    systemContent += `\n\n[참고 제품 지식]\n${trimmedKB}`;
+    systemContent += `\n\n[참고 제품 지식]\n${knowledgeBase}`;
   }
 
   const lessonsBlock = buildLessonsPromptBlock("brand", ctx.brand);
@@ -116,7 +115,8 @@ async function getOpenAIBrandResponse(ctx: ChatContext): Promise<string> {
     { role: "system", content: systemContent },
   ];
 
-  for (const msg of ctx.conversationHistory) {
+  const recentHistory = ctx.conversationHistory.slice(-10);
+  for (const msg of recentHistory) {
     if (msg.role === "client") {
       messages.push({ role: "user", content: msg.content });
     } else if (msg.role === "atlas") {
@@ -129,10 +129,10 @@ async function getOpenAIBrandResponse(ctx: ChatContext): Promise<string> {
   }
 
   try {
-    console.log(`[BrandAtlas/${brandLabel}] Sending request to OpenAI with ${messages.length} messages, KB: ${knowledgeBase ? 'loaded' : 'none'}`);
+    console.log(`[BrandAtlas/${brandLabel}] Sending request to OpenAI with ${messages.length} messages (history trimmed from ${ctx.conversationHistory.length} to ${recentHistory.length}), KB: ${knowledgeBase ? 'loaded' : 'none'}`);
 
     const response = await openai.chat.completions.create({
-      model: "gpt-5-mini",
+      model: "gpt-4o-mini",
       messages,
       max_completion_tokens: 1024,
     });

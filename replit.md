@@ -11,7 +11,8 @@ Users can either observe AI-vs-AI automatic simulations (AI customer personas co
 - **Frontend**: React + Vite + TailwindCSS + Shadcn UI
 - **Backend**: Express.js with mode-based agent routing
 - **RAG Pipeline**: TF-IDF text similarity search over 160 K-JOBS counseling cases (JSONL)
-- **AI**: OpenAI via Replit AI Integrations (gpt-5-mini) for all agents (client, brand, career)
+- **AI**: OpenAI via Replit AI Integrations (gpt-4o-mini, 128K context) for all agents (client, brand, career, evaluator, knowledge-extractor)
+- **Sliding Window**: Conversation history trimmed to last 10 messages (5 turns) before API calls to manage token usage while preserving full knowledge base injection
 - **Database**: PostgreSQL (Neon-backed) via Drizzle ORM for persistent conversation history
 
 ## Conversation Flow (Atlas-First Greeting)

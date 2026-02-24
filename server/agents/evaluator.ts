@@ -150,7 +150,7 @@ export async function evaluateSession(ctx: EvaluateContext): Promise<EvaluationR
     console.log(`[Evaluator] Starting AI evaluation for ${ctx.mode}${ctx.brand ? `/${ctx.brand}` : ""}, ${ctx.conversationHistory.length} messages`);
 
     const response = await openai.chat.completions.create({
-      model: "gpt-5-mini",
+      model: "gpt-4o-mini",
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: conversationText },

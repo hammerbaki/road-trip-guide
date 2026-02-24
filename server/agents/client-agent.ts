@@ -307,7 +307,8 @@ export async function getClientAgentResponse(ctx: ClientAgentContext): Promise<s
     { role: "system", content: systemPrompt },
   ];
 
-  for (const msg of ctx.conversationHistory) {
+  const recentHistory = ctx.conversationHistory.slice(-10);
+  for (const msg of recentHistory) {
     if (msg.role === "client") {
       messages.push({ role: "assistant", content: msg.content });
     } else if (msg.role === "atlas") {
@@ -316,10 +317,10 @@ export async function getClientAgentResponse(ctx: ClientAgentContext): Promise<s
   }
 
   try {
-    console.log("[ClientAgent] Sending request to OpenAI with", messages.length, "messages");
+    console.log(`[ClientAgent] Sending request to OpenAI with ${messages.length} messages (history trimmed from ${ctx.conversationHistory.length} to ${recentHistory.length})`);
 
     const response = await openai.chat.completions.create({
-      model: "gpt-5-mini",
+      model: "gpt-4o-mini",
       messages,
       max_completion_tokens: 1024,
     });

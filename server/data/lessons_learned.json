@@ -16,5 +16,18 @@
     ],
     "kleannara": []
   },
-  "career": []
+  "career": [
+    {
+      "timestamp": "2026-02-24T00:13:36.690Z",
+      "personaId": "career-2",
+      "overallScore": 77,
+      "insight": "다음 상담에서 이력서 초안 함께 작성 제안"
+    },
+    {
+      "timestamp": "2026-02-24T00:22:14.100Z",
+      "personaId": "career-2",
+      "overallScore": 70,
+      "insight": "통보문·계약서 사진을 즉시 준비하세요"
+    }
+  ]
 }

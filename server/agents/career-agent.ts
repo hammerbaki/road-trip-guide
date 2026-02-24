@@ -13,21 +13,17 @@ interface ChatContext {
   conversationHistory: { role: string; content: string }[];
 }
 
-function truncate(text: string, maxLen: number): string {
-  if (text.length <= maxLen) return text;
-  return text.substring(0, maxLen) + "…";
-}
-
 function buildRAGContext(cases: CaseDocument[]): string {
   if (cases.length === 0) return "";
 
   const parts = cases.map((c, i) => {
-    const summary = truncate(c.pageContent, 300);
-    return `참고 사례 ${i + 1}: ${c.title} (${c.gender}, ${c.age ? c.age + "세" : "나이 미상"})
-${summary}`;
+    return `참고 사례 ${i + 1}, case_id: ${c.caseId}
+제목: ${c.title}
+대상: ${c.gender}, ${c.age ? c.age + "세" : "나이 미상"}
+${c.pageContent}`;
   });
 
-  return parts.join("\n---\n");
+  return parts.join("\n\n---\n\n");
 }
 
 const VOICE_RULES = `[음성 대화 최적화 규칙 - 반드시 준수]
@@ -87,7 +83,8 @@ export async function getCareerAtlasResponse(ctx: ChatContext): Promise<string> 
     { role: "system", content: systemContent },
   ];
 
-  for (const msg of ctx.conversationHistory) {
+  const recentHistory = ctx.conversationHistory.slice(-10);
+  for (const msg of recentHistory) {
     if (msg.role === "client") {
       messages.push({ role: "user", content: msg.content });
     } else if (msg.role === "atlas") {
@@ -100,10 +97,10 @@ export async function getCareerAtlasResponse(ctx: ChatContext): Promise<string> 
   }
 
   try {
-    console.log(`[CareerAtlas] Sending request to OpenAI with ${messages.length} messages`);
+    console.log(`[CareerAtlas] Sending request to OpenAI with ${messages.length} messages (history trimmed from ${ctx.conversationHistory.length} to ${recentHistory.length})`);
 
     const response = await openai.chat.completions.create({
-      model: "gpt-5-mini",
+      model: "gpt-4o-mini",
       messages,
       max_completion_tokens: 1024,
     });

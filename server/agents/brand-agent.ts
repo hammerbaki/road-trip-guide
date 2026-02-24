@@ -102,7 +102,8 @@ async function getOpenAIBrandResponse(ctx: ChatContext): Promise<string> {
 
   let systemContent = getSystemPrompt(ctx.brand);
   if (knowledgeBase) {
-    systemContent += `\n\n[참고 제품 지식]\n${knowledgeBase}`;
+    const trimmedKB = knowledgeBase.length > 2000 ? knowledgeBase.substring(0, 2000) + "\n…(이하 생략)" : knowledgeBase;
+    systemContent += `\n\n[참고 제품 지식]\n${trimmedKB}`;
   }
 
   const lessonsBlock = buildLessonsPromptBlock("brand", ctx.brand);

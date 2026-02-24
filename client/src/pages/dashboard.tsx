@@ -21,7 +21,7 @@ export default function Dashboard() {
   const [isEvaluating, setIsEvaluating] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
   const [typingMessageId, setTypingMessageId] = useState<string | null>(null);
-  const [pendingChainMsg, setPendingChainMsg] = useState<SimMessage | null>(null);
+  const [pendingChainMsgs, setPendingChainMsgs] = useState<SimMessage[]>([]);
   const [sessionId, setSessionId] = useState<number | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [viewingSession, setViewingSession] = useState<Session | null>(null);
@@ -69,7 +69,7 @@ export default function Dashboard() {
     setEvaluation(null);
     setIsTyping(false);
     setTypingMessageId(null);
-    setPendingChainMsg(null);
+    setPendingChainMsgs([]);
     setSessionId(null);
     setViewingSession(null);
     greetingFetchedRef.current = false;
@@ -156,12 +156,13 @@ export default function Dashboard() {
   }, []);
 
   useEffect(() => {
-    if (!isTyping && !typingMessageId && pendingChainMsg) {
-      const msg = { ...pendingChainMsg, fadeIn: true };
-      setPendingChainMsg(null);
+    if (!isTyping && !typingMessageId && pendingChainMsgs.length > 0) {
+      const [next, ...rest] = pendingChainMsgs;
+      const msg = { ...next, fadeIn: true };
+      setPendingChainMsgs(rest);
       setMessages((prev) => [...prev, msg]);
     }
-  }, [isTyping, typingMessageId, pendingChainMsg]);
+  }, [isTyping, typingMessageId, pendingChainMsgs]);
 
   const handleStartSimulation = useCallback(async () => {
     if (!personaId) return;
@@ -195,20 +196,35 @@ export default function Dashboard() {
       const clientData = await clientRes.json();
 
       if (clientData.client_message) {
-        const clientMsg: SimMessage = {
-          id: `${now + 1}-client`,
-          role: "client",
-          content: clientData.client_message,
-          timestamp: now + 1,
-          fadeIn: true,
-        };
-        setPendingChainMsg(clientMsg);
+        const chainMsgs: SimMessage[] = [
+          {
+            id: `${now + 1}-client`,
+            role: "client",
+            content: clientData.client_message,
+            timestamp: now + 1,
+            fadeIn: true,
+          },
+        ];
+
+        if (clientData.atlas_message) {
+          chainMsgs.push({
+            id: `${now + 2}-atlas`,
+            role: "atlas",
+            content: clientData.atlas_message,
+            timestamp: now + 2,
+            fadeIn: true,
+          });
+        }
+
+        setPendingChainMsgs(chainMsgs);
 
         if (newId) {
-          saveSession(
-            [{ role: "atlas", content: greetingText }, { role: "client", content: clientData.client_message }],
-            mode, brand, "auto", personaId, newId,
-          );
+          const allMsgs = [
+            { role: "atlas", content: greetingText },
+            { role: "client", content: clientData.client_message },
+            ...(clientData.atlas_message ? [{ role: "atlas", content: clientData.atlas_message }] : []),
+          ];
+          saveSession(allMsgs, mode, brand, "auto", personaId, newId);
         }
       }
     } catch (error: any) {
@@ -398,7 +414,7 @@ export default function Dashboard() {
     );
     setIsTyping(false);
     setTypingMessageId(null);
-    setPendingChainMsg(null);
+    setPendingChainMsgs([]);
     greetingFetchedRef.current = true;
   }, []);
 

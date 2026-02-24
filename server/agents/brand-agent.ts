@@ -132,7 +132,9 @@ async function getOpenAIBrandResponse(ctx: ChatContext): Promise<string> {
   }
 
   try {
-    console.log(`[BrandAtlas/${brandLabel}] Sending request to OpenAI with ${messages.length} messages (history trimmed from ${ctx.conversationHistory.length} to ${recentHistory.length}), KB: ${knowledgeBase ? 'loaded' : 'none'}`);
+    const payloadSize = JSON.stringify(messages).length;
+    const roleSequence = messages.map(m => m.role).join(" → ");
+    console.log(`[BrandAtlas/${brandLabel}] PRE-FLIGHT: model=gpt-4o-mini, messages=${messages.length}, payload=${payloadSize} chars, roles=[${roleSequence}], history=${ctx.conversationHistory.length}→${recentHistory.length}, KB=${knowledgeBase ? 'loaded' : 'none'}`);
 
     const response = await openai.chat.completions.create({
       model: "gpt-4o-mini",

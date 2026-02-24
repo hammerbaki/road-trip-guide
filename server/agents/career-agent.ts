@@ -100,7 +100,9 @@ export async function getCareerAtlasResponse(ctx: ChatContext): Promise<string> 
   }
 
   try {
-    console.log(`[CareerAtlas] Sending request to OpenAI with ${messages.length} messages (history trimmed from ${ctx.conversationHistory.length} to ${recentHistory.length})`);
+    const payloadSize = JSON.stringify(messages).length;
+    const roleSequence = messages.map(m => m.role).join(" → ");
+    console.log(`[CareerAtlas] PRE-FLIGHT: model=gpt-4o-mini, messages=${messages.length}, payload=${payloadSize} chars, roles=[${roleSequence}], history=${ctx.conversationHistory.length}→${recentHistory.length}`);
 
     const response = await openai.chat.completions.create({
       model: "gpt-4o-mini",

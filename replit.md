@@ -28,11 +28,12 @@ Users can either observe AI-vs-AI automatic simulations (AI customer personas co
 
 ### Auto Mode (자동 시뮬레이션) Chain Reaction:
 - "시뮬레이션 시작" → greeting fetched + typewritten (fast), client API called in parallel
-- Client response stored in pendingChainMsg state (not ref — for race condition safety)
-- useEffect watches (!isTyping && !typingMessageId && pendingChainMsg) to chain messages
-- After greeting typewriter completes → client message auto-appended with fade-in
+- API returns both client_message AND atlas_message; both stored in pendingChainMsgs array
+- useEffect dequeues pendingChainMsgs one-by-one after typing/fade-in completes
+- After greeting typewriter completes → client message fade-in → atlas message fade-in
 - After chain completes → "다음 턴 진행" button enabled
 - Subsequent turns: messages appear instantly with fade-in (no typewriter delay)
+- Full conversation history (greeting + client + atlas) preserved for next turn API calls
 
 ### Typewriter Optimization:
 - Speed: 8ms delay, 3-char chunks (~375 chars/sec) — only on first greeting

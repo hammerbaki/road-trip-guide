@@ -83,6 +83,18 @@
       "personaId": "career-1",
       "overallScore": 80,
       "insight": "다음 상담에서 고객의 목표와 경험을 깊이 탐색하세요."
+    },
+    {
+      "timestamp": "2026-02-24T05:21:22.637Z",
+      "personaId": "career-4",
+      "overallScore": 76,
+      "insight": "면접 연습 방법을 단계별로 상세히 설명해 주세요."
+    },
+    {
+      "timestamp": "2026-02-24T05:24:47.502Z",
+      "personaId": "career-2",
+      "overallScore": 73,
+      "insight": "고객의 두려움에 대해 더 깊이 질문해보세요."
     }
   ]
 }

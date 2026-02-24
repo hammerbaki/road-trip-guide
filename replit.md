@@ -53,8 +53,17 @@ All agent prompts (client, brand, career) enforce these rules at the top of syst
 - **Audio Playback**: HTML5 Audio element via useRef, auto-plays on atlas responses when voice mode active
 - **Cost Optimization**: TTS API only called when voiceMode === "voice"; text mode bypasses entirely
 - **Character Limit**: 1000 chars enforced in endpoint validation
-- **Stop on Change**: Audio stops on turn change, mode switch, reset, session switch
+- **Stop on Change**: Audio stops on turn change, mode switch, reset, session switch via AbortController + audio.pause()
+- **Turn Synchronization (Auto Mode)**: `playTTS()` returns Promise that resolves on `audio.onended`. `isAudioPlaying` state gates `pendingChainMsgs` dequeue — next turn waits for audio to finish before rendering
+- **Barge-in (Manual Mode)**: User sending message or pressing mic calls `stopAudio()` first, interrupting agent speech
 - **Key Files**: `server/tts/elevenlabs.ts` (TTS service), `POST /api/tts` in `server/routes.ts`
+
+## Browser STT (Speech-to-Text)
+- **API**: `window.SpeechRecognition` / `webkitSpeechRecognition` (Chrome/Edge/Safari)
+- **Hook**: `client/src/hooks/use-speech-recognition.ts` — `useSpeechRecognition(lang, onResult)` returns `{ isListening, transcript, error, isSupported, startListening, stopListening }`
+- **Language**: ko-KR (Korean), continuous=false, interimResults=true
+- **Dynamic Input UI**: Voice mode shows large mic button + waveform animation; text input as compact secondary. Text mode shows standard input field
+- **Flow**: Mic click → permission → recognition start → interim transcript shown → final result auto-sent as message → TTS response plays
 
 ## Multi-Brand Architecture
 - `BrandType`: "blackyak" | "kleannara"

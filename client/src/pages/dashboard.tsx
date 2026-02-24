@@ -35,9 +35,11 @@ export default function Dashboard() {
       return "text";
     }
   });
+  const [isAudioPlaying, setIsAudioPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const audioUrlRef = useRef<string | null>(null);
   const ttsAbortRef = useRef<AbortController | null>(null);
+  const audioResolveRef = useRef<(() => void) | null>(null);
 
   const stopAudio = useCallback(() => {
     if (ttsAbortRef.current) {
@@ -53,41 +55,72 @@ export default function Dashboard() {
       URL.revokeObjectURL(audioUrlRef.current);
       audioUrlRef.current = null;
     }
+    if (audioResolveRef.current) {
+      audioResolveRef.current();
+      audioResolveRef.current = null;
+    }
+    setIsAudioPlaying(false);
   }, []);
 
-  const playTTS = useCallback(async (text: string): Promise<void> => {
+  const playTTS = useCallback((text: string): Promise<void> => {
     stopAudio();
-    const controller = new AbortController();
-    ttsAbortRef.current = controller;
-    try {
-      const res = await fetch("/api/tts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text }),
-        signal: controller.signal,
-      });
-      if (controller.signal.aborted) return;
-      if (!res.ok) throw new Error("TTS failed");
-      const blob = await res.blob();
-      if (controller.signal.aborted) return;
-      const url = URL.createObjectURL(blob);
-      audioUrlRef.current = url;
-      const audio = new Audio(url);
-      audioRef.current = audio;
-      audio.onended = () => {
-        URL.revokeObjectURL(url);
-        audioUrlRef.current = null;
-        audioRef.current = null;
-      };
-      if (controller.signal.aborted) {
-        URL.revokeObjectURL(url);
-        return;
-      }
-      await audio.play().catch(() => {});
-    } catch (err: any) {
-      if (err.name === "AbortError") return;
-      console.warn("[TTS] Playback failed:", err.message);
-    }
+    return new Promise<void>((resolve) => {
+      const controller = new AbortController();
+      ttsAbortRef.current = controller;
+      audioResolveRef.current = resolve;
+      setIsAudioPlaying(true);
+
+      (async () => {
+        try {
+          const res = await fetch("/api/tts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text }),
+            signal: controller.signal,
+          });
+          if (controller.signal.aborted) { resolve(); return; }
+          if (!res.ok) throw new Error("TTS failed");
+          const blob = await res.blob();
+          if (controller.signal.aborted) { resolve(); return; }
+          const url = URL.createObjectURL(blob);
+          audioUrlRef.current = url;
+          const audio = new Audio(url);
+          audioRef.current = audio;
+          audio.onended = () => {
+            URL.revokeObjectURL(url);
+            audioUrlRef.current = null;
+            audioRef.current = null;
+            audioResolveRef.current = null;
+            setIsAudioPlaying(false);
+            resolve();
+          };
+          audio.onerror = () => {
+            URL.revokeObjectURL(url);
+            audioUrlRef.current = null;
+            audioRef.current = null;
+            audioResolveRef.current = null;
+            setIsAudioPlaying(false);
+            resolve();
+          };
+          if (controller.signal.aborted) {
+            URL.revokeObjectURL(url);
+            setIsAudioPlaying(false);
+            resolve();
+            return;
+          }
+          await audio.play().catch(() => {
+            setIsAudioPlaying(false);
+            resolve();
+          });
+        } catch (err: any) {
+          if (err.name !== "AbortError") {
+            console.warn("[TTS] Playback failed:", err.message);
+          }
+          setIsAudioPlaying(false);
+          resolve();
+        }
+      })();
+    });
   }, [stopAudio]);
 
   const handleVoiceModeChange = useCallback((newMode: VoiceMode) => {
@@ -183,10 +216,10 @@ export default function Dashboard() {
   const voiceModeRef = useRef(voiceMode);
   voiceModeRef.current = voiceMode;
 
-  const maybePlayAtlasTTS = useCallback((text: string, msgId: string) => {
+  const maybePlayAtlasTTS = useCallback(async (text: string) => {
     if (voiceModeRef.current !== "voice") return;
     if (!text || text.length === 0) return;
-    playTTS(text);
+    await playTTS(text);
   }, [playTTS]);
 
   useEffect(() => {
@@ -242,17 +275,19 @@ export default function Dashboard() {
   }, []);
 
   useEffect(() => {
-    if (!isTyping && !typingMessageId && pendingChainMsgs.length > 0) {
-      const [next, ...rest] = pendingChainMsgs;
-      const msg = { ...next, fadeIn: true };
-      setPendingChainMsgs(rest);
-      setMessages((prev) => [...prev, msg]);
+    if (isTyping || typingMessageId) return;
+    if (isAudioPlaying && voiceModeRef.current === "voice") return;
+    if (pendingChainMsgs.length === 0) return;
 
-      if (msg.role === "atlas") {
-        maybePlayAtlasTTS(msg.content, msg.id);
-      }
+    const [next, ...rest] = pendingChainMsgs;
+    const msg = { ...next, fadeIn: true };
+    setPendingChainMsgs(rest);
+    setMessages((prev) => [...prev, msg]);
+
+    if (msg.role === "atlas" && voiceModeRef.current === "voice") {
+      maybePlayAtlasTTS(msg.content);
     }
-  }, [isTyping, typingMessageId, pendingChainMsgs, maybePlayAtlasTTS]);
+  }, [isTyping, typingMessageId, pendingChainMsgs, maybePlayAtlasTTS, isAudioPlaying]);
 
   const handleStartSimulation = useCallback(async () => {
     if (!personaId) return;
@@ -382,7 +417,7 @@ export default function Dashboard() {
 
       const atlasMsg = newMsgs.find(m => m.role === "atlas");
       if (atlasMsg) {
-        maybePlayAtlasTTS(atlasMsg.content, atlasMsg.id);
+        maybePlayAtlasTTS(atlasMsg.content);
       }
 
       saveSession(
@@ -441,7 +476,7 @@ export default function Dashboard() {
       const allMsgs = [...withClient, atlasMsg];
       setMessages(allMsgs);
 
-      maybePlayAtlasTTS(data.atlas_message, atlasMsg.id);
+      maybePlayAtlasTTS(data.atlas_message);
 
       saveSession(
         allMsgs.map(m => ({ role: m.role, content: m.content })),
@@ -585,6 +620,7 @@ export default function Dashboard() {
               messages={messages}
               isLoading={isLoading}
               isTyping={isTyping}
+              isAudioPlaying={isAudioPlaying}
               typingMessageId={typingMessageId}
               viewingSession={!!viewingSession}
               voiceMode={voiceMode}
@@ -596,6 +632,7 @@ export default function Dashboard() {
               onReset={handleNewSession}
               onTypingComplete={handleTypingComplete}
               onVoiceModeChange={handleVoiceModeChange}
+              onStopAudio={stopAudio}
             />
           </div>
         </div>

@@ -1,9 +1,10 @@
-import { useRef, useEffect, useState } from "react";
+import { useRef, useEffect, useState, useCallback } from "react";
 import { type AgentMode, type BrandType, type ChatMode, type Persona } from "@shared/schema";
 import { PersonaSelector } from "@/components/persona-selector";
 import { Button } from "@/components/ui/button";
-import { Bot, User, Loader2, RotateCcw, Play, SkipForward, Send, MessageSquareText, Mic } from "lucide-react";
+import { Bot, User, Loader2, RotateCcw, Play, SkipForward, Send, MessageSquareText, Mic, MicOff } from "lucide-react";
 import { useTypewriter } from "@/hooks/use-typewriter";
+import { useSpeechRecognition } from "@/hooks/use-speech-recognition";
 import brandLogo from "@assets/blackyak_trimmed.png";
 import kleannaraLogo from "@assets/kleannara_logo_trimmed.png";
 import kaimLogo from "@assets/image_1771836807892.png";
@@ -83,6 +84,7 @@ interface ChatPanelProps {
   messages: SimMessage[];
   isLoading: boolean;
   isTyping: boolean;
+  isAudioPlaying: boolean;
   typingMessageId: string | null;
   viewingSession: boolean;
   voiceMode: VoiceMode;
@@ -94,15 +96,31 @@ interface ChatPanelProps {
   onReset: () => void;
   onTypingComplete: (messageId: string) => void;
   onVoiceModeChange: (mode: VoiceMode) => void;
+  onStopAudio: () => void;
 }
 
 export function ChatPanel({
-  mode, brand, chatMode, persona, personaId, messages, isLoading, isTyping, typingMessageId,
-  viewingSession, voiceMode, onChatModeChange, onPersonaChange, onStartSimulation, onNextTurn, onSendManualMessage, onReset, onTypingComplete, onVoiceModeChange,
+  mode, brand, chatMode, persona, personaId, messages, isLoading, isTyping, isAudioPlaying, typingMessageId,
+  viewingSession, voiceMode, onChatModeChange, onPersonaChange, onStartSimulation, onNextTurn, onSendManualMessage, onReset, onTypingComplete, onVoiceModeChange, onStopAudio,
 }: ChatPanelProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [inputText, setInputText] = useState("");
+
+  const handleSttResult = useCallback((text: string) => {
+    if (text.trim()) {
+      onSendManualMessage(text.trim());
+    }
+  }, [onSendManualMessage]);
+
+  const {
+    isListening,
+    transcript,
+    error: sttError,
+    isSupported: isSttSupported,
+    startListening,
+    stopListening,
+  } = useSpeechRecognition("ko-KR", handleSttResult);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -118,7 +136,8 @@ export function ChatPanel({
   const modeBg = mode === "brand" ? "bg-chart-1/10" : "bg-chart-4/10";
 
   const hasMessages = messages.length > 0;
-  const isBusy = isLoading || isTyping;
+  const isAgentSpeaking = isAudioPlaying && voiceMode === "voice";
+  const isBusy = isLoading || isTyping || isAgentSpeaking;
 
   const getLogo = () => {
     if (mode === "career") return careerLogo;
@@ -129,7 +148,10 @@ export function ChatPanel({
 
   const handleSend = () => {
     const trimmed = inputText.trim();
-    if (!trimmed || isBusy) return;
+    if (!trimmed || isLoading || isTyping) return;
+    if (isAgentSpeaking) {
+      onStopAudio();
+    }
     onSendManualMessage(trimmed);
     setInputText("");
     inputRef.current?.focus();
@@ -140,6 +162,18 @@ export function ChatPanel({
       e.preventDefault();
       handleSend();
     }
+  };
+
+  const handleMicClick = () => {
+    if (isListening) {
+      stopListening();
+      return;
+    }
+    if (isLoading || isTyping) return;
+    if (isAgentSpeaking) {
+      onStopAudio();
+    }
+    startListening();
   };
 
   const getClientLabel = () => {
@@ -164,17 +198,6 @@ export function ChatPanel({
   const emptyState = getEmptyStateContent();
 
   const renderMessageContent = (msg: SimMessage) => {
-    if (msg.audioLoading && !msg.audioReady) {
-      return (
-        <div className="rounded-md px-3 py-2 text-sm leading-relaxed bg-primary text-primary-foreground animate-pulse">
-          <div className="flex items-center gap-2">
-            <Loader2 className="w-3 h-3 animate-spin" />
-            <span className="text-xs opacity-80">음성 준비 중...</span>
-          </div>
-        </div>
-      );
-    }
-
     const bubbleClass = `rounded-md px-3 py-2 text-sm leading-relaxed ${
       msg.role === "client" ? "bg-muted" : "bg-primary text-primary-foreground"
     }`;
@@ -194,6 +217,127 @@ export function ChatPanel({
     return (
       <div className={`${bubbleClass} ${fadeClass}`}>
         <p className="whitespace-pre-wrap">{msg.content}</p>
+      </div>
+    );
+  };
+
+  const renderManualInput = () => {
+    if (voiceMode === "voice" && chatMode === "manual") {
+      return (
+        <div className="p-4">
+          <div className="flex flex-col items-center gap-3">
+            <button
+              onClick={handleMicClick}
+              disabled={(isLoading || isTyping) && !isListening}
+              data-testid="button-mic-record"
+              className={`
+                relative w-16 h-16 rounded-full flex items-center justify-center transition-all duration-300
+                ${isListening
+                  ? "bg-red-500 text-white shadow-lg shadow-red-500/30 scale-110"
+                  : isAgentSpeaking
+                    ? "bg-amber-500 text-white hover:bg-amber-600 hover:shadow-lg hover:shadow-amber-500/30 hover:scale-105"
+                  : (isLoading || isTyping)
+                    ? "bg-muted text-muted-foreground opacity-50 cursor-not-allowed"
+                    : "bg-blue-600 text-white hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-600/30 hover:scale-105"
+                }
+              `}
+            >
+              {isListening ? (
+                <MicOff className="w-7 h-7" />
+              ) : (
+                <Mic className="w-7 h-7" />
+              )}
+              {isListening && (
+                <>
+                  <span className="absolute inset-0 rounded-full border-2 border-red-400 animate-ping opacity-40" />
+                  <span className="absolute inset-[-4px] rounded-full border-2 border-red-300 animate-pulse opacity-30" />
+                </>
+              )}
+            </button>
+            <div className="text-center min-h-[2rem]">
+              {isListening ? (
+                <div className="flex items-center gap-2" data-testid="stt-listening-indicator">
+                  <div className="flex items-center gap-0.5">
+                    <span className="w-1 h-3 bg-red-500 rounded-full animate-pulse" />
+                    <span className="w-1 h-4 bg-red-500 rounded-full animate-pulse [animation-delay:100ms]" />
+                    <span className="w-1 h-2 bg-red-500 rounded-full animate-pulse [animation-delay:200ms]" />
+                    <span className="w-1 h-5 bg-red-500 rounded-full animate-pulse [animation-delay:300ms]" />
+                    <span className="w-1 h-3 bg-red-500 rounded-full animate-pulse [animation-delay:400ms]" />
+                  </div>
+                  <span className="text-xs text-red-500 font-medium">
+                    {transcript || "음성 인식 중..."}
+                  </span>
+                </div>
+              ) : isAgentSpeaking ? (
+                <span className="text-xs text-amber-500 font-medium" data-testid="text-agent-speaking">
+                  상담사가 말하는 중... (눌러서 끊기)
+                </span>
+              ) : (isLoading || isTyping) ? (
+                <span className="text-xs text-muted-foreground">응답 대기 중...</span>
+              ) : (
+                <span className="text-xs text-muted-foreground">눌러서 말하기</span>
+              )}
+            </div>
+            {sttError && (
+              <p className="text-xs text-destructive text-center max-w-[280px]" data-testid="text-stt-error">
+                {sttError}
+              </p>
+            )}
+          </div>
+          <div className="flex items-center gap-2 mt-3 pt-3 border-t border-dashed">
+            <input
+              ref={inputRef}
+              type="text"
+              value={inputText}
+              onChange={(e) => setInputText(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder="텍스트로 입력하기..."
+              disabled={(isLoading || isTyping) || isListening}
+              className="flex-1 px-3 py-1.5 text-xs rounded-md border bg-background focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50"
+              data-testid="input-manual-message"
+            />
+            <Button
+              onClick={handleSend}
+              disabled={!inputText.trim() || (isLoading || isTyping) || isListening}
+              size="sm"
+              variant="outline"
+              className="h-7 px-2"
+              data-testid="button-send-manual"
+            >
+              <Send className="w-3 h-3" />
+            </Button>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="p-4">
+        <div className="flex items-center gap-2">
+          <input
+            ref={inputRef}
+            type="text"
+            value={inputText}
+            onChange={(e) => setInputText(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder="메시지를 입력하세요..."
+            disabled={isLoading || isTyping}
+            className="flex-1 px-3 py-2 text-sm rounded-md border bg-background focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50"
+            data-testid="input-manual-message"
+          />
+          <Button
+            onClick={handleSend}
+            disabled={!inputText.trim() || isLoading || isTyping}
+            size="icon"
+            data-testid="button-send-manual"
+          >
+            {(isLoading || isTyping) ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Send className="w-4 h-4" />
+            )}
+          </Button>
+        </div>
       </div>
     );
   };
@@ -345,7 +489,7 @@ export function ChatPanel({
               {!hasMessages ? (
                 <Button
                   onClick={onStartSimulation}
-                  disabled={!persona || isBusy}
+                  disabled={!persona || isBusy || isAgentSpeaking}
                   className="gap-2"
                   data-testid="button-start-simulation"
                 >
@@ -359,48 +503,24 @@ export function ChatPanel({
               ) : (
                 <Button
                   onClick={onNextTurn}
-                  disabled={!persona || isBusy}
+                  disabled={!persona || isBusy || isAgentSpeaking}
                   className="gap-2"
                   data-testid="button-next-turn"
                 >
                   {isLoading ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : isAgentSpeaking ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
                   ) : (
                     <SkipForward className="w-4 h-4" />
                   )}
-                  다음 턴 진행
+                  {isAgentSpeaking ? "음성 재생 중..." : "다음 턴 진행"}
                 </Button>
               )}
             </div>
           </div>
         ) : (
-          <div className="p-4">
-            <div className="flex items-center gap-2">
-              <input
-                ref={inputRef}
-                type="text"
-                value={inputText}
-                onChange={(e) => setInputText(e.target.value)}
-                onKeyDown={handleKeyDown}
-                placeholder="메시지를 입력하세요..."
-                disabled={isBusy}
-                className="flex-1 px-3 py-2 text-sm rounded-md border bg-background focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50"
-                data-testid="input-manual-message"
-              />
-              <Button
-                onClick={handleSend}
-                disabled={!inputText.trim() || isBusy}
-                size="icon"
-                data-testid="button-send-manual"
-              >
-                {isBusy ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <Send className="w-4 h-4" />
-                )}
-              </Button>
-            </div>
-          </div>
+          renderManualInput()
         )}
       </div>
       <p className="text-[10px] text-gray-400 dark:text-gray-600 text-center py-1.5 px-4" data-testid="text-footer-notice">

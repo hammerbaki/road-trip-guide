@@ -2,8 +2,8 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { chatTurnSchema, evaluateSessionSchema, createSessionSchema, updateMessagesSchema, evaluationResultSchema, type AgentMode, type BrandType } from "../shared/schema";
 import { getClientAgentResponse } from "./agents/client-agent";
-import { getBrandAtlasResponse } from "./agents/brand-agent";
-import { getCareerAtlasResponse } from "./agents/career-agent";
+import { getBrandAtlasResponse, getBrandAgentContext } from "./agents/brand-agent";
+import { getCareerAtlasResponse, getCareerAgentContext } from "./agents/career-agent";
 import { evaluateSession } from "./agents/evaluator";
 import { storage } from "./storage";
 import { synthesizeSpeech, getVoiceIdForRole } from "./tts/elevenlabs";
@@ -212,6 +212,24 @@ export async function registerRoutes(
       return res.json({ success: true });
     } catch (error: any) {
       console.error("[Sessions] Update evaluation error:", error.message);
+      return res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.get("/api/agent-context", (req, res) => {
+    try {
+      const mode = (req.query.mode as AgentMode) || "brand";
+      const brand = (req.query.brand as BrandType) || "blackyak";
+
+      if (mode === "brand") {
+        const ctx = getBrandAgentContext(brand);
+        return res.json(ctx);
+      } else {
+        const ctx = getCareerAgentContext();
+        return res.json(ctx);
+      }
+    } catch (error: any) {
+      console.error("[AgentContext] Get error:", error.message);
       return res.status(500).json({ message: "Internal server error" });
     }
   });

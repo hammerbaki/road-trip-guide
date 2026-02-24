@@ -115,41 +115,74 @@ export function EvaluationDashboard({
     setDeployPhase("idle");
   }, [clearTimers]);
 
-  const getAgentDisplayName = useCallback(() => {
-    const opt = AGENT_OPTIONS.find(o => o.value === selectedAgent);
-    return opt?.label || selectedAgent;
-  }, [selectedAgent]);
+  const resolveAgentType = useCallback((): string => {
+    if (mode === "brand") {
+      if (brand === "kaim") return "대한내과학회 에이전트";
+      if (brand === "kleannara") return "브랜드 아틀라스 — 깨끗한나라";
+      return "브랜드 아틀라스 — 블랙야크";
+    }
+    return "커리어 아틀라스";
+  }, [mode, brand]);
+
+  const resolveSpecificTarget = useCallback((): string => {
+    if (persona) return persona.name;
+    if (mode === "brand") {
+      if (brand === "kaim") return "KAIM";
+      if (brand === "kleannara") return "깨끗한나라";
+      return "블랙야크";
+    }
+    return "커리어 상담";
+  }, [mode, brand, persona]);
 
   const performExportDownload = useCallback(async () => {
-    const agentName = getAgentDisplayName();
+    const agentType = resolveAgentType();
+    const specificTarget = resolveSpecificTarget();
     const now = new Date();
     const dateStr = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}`;
-    const shortName = agentName.replace(/\s+/g, "_").replace(/[—\-\/]/g, "_");
+    const shortName = specificTarget.replace(/\s+/g, "_").replace(/[—\-\/]/g, "_");
     const fileName = `agent_export_${shortName}_${dateStr}.json`;
 
+    const [lessonsRes, contextRes] = await Promise.allSettled([
+      fetch(`/api/lessons?mode=${mode}&brand=${brand}&count=10`),
+      fetch(`/api/agent-context?mode=${mode}&brand=${brand}`),
+    ]);
+
     let lessonsLearned: any[] = [];
-    try {
-      const res = await fetch(`/api/lessons?mode=${mode}&brand=${brand}&count=10`);
-      if (res.ok) lessonsLearned = await res.json();
-    } catch {}
+    if (lessonsRes.status === "fulfilled" && lessonsRes.value.ok) {
+      lessonsLearned = await lessonsRes.value.json();
+    }
+
+    let agentContext: { system_prompt: string; rag_knowledge_loaded: string | null } = {
+      system_prompt: "",
+      rag_knowledge_loaded: null,
+    };
+    if (contextRes.status === "fulfilled" && contextRes.value.ok) {
+      agentContext = await contextRes.value.json();
+    }
 
     const exportData = {
-      export_info: {
-        exported_at: now.toISOString(),
-        agent_name: agentName,
-        mode,
-        brand: mode === "brand" ? brand : null,
+      export_meta: {
+        timestamp: now.toISOString(),
+        agent_type: agentType,
+        specific_target: specificTarget,
       },
-      persona: persona ? { id: persona.id, name: persona.name, description: persona.description } : null,
-      chat_history: messages.map(m => ({ role: m.role, content: m.content, timestamp: m.timestamp })),
-      evaluation_scores: evaluation ? {
-        overall_score: evaluation.overallScore,
-        metrics: evaluation.metrics,
-        summary: evaluation.summary,
-        strengths: evaluation.strengths,
-        improvements: evaluation.improvements,
-      } : null,
-      lessons_learned: lessonsLearned,
+      context_data: {
+        system_prompt_used: agentContext.system_prompt,
+        rag_knowledge_loaded: agentContext.rag_knowledge_loaded,
+      },
+      session_data: {
+        chat_history: messages.map(m => ({ role: m.role, content: m.content, timestamp: m.timestamp })),
+      },
+      evaluation_data: {
+        latest_scores: evaluation ? {
+          overall_score: evaluation.overallScore,
+          metrics: evaluation.metrics,
+          summary: evaluation.summary,
+          strengths: evaluation.strengths,
+          improvements: evaluation.improvements,
+        } : null,
+        lessons_learned: lessonsLearned,
+      },
     };
 
     const jsonString = JSON.stringify(exportData, null, 2);
@@ -164,7 +197,7 @@ export function EvaluationDashboard({
     URL.revokeObjectURL(url);
 
     return fileName;
-  }, [getAgentDisplayName, mode, brand, messages, persona, evaluation]);
+  }, [resolveAgentType, resolveSpecificTarget, mode, brand, messages, evaluation]);
 
   const handleExecute = useCallback(() => {
     if (!selectedAgent || !selectedMethod) return;

@@ -96,6 +96,15 @@ function getSystemPrompt(brand: BrandType): string {
   return brand === "kleannara" ? KLEANNARA_SYSTEM_PROMPT : BLACKYAK_SYSTEM_PROMPT;
 }
 
+export function getBrandAgentContext(brand: BrandType) {
+  const knowledgeBase = loadKnowledgeBase(brand);
+  const knowledgeFile = `${brand}_knowledge.md`;
+  return {
+    system_prompt: getSystemPrompt(brand),
+    rag_knowledge_loaded: knowledgeBase ? knowledgeFile : null,
+  };
+}
+
 async function getOpenAIBrandResponse(ctx: ChatContext): Promise<string> {
   const knowledgeBase = loadKnowledgeBase(ctx.brand);
   const brandLabel = ctx.brand === "kaim" ? "KAIM" : ctx.brand === "kleannara" ? "KleanNara" : "BlackYak";

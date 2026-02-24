@@ -45,6 +45,13 @@ const CAREER_SYSTEM_PROMPT = `${VOICE_RULES}당신은 케이잡스의 베테랑 
 - 내담자의 감정을 먼저 수용한 뒤, 구체적인 다음 단계를 제안하세요.
 - 전문적이되 따뜻한 톤을 유지하세요.`;
 
+export function getCareerAgentContext() {
+  return {
+    system_prompt: CAREER_SYSTEM_PROMPT,
+    rag_knowledge_loaded: "kjobs_cases.jsonl (160 counseling cases, TF-IDF retrieval)",
+  };
+}
+
 export async function getCareerAtlasResponse(ctx: ChatContext): Promise<string> {
   const clientMessages = ctx.conversationHistory
     .filter((m) => m.role === "client")

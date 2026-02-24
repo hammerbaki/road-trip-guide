@@ -59,6 +59,24 @@
       "personaId": "career-1",
       "overallScore": 74,
       "insight": "저항을 줄이기 위해 맞춤형 질문을 더 많이 해보세요."
+    },
+    {
+      "timestamp": "2026-02-24T04:49:51.726Z",
+      "personaId": "career-3",
+      "overallScore": 76,
+      "insight": "이력서 작성에 대한 구체적인 예시를 준비하세요."
+    },
+    {
+      "timestamp": "2026-02-24T04:50:41.846Z",
+      "personaId": "career-3",
+      "overallScore": 78,
+      "insight": "구체적 자격증 프로그램 정보를 미리 조사해보세요."
+    },
+    {
+      "timestamp": "2026-02-24T04:57:46.989Z",
+      "personaId": "career-1",
+      "overallScore": 80,
+      "insight": "다음 상담에서 고객의 목표와 경험을 깊이 탐색하세요."
     }
   ]
 }

@@ -6,17 +6,31 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogDescription,
-  DialogFooter,
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Rocket, CheckCircle2 } from "lucide-react";
+import { Loader2, Rocket, CheckCircle2, Download, Zap } from "lucide-react";
 
-type DeployState = "idle" | "packaging" | "transferring" | "done";
+const AGENT_OPTIONS = [
+  { value: "career", label: "커리어 아틀라스" },
+  { value: "brand-blackyak", label: "브랜드 아틀라스 — 블랙야크" },
+  { value: "brand-kleannara", label: "브랜드 아틀라스 — 깨끗한나라" },
+  { value: "brand-kaim", label: "대한내과학회 에이전트" },
+];
+
+type DeployMethod = "manual" | "auto" | null;
+type DeployPhase = "idle" | "packaging" | "transferring" | "done";
 
 interface EvaluationDashboardProps {
   mode: AgentMode;
@@ -35,8 +49,10 @@ export function EvaluationDashboard({
   hasMessages,
   onEvaluate,
 }: EvaluationDashboardProps) {
-  const [deployState, setDeployState] = useState<DeployState>("idle");
-  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [showDeployModal, setShowDeployModal] = useState(false);
+  const [selectedAgent, setSelectedAgent] = useState<string>("");
+  const [selectedMethod, setSelectedMethod] = useState<DeployMethod>(null);
+  const [deployPhase, setDeployPhase] = useState<DeployPhase>("idle");
   const { toast } = useToast();
   const timerRefs = useRef<ReturnType<typeof setTimeout>[]>([]);
 
@@ -61,12 +77,48 @@ export function EvaluationDashboard({
     return "bg-chart-5";
   };
 
-  const handleDeploy = useCallback(() => {
+  const defaultAgentValue = mode === "brand"
+    ? (brand === "kaim" ? "brand-kaim" : brand === "kleannara" ? "brand-kleannara" : "brand-blackyak")
+    : "career";
+
+  const openDeployModal = useCallback(() => {
+    setSelectedAgent(defaultAgentValue);
+    setSelectedMethod(null);
+    setDeployPhase("idle");
+    setShowDeployModal(true);
+  }, [defaultAgentValue]);
+
+  const clearTimers = useCallback(() => {
     timerRefs.current.forEach(clearTimeout);
     timerRefs.current = [];
+  }, []);
 
-    setDeployState("packaging");
+  const closeModal = useCallback(() => {
+    clearTimers();
+    setShowDeployModal(false);
+    setDeployPhase("idle");
+  }, [clearTimers]);
 
+  const handleExecute = useCallback(() => {
+    if (!selectedAgent || !selectedMethod) return;
+    clearTimers();
+
+    if (selectedMethod === "manual") {
+      setDeployPhase("packaging");
+      const t = setTimeout(() => {
+        setDeployPhase("done");
+        toast({
+          title: "📦 다운로드 완료",
+          description: "agent_package_v1.2.zip 파일이 다운로드되었습니다.",
+          duration: 4000,
+        });
+        closeModal();
+      }, 1000);
+      timerRefs.current.push(t);
+      return;
+    }
+
+    setDeployPhase("packaging");
     const t1 = toast({
       title: "⚙️ 패키징 중",
       description: "에이전트 프롬프트 및 RAG 지식베이스 패키징 중...",
@@ -74,7 +126,7 @@ export function EvaluationDashboard({
     });
 
     const timer1 = setTimeout(() => {
-      setDeployState("transferring");
+      setDeployPhase("transferring");
       t1.dismiss();
       const t2 = toast({
         title: "📡 전송 중",
@@ -83,26 +135,26 @@ export function EvaluationDashboard({
       });
 
       const timer2 = setTimeout(() => {
-        setDeployState("done");
+        setDeployPhase("done");
         t2.dismiss();
         toast({
           title: "✅ 배포 완료",
-          description: "성공적으로 운영 대시보드에 배포되었습니다.",
+          description: "성공적으로 통합 운영 대시보드에 동기화되었습니다.",
           duration: 4000,
         });
-        setShowSuccessModal(true);
-
-        const timer3 = setTimeout(() => {
-          setDeployState("idle");
-        }, 3000);
-        timerRefs.current.push(timer3);
+        closeModal();
       }, 1200);
       timerRefs.current.push(timer2);
     }, 1200);
     timerRefs.current.push(timer1);
-  }, [toast]);
+  }, [selectedAgent, selectedMethod, toast, closeModal, clearTimers]);
 
-  const isDeploying = deployState === "packaging" || deployState === "transferring";
+  const isBusy = deployPhase !== "idle" && deployPhase !== "done";
+
+  const phaseLabel =
+    deployPhase === "packaging" ? "패키징 중..." :
+    deployPhase === "transferring" ? "전송 중..." :
+    "실행";
 
   return (
     <div className="flex flex-col h-full" data-testid="evaluation-dashboard">
@@ -224,24 +276,11 @@ export function EvaluationDashboard({
               <div data-testid="deploy-section">
                 <Button
                   className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold h-11 text-sm gap-2"
-                  onClick={handleDeploy}
-                  disabled={isDeploying}
+                  onClick={openDeployModal}
                   data-testid="button-deploy"
                 >
-                  {isDeploying ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : deployState === "done" ? (
-                    <CheckCircle2 className="w-4 h-4 text-green-300" />
-                  ) : (
-                    <Rocket className="w-4 h-4" />
-                  )}
-                  {deployState === "packaging"
-                    ? "패키징 중..."
-                    : deployState === "transferring"
-                      ? "전송 중..."
-                      : deployState === "done"
-                        ? "배포 완료"
-                        : "통합 관리 대시보드로 배포"}
+                  <Rocket className="w-4 h-4" />
+                  에이전트 배포 / 내보내기
                 </Button>
               </div>
             </>
@@ -262,27 +301,122 @@ export function EvaluationDashboard({
         </div>
       </ScrollArea>
 
-      <Dialog open={showSuccessModal} onOpenChange={setShowSuccessModal}>
-        <DialogContent className="sm:max-w-md" data-testid="deploy-success-modal">
+      <Dialog open={showDeployModal} onOpenChange={(open) => { if (!open) closeModal(); }}>
+        <DialogContent className="sm:max-w-[540px]" data-testid="deploy-manager-modal">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-lg">
-              <CheckCircle2 className="w-5 h-5 text-green-500" />
-              배포 완료
+              <Rocket className="w-5 h-5 text-blue-500" />
+              에이전트 배포 관리자
             </DialogTitle>
-            <DialogDescription className="text-sm leading-relaxed pt-2">
-              튜닝된 아틀라스 모델이 운영 관리 대시보드로 성공적으로 이관되었습니다.
-              이제 음성 상담 및 대고객 서비스에 즉시 투입할 수 있습니다.
+            <DialogDescription className="text-sm pt-1">
+              튜닝된 에이전트를 운영 환경으로 배포합니다.
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter>
-            <Button
-              onClick={() => setShowSuccessModal(false)}
-              className="bg-blue-600 hover:bg-blue-700 text-white"
-              data-testid="button-deploy-confirm"
-            >
-              확인
+
+          <div className="space-y-5 pt-2">
+            <div className="space-y-2">
+              <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                배포할 에이전트 선택
+              </label>
+              <Select value={selectedAgent} onValueChange={setSelectedAgent} disabled={isBusy}>
+                <SelectTrigger className="w-full" data-testid="select-agent">
+                  <SelectValue placeholder="에이전트를 선택하세요" />
+                </SelectTrigger>
+                <SelectContent>
+                  {AGENT_OPTIONS.map((opt) => (
+                    <SelectItem key={opt.value} value={opt.value} data-testid={`option-agent-${opt.value}`}>
+                      {opt.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                배포 파이프라인 선택
+              </label>
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  onClick={() => setSelectedMethod("manual")}
+                  className={`relative rounded-lg border-2 p-4 text-left transition-all hover:shadow-md focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed ${
+                    selectedMethod === "manual"
+                      ? "border-muted-foreground/50 bg-muted/40 shadow-sm"
+                      : "border-border hover:border-muted-foreground/30"
+                  }`}
+                  data-testid="card-manual-deploy"
+                >
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center gap-2">
+                      <Download className="w-5 h-5 text-muted-foreground shrink-0" />
+                      <span className="text-sm font-semibold leading-tight">데이터 패키지 수동 다운로드</span>
+                    </div>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      프롬프트 및 RAG 지식베이스를 JSON/ZIP 파일로 다운로드하여 관리 대시보드에 직접 업로드합니다.
+                    </p>
+                  </div>
+                  {selectedMethod === "manual" && (
+                    <div className="absolute top-2 right-2">
+                      <CheckCircle2 className="w-4 h-4 text-foreground" />
+                    </div>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  onClick={() => setSelectedMethod("auto")}
+                  className={`relative rounded-lg border-2 p-4 text-left transition-all hover:shadow-md focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed ${
+                    selectedMethod === "auto"
+                      ? "border-blue-500 bg-blue-50 dark:bg-blue-950/30 shadow-sm ring-1 ring-blue-200 dark:ring-blue-800"
+                      : "border-blue-200 dark:border-blue-900 hover:border-blue-400 dark:hover:border-blue-700 bg-blue-50/30 dark:bg-blue-950/10"
+                  }`}
+                  data-testid="card-auto-deploy"
+                >
+                  <div className="absolute -top-2.5 right-3">
+                    <Badge className="bg-blue-600 text-white text-[10px] px-1.5 py-0 hover:bg-blue-600">추천</Badge>
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center gap-2">
+                      <Zap className="w-5 h-5 text-blue-500 shrink-0" />
+                      <span className="text-sm font-semibold leading-tight">통합 대시보드로 즉시 배포</span>
+                    </div>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      클릭 한 번으로 설정값이 동기화되어, 즉시 음성/운영 대시보드에 자동 반영됩니다.
+                    </p>
+                  </div>
+                  {selectedMethod === "auto" && (
+                    <div className="absolute top-2 right-2">
+                      <CheckCircle2 className="w-4 h-4 text-blue-500" />
+                    </div>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-3 border-t mt-2">
+            <Button variant="outline" onClick={closeModal} disabled={isBusy} data-testid="button-deploy-cancel">
+              취소
             </Button>
-          </DialogFooter>
+            <Button
+              className="bg-blue-600 hover:bg-blue-700 text-white gap-2 min-w-[100px]"
+              onClick={handleExecute}
+              disabled={!selectedAgent || !selectedMethod || isBusy}
+              data-testid="button-deploy-execute"
+            >
+              {isBusy ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  {phaseLabel}
+                </>
+              ) : (
+                "실행"
+              )}
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
     </div>

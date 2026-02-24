@@ -32,12 +32,26 @@ const AGENT_OPTIONS = [
 type DeployMethod = "manual" | "auto" | null;
 type DeployPhase = "idle" | "packaging" | "transferring" | "done";
 
+interface ExportMessage {
+  role: "client" | "atlas";
+  content: string;
+  timestamp: number;
+}
+
+interface ExportPersona {
+  id: string;
+  name: string;
+  description: string;
+}
+
 interface EvaluationDashboardProps {
   mode: AgentMode;
   brand: BrandType;
   evaluation: EvaluationResult | null;
   isEvaluating: boolean;
   hasMessages: boolean;
+  messages: ExportMessage[];
+  persona: ExportPersona | null;
   onEvaluate: () => void;
 }
 
@@ -47,6 +61,8 @@ export function EvaluationDashboard({
   evaluation,
   isEvaluating,
   hasMessages,
+  messages,
+  persona,
   onEvaluate,
 }: EvaluationDashboardProps) {
   const [showDeployModal, setShowDeployModal] = useState(false);
@@ -99,21 +115,82 @@ export function EvaluationDashboard({
     setDeployPhase("idle");
   }, [clearTimers]);
 
+  const getAgentDisplayName = useCallback(() => {
+    const opt = AGENT_OPTIONS.find(o => o.value === selectedAgent);
+    return opt?.label || selectedAgent;
+  }, [selectedAgent]);
+
+  const performExportDownload = useCallback(async () => {
+    const agentName = getAgentDisplayName();
+    const now = new Date();
+    const dateStr = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}`;
+    const shortName = agentName.replace(/\s+/g, "_").replace(/[—\-\/]/g, "_");
+    const fileName = `agent_export_${shortName}_${dateStr}.json`;
+
+    let lessonsLearned: any[] = [];
+    try {
+      const res = await fetch(`/api/lessons?mode=${mode}&brand=${brand}&count=10`);
+      if (res.ok) lessonsLearned = await res.json();
+    } catch {}
+
+    const exportData = {
+      export_info: {
+        exported_at: now.toISOString(),
+        agent_name: agentName,
+        mode,
+        brand: mode === "brand" ? brand : null,
+      },
+      persona: persona ? { id: persona.id, name: persona.name, description: persona.description } : null,
+      chat_history: messages.map(m => ({ role: m.role, content: m.content, timestamp: m.timestamp })),
+      evaluation_scores: evaluation ? {
+        overall_score: evaluation.overallScore,
+        metrics: evaluation.metrics,
+        summary: evaluation.summary,
+        strengths: evaluation.strengths,
+        improvements: evaluation.improvements,
+      } : null,
+      lessons_learned: lessonsLearned,
+    };
+
+    const jsonString = JSON.stringify(exportData, null, 2);
+    const blob = new Blob([jsonString], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    return fileName;
+  }, [getAgentDisplayName, mode, brand, messages, persona, evaluation]);
+
   const handleExecute = useCallback(() => {
     if (!selectedAgent || !selectedMethod) return;
     clearTimers();
 
     if (selectedMethod === "manual") {
       setDeployPhase("packaging");
-      const t = setTimeout(() => {
-        setDeployPhase("done");
-        toast({
-          title: "📦 다운로드 완료",
-          description: "agent_package_v1.2.zip 파일이 다운로드되었습니다.",
-          duration: 4000,
-        });
+      const t = setTimeout(async () => {
+        try {
+          const fileName = await performExportDownload();
+          setDeployPhase("done");
+          toast({
+            title: "📦 다운로드 완료",
+            description: `${fileName} 파일이 성공적으로 다운로드되었습니다.`,
+            duration: 4000,
+          });
+        } catch {
+          toast({
+            title: "다운로드 실패",
+            description: "파일 생성 중 오류가 발생했습니다.",
+            variant: "destructive",
+            duration: 4000,
+          });
+        }
         closeModal();
-      }, 1000);
+      }, 800);
       timerRefs.current.push(t);
       return;
     }

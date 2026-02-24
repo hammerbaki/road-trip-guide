@@ -639,6 +639,8 @@ export default function Dashboard() {
             evaluation={evaluation}
             isEvaluating={isEvaluating}
             hasMessages={messages.length > 0}
+            messages={messages}
+            persona={currentPersona}
             onEvaluate={handleEvaluate}
           />
         </div>

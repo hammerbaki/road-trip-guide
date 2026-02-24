@@ -36,6 +36,42 @@
         "personaId": "blackyak-2",
         "overallScore": 78,
         "insight": "다음 상담에서 할인율 예시를 미리 준비해 두세요."
+      },
+      {
+        "timestamp": "2026-02-24T06:19:17.990Z",
+        "personaId": "blackyak-1",
+        "overallScore": 80,
+        "insight": "고객의 스타일을 구체적으로 확인한 후 추천 제품을 직접 제시하세요."
+      },
+      {
+        "timestamp": "2026-02-24T06:22:44.177Z",
+        "personaId": "manual",
+        "overallScore": 80,
+        "insight": "고객의 스타일에 대해 더 구체적으로 질문하세요."
+      },
+      {
+        "timestamp": "2026-02-24T06:24:51.011Z",
+        "personaId": "manual",
+        "overallScore": 80,
+        "insight": "제품 자세한 정보와 특성을 더욱 강조해 주세요."
+      },
+      {
+        "timestamp": "2026-02-24T06:29:29.439Z",
+        "personaId": "blackyak-3",
+        "overallScore": 80,
+        "insight": "고객의 구매 의사를 유도할 수 있는 마무리 문구 추가하세요."
+      },
+      {
+        "timestamp": "2026-02-24T06:36:34.868Z",
+        "personaId": "manual",
+        "overallScore": 70,
+        "insight": "다양한 제품의 특성과 고객의 필요를 반영하세요."
+      },
+      {
+        "timestamp": "2026-02-24T06:39:08.797Z",
+        "personaId": "blackyak-1",
+        "overallScore": 80,
+        "insight": "색상 옵션에 대한 구체적 추천을 통해 고객의 선택을 돕기."
       }
     ],
     "kleannara": [
@@ -113,6 +149,18 @@
       "personaId": "career-5",
       "overallScore": 74,
       "insight": "구체적인 사례나 경험을 공유하여 신뢰도를 높이세요."
+    },
+    {
+      "timestamp": "2026-02-24T06:18:47.569Z",
+      "personaId": "career-1",
+      "overallScore": 76,
+      "insight": "고객의 강점을 기반으로 한 질문을 더 활용하세요."
+    },
+    {
+      "timestamp": "2026-02-24T06:21:41.243Z",
+      "personaId": "manual",
+      "overallScore": 77,
+      "insight": "상담 중 구체적인 사례를 활용해 더 깊이 있는 대화를 이끌어내세요."
     }
   ]
 }

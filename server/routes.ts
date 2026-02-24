@@ -7,6 +7,7 @@ import { getCareerAtlasResponse } from "./agents/career-agent";
 import { evaluateSession } from "./agents/evaluator";
 import { storage } from "./storage";
 import { synthesizeSpeech, getVoiceIdForRole } from "./tts/elevenlabs";
+import { getLatestLessons } from "./memory/lessons-store";
 
 function getAtlasGreeting(mode: AgentMode, brand: BrandType): string {
   if (mode === "brand") {
@@ -211,6 +212,19 @@ export async function registerRoutes(
       return res.json({ success: true });
     } catch (error: any) {
       console.error("[Sessions] Update evaluation error:", error.message);
+      return res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.get("/api/lessons", (req, res) => {
+    try {
+      const mode = (req.query.mode as AgentMode) || "brand";
+      const brand = req.query.brand as BrandType | undefined;
+      const count = parseInt(req.query.count as string) || 10;
+      const lessons = getLatestLessons(mode, brand, count);
+      return res.json(lessons);
+    } catch (error: any) {
+      console.error("[Lessons] Get error:", error.message);
       return res.status(500).json({ message: "Internal server error" });
     }
   });

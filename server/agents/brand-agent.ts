@@ -102,6 +102,7 @@ export function getBrandAgentContext(brand: BrandType) {
   return {
     system_prompt: getSystemPrompt(brand),
     rag_knowledge_loaded: knowledgeBase ? knowledgeFile : null,
+    rag_knowledge_content: knowledgeBase || null,
   };
 }
 

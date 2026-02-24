@@ -152,9 +152,10 @@ export function EvaluationDashboard({
       lessonsLearned = await lessonsRes.value.json();
     }
 
-    let agentContext: { system_prompt: string; rag_knowledge_loaded: string | null } = {
+    let agentContext: { system_prompt: string; rag_knowledge_loaded: string | null; rag_knowledge_content: string | null } = {
       system_prompt: "",
       rag_knowledge_loaded: null,
+      rag_knowledge_content: null,
     };
     if (contextRes.status === "fulfilled" && contextRes.value.ok) {
       agentContext = await contextRes.value.json();
@@ -169,6 +170,7 @@ export function EvaluationDashboard({
       context_data: {
         system_prompt_used: agentContext.system_prompt,
         rag_knowledge_loaded: agentContext.rag_knowledge_loaded,
+        rag_knowledge_content: agentContext.rag_knowledge_content,
       },
       session_data: {
         chat_history: messages.map(m => ({ role: m.role, content: m.content, timestamp: m.timestamp })),

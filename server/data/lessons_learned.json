@@ -72,6 +72,18 @@
         "personaId": "blackyak-1",
         "overallScore": 80,
         "insight": "색상 옵션에 대한 구체적 추천을 통해 고객의 선택을 돕기."
+      },
+      {
+        "timestamp": "2026-02-24T06:51:54.869Z",
+        "personaId": "blackyak-4",
+        "overallScore": 80,
+        "insight": "구매를 유도하기 위해 고객 맞춤형 추천을 강조하세요."
+      },
+      {
+        "timestamp": "2026-02-24T07:23:03.321Z",
+        "personaId": "manual",
+        "overallScore": 78,
+        "insight": "구매의사를 더욱 끌어내기 위해 한 걸음 더 나아가 보세요."
       }
     ],
     "kleannara": [

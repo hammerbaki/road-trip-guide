@@ -13,17 +13,21 @@ interface ChatContext {
   conversationHistory: { role: string; content: string }[];
 }
 
+function truncate(text: string, maxLen: number): string {
+  if (text.length <= maxLen) return text;
+  return text.substring(0, maxLen) + "…";
+}
+
 function buildRAGContext(cases: CaseDocument[]): string {
   if (cases.length === 0) return "";
 
   const parts = cases.map((c, i) => {
-    return `참고 사례 ${i + 1}, case_id: ${c.caseId}
-제목: ${c.title}
-대상: ${c.gender}, ${c.age ? c.age + "세" : "나이 미상"}
-${c.pageContent}`;
+    const summary = truncate(c.pageContent, 300);
+    return `참고 사례 ${i + 1}: ${c.title} (${c.gender}, ${c.age ? c.age + "세" : "나이 미상"})
+${summary}`;
   });
 
-  return parts.join("\n\n---\n\n");
+  return parts.join("\n---\n");
 }
 
 const VOICE_RULES = `[음성 대화 최적화 규칙 - 반드시 준수]

@@ -2,7 +2,7 @@ import { useRef, useEffect, useState, useCallback } from "react";
 import { type AgentMode, type BrandType, type ChatMode, type Persona } from "@shared/schema";
 import { PersonaSelector } from "@/components/persona-selector";
 import { Button } from "@/components/ui/button";
-import { Bot, User, Loader2, RotateCcw, Play, SkipForward, Send, MessageSquareText, Mic, MicOff } from "lucide-react";
+import { Bot, User, Loader2, RotateCcw, Play, SkipForward, Send, MessageSquareText, Mic } from "lucide-react";
 import { useTypewriter } from "@/hooks/use-typewriter";
 import { useSpeechRecognition } from "@/hooks/use-speech-recognition";
 import brandLogo from "@assets/blackyak_trimmed.png";
@@ -116,10 +116,12 @@ export function ChatPanel({
   const {
     isListening,
     transcript,
+    interimTranscript,
     error: sttError,
     isSupported: isSttSupported,
     startListening,
-    stopListening,
+    stopAndSend,
+    cancelListening,
   } = useSpeechRecognition("ko-KR", handleSttResult);
 
   useEffect(() => {
@@ -166,7 +168,7 @@ export function ChatPanel({
 
   const handleMicClick = () => {
     if (isListening) {
-      stopListening();
+      stopAndSend();
       return;
     }
     if (isLoading || isTyping) return;
@@ -224,55 +226,69 @@ export function ChatPanel({
   const renderManualInput = () => {
     if (voiceMode === "voice" && chatMode === "manual") {
       return (
-        <div className="py-5 px-4">
-          <div className="flex flex-col items-center gap-4">
-            <button
-              onClick={handleMicClick}
-              disabled={(isLoading || isTyping) && !isListening}
-              data-testid="button-mic-record"
-              className={`
-                relative w-20 h-20 rounded-full flex items-center justify-center transition-all duration-300
-                ${isListening
-                  ? "bg-red-500 text-white shadow-xl shadow-red-500/40 scale-110"
-                  : isAgentSpeaking
-                    ? "bg-amber-500 text-white hover:bg-amber-600 shadow-lg shadow-amber-500/30 hover:scale-105 cursor-pointer"
-                  : (isLoading || isTyping)
-                    ? "bg-muted text-muted-foreground opacity-50 cursor-not-allowed"
-                    : "bg-blue-600 text-white hover:bg-blue-700 shadow-lg shadow-blue-600/30 hover:scale-105 cursor-pointer"
-                }
-              `}
-            >
+        <div className="py-4 px-4">
+          <div className="flex flex-col items-center gap-3">
+            {isListening && transcript && (
+              <div
+                className="w-full max-w-md rounded-lg border bg-muted/50 px-4 py-3 text-sm leading-relaxed min-h-[2.5rem] max-h-[6rem] overflow-y-auto"
+                data-testid="stt-interim-text"
+              >
+                <p className="whitespace-pre-wrap">
+                  {(() => {
+                    const finalPart = interimTranscript && transcript.endsWith(interimTranscript)
+                      ? transcript.slice(0, transcript.length - interimTranscript.length).trim()
+                      : transcript;
+                    return (
+                      <>
+                        <span className="text-foreground">{finalPart}</span>
+                        {interimTranscript && (
+                          <span className="text-muted-foreground/70 italic"> {interimTranscript}</span>
+                        )}
+                      </>
+                    );
+                  })()}
+                  <span className="inline-block w-0.5 h-4 bg-red-500 animate-pulse ml-0.5 align-text-bottom" />
+                </p>
+              </div>
+            )}
+            <div className="flex items-center gap-4">
+              <button
+                onClick={handleMicClick}
+                disabled={(isLoading || isTyping) && !isListening}
+                data-testid="button-mic-record"
+                className={`
+                  relative w-20 h-20 rounded-full flex items-center justify-center transition-all duration-300
+                  ${isListening
+                    ? "bg-red-500 text-white shadow-xl shadow-red-500/40 scale-110"
+                    : isAgentSpeaking
+                      ? "bg-amber-500 text-white hover:bg-amber-600 shadow-lg shadow-amber-500/30 hover:scale-105 cursor-pointer"
+                    : (isLoading || isTyping)
+                      ? "bg-muted text-muted-foreground opacity-50 cursor-not-allowed"
+                      : "bg-blue-600 text-white hover:bg-blue-700 shadow-lg shadow-blue-600/30 hover:scale-105 cursor-pointer"
+                  }
+                `}
+              >
+                {isListening ? (
+                  <Send className="w-8 h-8" />
+                ) : (
+                  <Mic className="w-8 h-8" />
+                )}
+                {isListening && (
+                  <>
+                    <span className="absolute inset-0 rounded-full border-2 border-red-400 animate-ping opacity-40" />
+                    <span className="absolute inset-[-6px] rounded-full border-2 border-red-300 animate-pulse opacity-30" />
+                  </>
+                )}
+                {isAgentSpeaking && !isListening && (
+                  <span className="absolute inset-[-4px] rounded-full border-2 border-amber-400 animate-pulse opacity-40" />
+                )}
+              </button>
+            </div>
+            <div className="text-center min-h-[1.5rem]">
               {isListening ? (
-                <MicOff className="w-8 h-8" />
-              ) : (
-                <Mic className="w-8 h-8" />
-              )}
-              {isListening && (
-                <>
-                  <span className="absolute inset-0 rounded-full border-2 border-red-400 animate-ping opacity-40" />
-                  <span className="absolute inset-[-6px] rounded-full border-2 border-red-300 animate-pulse opacity-30" />
-                </>
-              )}
-              {isAgentSpeaking && !isListening && (
-                <span className="absolute inset-[-4px] rounded-full border-2 border-amber-400 animate-pulse opacity-40" />
-              )}
-            </button>
-            <div className="text-center min-h-[2.5rem]">
-              {isListening ? (
-                <div className="flex flex-col items-center gap-1.5" data-testid="stt-listening-indicator">
-                  <div className="flex items-center gap-0.5">
-                    <span className="w-1 h-3 bg-red-500 rounded-full animate-pulse" />
-                    <span className="w-1 h-5 bg-red-500 rounded-full animate-pulse [animation-delay:100ms]" />
-                    <span className="w-1 h-2 bg-red-500 rounded-full animate-pulse [animation-delay:200ms]" />
-                    <span className="w-1 h-6 bg-red-500 rounded-full animate-pulse [animation-delay:300ms]" />
-                    <span className="w-1 h-3 bg-red-500 rounded-full animate-pulse [animation-delay:400ms]" />
-                    <span className="w-1 h-4 bg-red-500 rounded-full animate-pulse [animation-delay:150ms]" />
-                    <span className="w-1 h-2 bg-red-500 rounded-full animate-pulse [animation-delay:250ms]" />
-                  </div>
-                  <span className="text-sm text-red-500 font-medium">
-                    {transcript || "음성 인식 중..."}
-                  </span>
-                </div>
+                <span className="text-sm text-red-500 font-medium" data-testid="stt-listening-indicator">
+                  녹음 중... (다시 누르면 전송)
+                </span>
               ) : isAgentSpeaking ? (
                 <span className="text-sm text-amber-500 font-medium" data-testid="text-agent-speaking">
                   상담사가 말하는 중... (눌러서 끊기)

@@ -64,10 +64,12 @@ All agent prompts (client, brand, career) enforce these rules at the top of syst
 
 ## Browser STT (Speech-to-Text)
 - **API**: `window.SpeechRecognition` / `webkitSpeechRecognition` (Chrome/Edge/Safari)
-- **Hook**: `client/src/hooks/use-speech-recognition.ts` — `useSpeechRecognition(lang, onResult)` returns `{ isListening, transcript, error, isSupported, startListening, stopListening }`
-- **Language**: ko-KR (Korean), continuous=false, interimResults=true
-- **Mic-Only UI (Voice Mode)**: When voiceMode="voice" in manual mode, text input is completely hidden. Large centered mic button (w-20 h-20) with "🎤 마이크를 눌러서 말씀하세요" guidance is the sole input method
-- **Flow**: Mic click → permission → recognition start → interim transcript shown → final result auto-sent as message → TTS response plays
+- **Hook**: `client/src/hooks/use-speech-recognition.ts` — `useSpeechRecognition(lang, onResult)` returns `{ isListening, transcript, interimTranscript, error, isSupported, startListening, stopAndSend, cancelListening }`
+- **Language**: ko-KR (Korean), continuous=true, interimResults=true
+- **Toggle-to-Talk UX**: Mic button is a toggle (start/stop), NOT push-to-talk. First click starts recognition, second click stops and sends accumulated text. Browser auto-end is countered by re-calling `recognition.start()` in `onend` handler.
+- **Mic-Only UI (Voice Mode)**: When voiceMode="voice" in manual mode, text input is completely hidden. Large centered mic button (w-20 h-20) with "🎤 마이크를 눌러서 말씀하세요" guidance. While recording, shows "녹음 중... (다시 누르면 전송)" and button turns red with Send icon.
+- **Interim Text Rendering**: During recording, accumulated final + interim transcripts displayed in a bordered text box above mic button. Final text in normal color, interim in italic muted color, with pulsing cursor.
+- **Flow**: Mic click → recognition.start() → continuous listening (auto-restarts on browser end) → interim text shown live → user clicks mic again → recognition.stop() → accumulated text sent to AI → TTS response plays
 
 ## Multi-Brand Architecture
 - `BrandType`: "blackyak" | "kleannara"

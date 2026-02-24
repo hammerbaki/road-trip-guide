@@ -3,10 +3,12 @@ import { useState, useRef, useCallback, useEffect } from "react";
 interface UseSpeechRecognitionReturn {
   isListening: boolean;
   transcript: string;
+  interimTranscript: string;
   error: string | null;
   isSupported: boolean;
   startListening: () => void;
-  stopListening: () => void;
+  stopAndSend: () => void;
+  cancelListening: () => void;
 }
 
 export function useSpeechRecognition(
@@ -14,10 +16,14 @@ export function useSpeechRecognition(
   onResult?: (text: string) => void,
 ): UseSpeechRecognitionReturn {
   const [isListening, setIsListening] = useState(false);
-  const [transcript, setTranscript] = useState("");
+  const [finalText, setFinalText] = useState("");
+  const [interimTranscript, setInterimTranscript] = useState("");
   const [error, setError] = useState<string | null>(null);
   const recognitionRef = useRef<any>(null);
   const onResultRef = useRef(onResult);
+  const allFinalsRef = useRef("");
+  const sessionFinalsRef = useRef("");
+  const stoppedByUserRef = useRef(false);
   onResultRef.current = onResult;
 
   const SpeechRecognition =
@@ -27,15 +33,40 @@ export function useSpeechRecognition(
 
   const isSupported = !!SpeechRecognition;
 
-  const stopListening = useCallback(() => {
+  const cleanup = useCallback(() => {
     if (recognitionRef.current) {
-      try {
-        recognitionRef.current.stop();
-      } catch {}
+      try { recognitionRef.current.stop(); } catch {}
       recognitionRef.current = null;
     }
     setIsListening(false);
+    setInterimTranscript("");
   }, []);
+
+  const cancelListening = useCallback(() => {
+    stoppedByUserRef.current = true;
+    cleanup();
+    setFinalText("");
+    allFinalsRef.current = "";
+    sessionFinalsRef.current = "";
+  }, [cleanup]);
+
+  const stopAndSend = useCallback(() => {
+    stoppedByUserRef.current = true;
+
+    const prior = allFinalsRef.current;
+    const current = sessionFinalsRef.current;
+    const result = (prior ? prior + " " + current : current).trim();
+
+    allFinalsRef.current = "";
+    sessionFinalsRef.current = "";
+
+    cleanup();
+
+    if (result) {
+      setFinalText(result);
+      onResultRef.current?.(result);
+    }
+  }, [cleanup]);
 
   const startListening = useCallback(() => {
     if (!SpeechRecognition) {
@@ -43,13 +74,17 @@ export function useSpeechRecognition(
       return;
     }
 
-    stopListening();
+    cleanup();
     setError(null);
-    setTranscript("");
+    setFinalText("");
+    setInterimTranscript("");
+    allFinalsRef.current = "";
+    sessionFinalsRef.current = "";
+    stoppedByUserRef.current = false;
 
     const recognition = new SpeechRecognition();
     recognition.lang = lang;
-    recognition.continuous = false;
+    recognition.continuous = true;
     recognition.interimResults = true;
     recognition.maxAlternatives = 1;
 
@@ -58,29 +93,31 @@ export function useSpeechRecognition(
     };
 
     recognition.onresult = (event: any) => {
-      let interimTranscript = "";
-      let finalTranscript = "";
+      let thisSessionFinal = "";
+      let currentInterim = "";
 
       for (let i = 0; i < event.results.length; i++) {
         const result = event.results[i];
         if (result.isFinal) {
-          finalTranscript += result[0].transcript;
+          thisSessionFinal += result[0].transcript;
         } else {
-          interimTranscript += result[0].transcript;
+          currentInterim += result[0].transcript;
         }
       }
 
-      if (finalTranscript) {
-        setTranscript(finalTranscript);
-        onResultRef.current?.(finalTranscript.trim());
-      } else {
-        setTranscript(interimTranscript);
-      }
+      sessionFinalsRef.current = thisSessionFinal;
+
+      const priorSessions = allFinalsRef.current;
+      const combinedFinal = priorSessions
+        ? priorSessions + " " + thisSessionFinal
+        : thisSessionFinal;
+
+      setFinalText(combinedFinal.trim());
+      setInterimTranscript(currentInterim);
     };
 
     recognition.onerror = (event: any) => {
       if (event.error === "aborted" || event.error === "no-speech") {
-        setIsListening(false);
         return;
       }
       const errorMessages: Record<string, string> = {
@@ -93,8 +130,30 @@ export function useSpeechRecognition(
     };
 
     recognition.onend = () => {
-      setIsListening(false);
-      recognitionRef.current = null;
+      if (!stoppedByUserRef.current && recognitionRef.current) {
+        const sessionFinal = sessionFinalsRef.current;
+        if (sessionFinal) {
+          const prior = allFinalsRef.current;
+          allFinalsRef.current = prior ? prior + " " + sessionFinal : sessionFinal;
+          sessionFinalsRef.current = "";
+        }
+
+        try {
+          recognitionRef.current.start();
+        } catch {
+          setIsListening(false);
+          recognitionRef.current = null;
+        }
+      } else {
+        const sessionFinal = sessionFinalsRef.current;
+        if (sessionFinal) {
+          const prior = allFinalsRef.current;
+          allFinalsRef.current = prior ? prior + " " + sessionFinal : sessionFinal;
+          sessionFinalsRef.current = "";
+        }
+        setIsListening(false);
+        recognitionRef.current = null;
+      }
     };
 
     recognitionRef.current = recognition;
@@ -104,22 +163,29 @@ export function useSpeechRecognition(
       setError("음성 인식을 시작할 수 없습니다.");
       setIsListening(false);
     }
-  }, [SpeechRecognition, lang, stopListening]);
+  }, [SpeechRecognition, lang, cleanup]);
 
   useEffect(() => {
     return () => {
+      stoppedByUserRef.current = true;
       if (recognitionRef.current) {
         try { recognitionRef.current.stop(); } catch {}
       }
     };
   }, []);
 
+  const transcript = interimTranscript
+    ? (finalText ? finalText + " " + interimTranscript : interimTranscript)
+    : finalText;
+
   return {
     isListening,
     transcript,
+    interimTranscript,
     error,
     isSupported,
     startListening,
-    stopListening,
+    stopAndSend,
+    cancelListening,
   };
 }

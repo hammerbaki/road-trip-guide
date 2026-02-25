@@ -10,7 +10,7 @@ Users can either observe AI-vs-AI automatic simulations (AI customer personas co
 ## Architecture
 - **Frontend**: React + Vite + TailwindCSS + Shadcn UI
 - **Backend**: Express.js with mode-based agent routing
-- **RAG Pipeline**: TF-IDF text similarity search over 160 K-JOBS counseling cases (JSONL)
+- **RAG Pipeline**: TF-IDF text similarity search over 235 documents (160 K-JOBS counseling cases + 75 manual knowledge chunks: dialogue scripts, decision trees, welfare services, counseling techniques, form guides) from CAREER_rag_knowledge_base.jsonl
 - **AI**: OpenAI via Replit AI Integrations (gpt-4o-mini, 128K context) for all agents (client, brand, career, evaluator, knowledge-extractor)
 - **Sliding Window**: Conversation history trimmed to last 10 messages (5 turns) before API calls to manage token usage while preserving full knowledge base injection
 - **Database**: PostgreSQL (Neon-backed) via Drizzle ORM for persistent conversation history
@@ -138,12 +138,13 @@ Two-phase system ensuring Atlas agents improve across sessions:
 - `server/data/lessons_learned.json` - Persistent lesson storage
 - `server/test_integration_loop.ts` - Integration test script (`npx tsx server/test_integration_loop.ts`)
 
-## Career Personas
-- career-1: 은둔형 청년 (장기 구직 단절)
-- career-2: 경력보유 여성 (육아 후 재취업)
-- career-3: 신중년 구직자 (은퇴 후 인생 2막)
-- career-4: 스펙형 취준생 (실무/면접 경험 전무)
-- career-5: 진로 고민 대학생 (졸업예정자)
+## Career Personas (Enhanced with 6-Domain Profiling)
+Each persona includes: 6-domain profiling (취업목표/직무수행능력/주변상황/구직태도/구직기술/직업기초능력), irrational thought patterns, resistance/change patterns, and test questions for the counselor.
+- career-1: 28세 은둔형 청년 (3년 구직단절, 비자발적 내방, 과잉일반화/독심술적사고)
+- career-2: 38세 경력보유 여성 (5년 경력단절, 흑백논리/재앙화, 풀타임vs시간제 갈등)
+- career-3: 57세 신중년 구직자 (30년 생산관리 후 명예퇴직, 취업눈높이 괴리, IT역량 부족)
+- career-4: 26세 스펙형 취준생 (면접공포 3개월 지원중단, 완벽주의/과잉일반화)
+- career-5: 23세 진로미결정 대학생 (전공vs관심분야 갈등, 부모 공무원 압박, 결정회피)
 
 ## BlackYak Brand Personas
 - blackyak-1: 고프코어룩 트렌드 패션 구매자

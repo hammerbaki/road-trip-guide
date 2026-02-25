@@ -6,23 +6,47 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 export interface CaseDocument {
-  caseId: number;
+  caseId: number | string;
   title: string;
   age: number | null;
   gender: string;
   branch: string;
   participationType: string;
   pageContent: string;
+  category: string;
+  subcategory: string;
+  stage: string;
   metadata: {
-    case_id: number;
+    case_id: number | string;
     age: number | null;
     gender: string;
     branch: string;
     participation_type: string;
+    category: string;
+    subcategory: string;
   };
 }
 
-interface RawCase {
+interface RawChunk {
+  chunk_id: string;
+  category: string;
+  subcategory: string;
+  stage: string;
+  title: string;
+  content: string;
+  metadata?: {
+    source?: string;
+    case_id?: number;
+    age_group?: string;
+    gender?: string;
+    participation_type?: string;
+    barrier_categories?: string[];
+    branch?: string;
+    [key: string]: unknown;
+  };
+}
+
+interface LegacyRawCase {
   case_id: number;
   title?: string;
   age?: number;
@@ -43,7 +67,7 @@ function normalizeField(field: string[] | string | undefined): string {
   return String(field);
 }
 
-function buildPageContent(raw: RawCase): string {
+function buildLegacyPageContent(raw: LegacyRawCase): string {
   const parts: string[] = [];
   const barriers = normalizeField(raw.barriers);
   if (barriers) parts.push(`[취업장애요인] ${barriers}`);
@@ -56,6 +80,12 @@ function buildPageContent(raw: RawCase): string {
   const evalStrengths = normalizeField(raw.eval_strengths);
   if (evalStrengths) parts.push(`[잘된점] ${evalStrengths}`);
   return parts.join("\n");
+}
+
+function parseAgeFromGroup(ageGroup?: string): number | null {
+  if (!ageGroup) return null;
+  const match = ageGroup.match(/(\d+)/);
+  return match ? parseInt(match[1], 10) : null;
 }
 
 function tokenize(text: string): string[] {
@@ -139,16 +169,52 @@ function cosineSimilarity(queryVec: DocVector, docVec: DocVector): number {
   return dot / (Math.sqrt(normQ) * Math.sqrt(normD));
 }
 
-export function initRAG(): void {
-  const jsonlPath = path.join(__dirname, "kjobs_cases.jsonl");
+function loadNewFormat(jsonlPath: string): void {
   const rawData = fs.readFileSync(jsonlPath, "utf-8");
   const lines = rawData.trim().split("\n");
 
-  documents = [];
   for (const line of lines) {
     try {
-      const raw: RawCase = JSON.parse(line);
-      const pageContent = buildPageContent(raw);
+      const raw: RawChunk = JSON.parse(line);
+      const content = raw.content?.trim();
+      if (!content) continue;
+
+      const meta = raw.metadata || {};
+      documents.push({
+        caseId: meta.case_id ?? raw.chunk_id,
+        title: raw.title || "",
+        age: parseAgeFromGroup(meta.age_group as string),
+        gender: (meta.gender as string) || "",
+        branch: (meta.branch as string) || "",
+        participationType: (meta.participation_type as string) || "",
+        pageContent: content,
+        category: raw.category || "",
+        subcategory: raw.subcategory || "",
+        stage: raw.stage || "",
+        metadata: {
+          case_id: meta.case_id ?? raw.chunk_id,
+          age: parseAgeFromGroup(meta.age_group as string),
+          gender: (meta.gender as string) || "",
+          branch: (meta.branch as string) || "",
+          participation_type: (meta.participation_type as string) || "",
+          category: raw.category || "",
+          subcategory: raw.subcategory || "",
+        },
+      });
+    } catch {
+      continue;
+    }
+  }
+}
+
+function loadLegacyFormat(jsonlPath: string): void {
+  const rawData = fs.readFileSync(jsonlPath, "utf-8");
+  const lines = rawData.trim().split("\n");
+
+  for (const line of lines) {
+    try {
+      const raw: LegacyRawCase = JSON.parse(line);
+      const pageContent = buildLegacyPageContent(raw);
       if (!pageContent.trim()) continue;
 
       documents.push({
@@ -159,17 +225,40 @@ export function initRAG(): void {
         branch: raw.branch || "",
         participationType: raw.participation_type || "",
         pageContent,
+        category: "상담사례",
+        subcategory: raw.participation_type || "",
+        stage: "전체",
         metadata: {
           case_id: raw.case_id,
           age: raw.age ?? null,
           gender: raw.gender || "",
           branch: raw.branch || "",
           participation_type: raw.participation_type || "",
+          category: "상담사례",
+          subcategory: raw.participation_type || "",
         },
       });
     } catch {
       continue;
     }
+  }
+}
+
+export function initRAG(): void {
+  documents = [];
+
+  const newFormatPath = path.join(__dirname, "CAREER_rag_knowledge_base.jsonl");
+  const legacyPath = path.join(__dirname, "kjobs_cases.jsonl");
+
+  if (fs.existsSync(newFormatPath)) {
+    loadNewFormat(newFormatPath);
+    console.log(`[RAG] Loaded ${documents.length} documents from CAREER_rag_knowledge_base.jsonl`);
+  } else if (fs.existsSync(legacyPath)) {
+    loadLegacyFormat(legacyPath);
+    console.log(`[RAG] Loaded ${documents.length} documents from kjobs_cases.jsonl (legacy fallback)`);
+  } else {
+    console.error("[RAG] No RAG data file found!");
+    return;
   }
 
   computeTfIdf();
@@ -204,7 +293,7 @@ export function retrieveSimilarCases(
   const results = scored.slice(0, topK).filter((s) => s.score > 0);
 
   console.log(
-    `[RAG] Query: "${query.substring(0, 60)}..." → Retrieved case_ids: [${results.map((r) => r.doc.caseId).join(", ")}] (scores: [${results.map((r) => r.score.toFixed(3)).join(", ")}])`
+    `[RAG] Query: "${query.substring(0, 60)}..." → Retrieved chunk_ids: [${results.map((r) => r.doc.caseId).join(", ")}] (scores: [${results.map((r) => r.score.toFixed(3)).join(", ")}])`
   );
 
   return results.map((r) => r.doc);

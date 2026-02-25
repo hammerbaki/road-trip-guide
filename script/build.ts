@@ -80,6 +80,7 @@ async function buildAll() {
   console.log("copying server data files...");
   await mkdir("data", { recursive: true });
   await cp("server/data", "data", { recursive: true });
+  await cp("server/rag/CAREER_rag_knowledge_base.jsonl", "dist/CAREER_rag_knowledge_base.jsonl");
   await cp("server/rag/kjobs_cases.jsonl", "dist/kjobs_cases.jsonl");
 }
 

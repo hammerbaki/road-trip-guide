@@ -209,6 +209,18 @@
       "personaId": "career-3",
       "overallScore": 80,
       "insight": "다음 상담에서 구체적인 조치 방안을 제안하세요."
+    },
+    {
+      "timestamp": "2026-02-25T07:43:20.130Z",
+      "personaId": "career-1",
+      "overallScore": 78,
+      "insight": "내담자의 관심사에 대한 구체적 질문으로 대화 이어가세요."
+    },
+    {
+      "timestamp": "2026-02-25T07:44:33.681Z",
+      "personaId": "career-3",
+      "overallScore": 78,
+      "insight": "이력서 작성 시 고객의 성과를 더욱 객관화하여 설명하세요."
     }
   ]
 }

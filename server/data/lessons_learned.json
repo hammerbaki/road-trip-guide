@@ -84,6 +84,24 @@
         "personaId": "manual",
         "overallScore": 78,
         "insight": "구매의사를 더욱 끌어내기 위해 한 걸음 더 나아가 보세요."
+      },
+      {
+        "timestamp": "2026-02-24T08:46:55.933Z",
+        "personaId": "manual",
+        "overallScore": 78,
+        "insight": "제품 선택 후 구매로 이어질 수 있는 질문을 추가하세요."
+      },
+      {
+        "timestamp": "2026-02-25T00:23:52.510Z",
+        "personaId": "blackyak-3",
+        "overallScore": 76,
+        "insight": "추가 제품 추천으로 고객의 구매 결정을 유도하세요."
+      },
+      {
+        "timestamp": "2026-02-25T00:24:25.347Z",
+        "personaId": "blackyak-3",
+        "overallScore": 78,
+        "insight": "다음 상담에선 제품의 기능적 장점을 더욱 강조하세요."
       }
     ],
     "kleannara": [
@@ -179,6 +197,18 @@
       "personaId": "career-1",
       "overallScore": 76,
       "insight": "다양한 질문으로 고객의 상황을 더 깊이 탐색해보세요."
+    },
+    {
+      "timestamp": "2026-02-25T00:20:07.303Z",
+      "personaId": "career-5",
+      "overallScore": 76,
+      "insight": "구체적인 직무 관련 질문을 추가하여 상담해보세요."
+    },
+    {
+      "timestamp": "2026-02-25T05:36:36.063Z",
+      "personaId": "career-3",
+      "overallScore": 80,
+      "insight": "다음 상담에서 구체적인 조치 방안을 제안하세요."
     }
   ]
 }

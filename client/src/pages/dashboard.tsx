@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from "react";
-import { type AgentMode, type BrandType, type ChatMode, type EvaluationResult, type Persona, type Session, blackyakPersonas, kleannaraPersonas, kaimPersonas, careerPersonas } from "@shared/schema";
+import { type AgentMode, type BrandType, type ChatMode, type EvaluationResult, type Persona, type Session, blackyakPersonas, kleannaraPersonas, kaimPersonas, careerPersonas, clevelPersonas } from "@shared/schema";
 import { ModeSwitcher } from "@/components/mode-switcher";
 import { BrandSelector } from "@/components/brand-selector";
 import { ChatPanel, type SimMessage, type VoiceMode } from "@/components/chat-panel";
@@ -133,7 +133,7 @@ export default function Dashboard() {
     } catch {}
   }, [stopAudio]);
 
-  const allPersonas = [...blackyakPersonas, ...kleannaraPersonas, ...kaimPersonas, ...careerPersonas];
+  const allPersonas = [...blackyakPersonas, ...kleannaraPersonas, ...kaimPersonas, ...careerPersonas, ...clevelPersonas];
   const currentPersona: Persona | null = personaId
     ? allPersonas.find((p) => p.id === personaId) || null
     : null;
@@ -525,7 +525,7 @@ export default function Dashboard() {
   const handleSelectSession = useCallback((session: Session) => {
     stopAudio();
     setViewingSession(session);
-    setMode(session.mode === "brand" || session.mode === "career" ? session.mode : "career");
+    setMode(session.mode === "brand" || session.mode === "career" || session.mode === "clevel" ? session.mode : "career");
     if (session.brand === "blackyak" || session.brand === "kleannara") setBrand(session.brand);
     setChatMode(session.chatMode === "auto" || session.chatMode === "manual" ? session.chatMode : "auto");
     setPersonaId(session.personaId);

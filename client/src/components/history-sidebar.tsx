@@ -22,6 +22,7 @@ function formatDate(dateStr: string | Date) {
 
 function getModeLabel(mode: string, brand: string | null) {
   if (mode === "career") return "커리어";
+  if (mode === "clevel") return "정무감각";
   if (brand === "kaim") return "대한내과학회";
   if (brand === "kleannara") return "깨끗한나라";
   return "블랙야크";

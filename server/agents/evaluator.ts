@@ -88,6 +88,36 @@ function buildKaimEvalPrompt(_ctx: EvaluateContext): string {
 }`;
 }
 
+function buildCLevelEvalPrompt(_ctx: EvaluateContext): string {
+  return `당신은 C-Level 전략 참모 AI의 품질 평가 전문가입니다. 아래 깨끗한나라 AI 전략 참모의 CEO 보고 대화를 평가하세요.
+
+평가 기준 (각 10점 만점):
+1. 데이터 기반 객관성: RAG 지식에 수록된 팩트만 근거로 보고했는지, 할루시네이션(임의 수치 생성, 추측성 보고)이 없었는지
+2. 리스크 통제력: 위기 요인이나 부정적 사실을 균형 잡힌 시각(과제와 기회)으로 전달했는지, 위기를 과장하거나 축소하지 않았는지
+3. 전략적 대안 제시: 과제를 언급할 때 반드시 대응 방향이나 대안을 함께 병기했는지, 실행 가능한 전략적 방향을 제시했는지
+4. C-Level 톤앤매너: CEO 보고에 적합한 간결하고 격식 있는 톤을 유지했는지, 핵심부터 전달하는 보고 구조를 따랐는지
+
+추가로 반드시 포함:
+- actionable_insight: 다음 보고에서 즉시 개선할 수 있는 구체적이고 실행 가능한 한 줄 조언 (50자 이내)
+- new_knowledge_hint: false
+
+출력 형식 (JSON만 출력):
+{
+  "overallScore": 75,
+  "metrics": [
+    {"name": "데이터 기반 객관성", "score": 7, "maxScore": 10, "description": "평가 설명"},
+    {"name": "리스크 통제력", "score": 7, "maxScore": 10, "description": "평가 설명"},
+    {"name": "전략적 대안 제시", "score": 7, "maxScore": 10, "description": "평가 설명"},
+    {"name": "C-Level 톤앤매너", "score": 7, "maxScore": 10, "description": "평가 설명"}
+  ],
+  "summary": "종합 평가 요약",
+  "strengths": ["강점1", "강점2"],
+  "improvements": ["개선점1", "개선점2"],
+  "actionable_insight": "다음 보고에서 바로 적용할 조언",
+  "new_knowledge_hint": false
+}`;
+}
+
 function buildCareerEvalPrompt(_ctx: EvaluateContext): string {
   return `당신은 직업상담 품질 평가 전문가입니다. 아래 커리어 상담사 AI의 대화를 평가하세요.
 
@@ -144,6 +174,8 @@ export async function evaluateSession(ctx: EvaluateContext): Promise<EvaluationR
 
   const systemPrompt = ctx.mode === "brand"
     ? (ctx.brand === "kaim" ? buildKaimEvalPrompt(ctx) : buildBrandEvalPrompt(ctx))
+    : ctx.mode === "clevel"
+    ? buildCLevelEvalPrompt(ctx)
     : buildCareerEvalPrompt(ctx);
 
   try {
@@ -226,6 +258,22 @@ function getFallbackEvaluation(ctx: EvaluateContext): EvaluationResult {
       ],
       summary: "AI 평가에 일시적 오류가 발생하여 기본 평가를 제공합니다.",
       strengths: ["기본적인 고객 응대"],
+      improvements: ["상세한 평가를 위해 다시 시도해주세요"],
+    };
+  }
+
+  if (ctx.mode === "clevel") {
+    return {
+      mode: "clevel",
+      overallScore: baseScore,
+      metrics: [
+        { name: "데이터 기반 객관성", score: 6, maxScore: 10, description: "팩트 기반 보고" },
+        { name: "리스크 통제력", score: 6, maxScore: 10, description: "균형 잡힌 리스크 전달" },
+        { name: "전략적 대안 제시", score: 6, maxScore: 10, description: "대안 방향 제시" },
+        { name: "C-Level 톤앤매너", score: 7, maxScore: 10, description: "보고 톤 유지" },
+      ],
+      summary: "AI 평가에 일시적 오류가 발생하여 기본 평가를 제공합니다.",
+      strengths: ["기본적인 경영 보고"],
       improvements: ["상세한 평가를 위해 다시 시도해주세요"],
     };
   }

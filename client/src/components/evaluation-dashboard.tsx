@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef } from "react";
-import { type AgentMode, type BrandType, type EvaluationResult, brandMetrics, kaimMetrics, careerMetrics } from "@shared/schema";
+import { type AgentMode, type BrandType, type EvaluationResult, brandMetrics, kaimMetrics, careerMetrics, clevelMetrics } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -27,6 +27,7 @@ const AGENT_OPTIONS = [
   { value: "brand-blackyak", label: "브랜드 아틀라스 — 블랙야크" },
   { value: "brand-kleannara", label: "브랜드 아틀라스 — 깨끗한나라" },
   { value: "brand-kaim", label: "대한내과학회 에이전트" },
+  { value: "clevel", label: "정무감각 아틀라스 — 깨끗한나라" },
 ];
 
 type DeployMethod = "manual" | "auto" | null;
@@ -74,9 +75,13 @@ export function EvaluationDashboard({
 
   const metricsTemplate = mode === "brand"
     ? (brand === "kaim" ? kaimMetrics : brandMetrics)
+    : mode === "clevel"
+    ? clevelMetrics
     : careerMetrics;
   const modeLabel = mode === "brand"
     ? (brand === "kaim" ? "대한내과학회" : "브랜드 아틀라스")
+    : mode === "clevel"
+    ? "정무감각 아틀라스"
     : "커리어 아틀라스";
 
   const getScoreColor = (score: number, max: number) => {
@@ -95,6 +100,8 @@ export function EvaluationDashboard({
 
   const defaultAgentValue = mode === "brand"
     ? (brand === "kaim" ? "brand-kaim" : brand === "kleannara" ? "brand-kleannara" : "brand-blackyak")
+    : mode === "clevel"
+    ? "clevel"
     : "career";
 
   const openDeployModal = useCallback(() => {
@@ -121,6 +128,7 @@ export function EvaluationDashboard({
       if (brand === "kleannara") return "브랜드 아틀라스 — 깨끗한나라";
       return "브랜드 아틀라스 — 블랙야크";
     }
+    if (mode === "clevel") return "정무감각 아틀라스 — 깨끗한나라";
     return "커리어 아틀라스";
   }, [mode, brand]);
 
@@ -131,6 +139,7 @@ export function EvaluationDashboard({
       if (brand === "kleannara") return "깨끗한나라";
       return "블랙야크";
     }
+    if (mode === "clevel") return "깨끗한나라 C-Level";
     return "커리어 상담";
   }, [mode, brand, persona]);
 

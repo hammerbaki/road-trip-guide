@@ -1,11 +1,12 @@
 # Atlas Simulator - AI Agent Testing Dashboard
 
 ## Overview
-A unified simulation system for testing and evaluating two different AI agents:
+A unified simulation system for testing and evaluating three different AI agents:
 - **Brand Atlas** (브랜드 아틀라스): Multi-brand sales/CS agent supporting BlackYak (outdoor), KleanNara (household goods), and KAIM (대한내과학회, medical association)
 - **Career Atlas** (커리어 아틀라스): Career/psychological counseling agent with RAG-based knowledge retrieval
+- **C-Level Atlas** (정무감각 아틀라스): KleanNara CEO consulting agent with 12-section RAG knowledge base (317 lines), 3-step report flow (Intake→Report→Insight), 4 response principles (hallucination prevention, financial caution, balanced tone, alternative proposal)
 
-Users can either observe AI-vs-AI automatic simulations (AI customer personas converse with Atlas agents) or directly chat with Atlas agents in manual mode. Both modes support evaluation with mode-specific metrics.
+Users can either observe AI-vs-AI automatic simulations (AI customer personas converse with Atlas agents) or directly chat with Atlas agents in manual mode. All three modes support evaluation with mode-specific metrics.
 
 ## Architecture
 - **Frontend**: React + Vite + TailwindCSS + Shadcn UI
@@ -79,10 +80,10 @@ All agent prompts (client, brand, career) enforce these rules at the top of syst
 - Brand switching resets persona selection and chat history
 
 ## Key Files
-- `shared/schema.ts` - Shared types, personas (brand-specific + career), metrics definitions
+- `shared/schema.ts` - Shared types, personas (brand-specific + career + clevel), metrics definitions
 - `client/src/hooks/use-typewriter.ts` - Custom hook for character-by-character typewriter animation
 - `client/src/pages/dashboard.tsx` - Main dashboard page with brand state management, chain reaction logic
-- `client/src/components/mode-switcher.tsx` - Brand/Career mode toggle
+- `client/src/components/mode-switcher.tsx` - Brand/Career/C-Level mode toggle
 - `client/src/components/brand-selector.tsx` - BlackYak/KleanNara brand selector (brand mode only)
 - `client/src/components/persona-selector.tsx` - Dynamic persona dropdown (filtered by mode + brand)
 - `client/src/components/chat-panel.tsx` - Chat interface (AI-vs-AI simulation controls)
@@ -94,6 +95,7 @@ All agent prompts (client, brand, career) enforce these rules at the top of syst
 - `server/agents/client-agent.ts` - Client AI agent (OpenAI persona simulation, brand-aware)
 - `server/agents/brand-agent.ts` - Brand Atlas agent (BlackYak + KleanNara, both OpenAI + knowledge base)
 - `server/agents/career-agent.ts` - Career Atlas agent (OpenAI + RAG)
+- `server/agents/clevel-agent.ts` - C-Level Atlas agent (OpenAI + static markdown RAG knowledge)
 - `server/agents/evaluator.ts` - Mode/brand-aware evaluation logic
 - `server/rag/retriever.ts` - TF-IDF RAG retriever for K-JOBS counseling cases
 - `server/rag/kjobs_cases.jsonl` - 160 counseling case documents
@@ -121,7 +123,7 @@ Two-phase system ensuring Atlas agents improve across sessions:
 
 ### Phase 1: Dynamic Lessons Learned (Short-term)
 - Evaluator generates actionable insights via OpenAI and saves to `server/data/lessons_learned.json`
-- Lessons are mode/brand-specific (brand.blackyak, brand.kleannara, career)
+- Lessons are mode/brand-specific (brand.blackyak, brand.kleannara, career, clevel)
 - Latest 3 lessons are injected into agent system prompts before each response
 - Managed by `server/memory/lessons-store.ts` with async locking and size limits (max 50 per category)
 
@@ -157,6 +159,17 @@ Each persona includes: 6-domain profiling (취업목표/직무수행능력/주�
 - kleannara-2: 사옥 화장실용 B2B 대량 구매 담당자
 - kleannara-3: 생분해/무표백 친환경 화장지 에코슈머
 - kleannara-4: 순수한면 생리대 성분 깐깐한 소비자
+
+## C-Level Atlas (정무감각 아틀라스)
+- **Agent**: `server/agents/clevel-agent.ts` — System prompt from `server/data/kleannara_ceo_system_prompt.md` + RAG knowledge from `server/data/kleannara_rag_knowledge.md` (12 sections, 317 lines)
+- **3-Step Report Flow**: Intake (질문 수렴) → Report (팩트 기반 보고) → Insight (시사점 및 후속 제안)
+- **4 Response Principles**: Hallucination prevention, financial caution, balanced CEO report tone, alternative proposal with every challenge
+- **4 CEO Personas** (AI CEO scenarios testing the agent):
+  - clevel-1: 전략적 큰그림 질문 + 재무 예측 함정 (할루시네이션 유도)
+  - clevel-2: 노사 구조조정 압박 + AI 인력 감축 시나리오 (위기관리)
+  - clevel-3: ESG vs 수익성 딜레마 (균형 잡힌 전략 조언)
+  - clevel-4: 정부정책 수익성 연계 (100원 생리대, 담합 조사)
+- **4 Evaluation Metrics**: 데이터 기반 객관성, 리스크 통제력, 전략적 대안 제시, C-Level 톤앤매너
 
 ## Running
 - `npm run dev` starts Express backend + Vite frontend on port 5000

@@ -34,6 +34,7 @@ interface LessonsData {
     kaim: LessonEntry[];
   };
   career: LessonEntry[];
+  clevel: LessonEntry[];
 }
 
 function readLessons(): LessonsData {
@@ -45,7 +46,7 @@ function readLessons(): LessonsData {
   } catch (err) {
     console.error("[LessonsStore] Failed to read lessons_learned.json:", err);
   }
-  return { brand: { blackyak: [], kleannara: [], kaim: [] }, career: [] };
+  return { brand: { blackyak: [], kleannara: [], kaim: [] }, career: [], clevel: [] };
 }
 
 function writeLessons(data: LessonsData): void {
@@ -72,6 +73,12 @@ export async function addLesson(
       if (data.brand[key].length > MAX_LESSONS_PER_CATEGORY) {
         data.brand[key] = data.brand[key].slice(-MAX_LESSONS_PER_CATEGORY);
       }
+    } else if (mode === "clevel") {
+      if (!data.clevel) data.clevel = [];
+      data.clevel.push(entry);
+      if (data.clevel.length > MAX_LESSONS_PER_CATEGORY) {
+        data.clevel = data.clevel.slice(-MAX_LESSONS_PER_CATEGORY);
+      }
     } else {
       data.career.push(entry);
       if (data.career.length > MAX_LESSONS_PER_CATEGORY) {
@@ -97,6 +104,8 @@ export function getLatestLessons(
   if (mode === "brand") {
     const key = brand === "kaim" ? "kaim" : brand === "kleannara" ? "kleannara" : "blackyak";
     lessons = data.brand[key] || [];
+  } else if (mode === "clevel") {
+    lessons = data.clevel || [];
   } else {
     lessons = data.career;
   }

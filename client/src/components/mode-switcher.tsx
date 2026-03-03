@@ -44,6 +44,24 @@ export function ModeSwitcher({ mode, onModeChange }: ModeSwitcherProps) {
           </span>
         </div>
       </button>
+      <button
+        onClick={() => onModeChange("clevel")}
+        data-testid="button-mode-clevel"
+        className={`
+          flex items-center px-4 py-2.5 rounded-md transition-all duration-200
+          ${mode === "clevel"
+            ? "bg-background text-foreground shadow-sm"
+            : "text-muted-foreground hover:text-foreground"
+          }
+        `}
+      >
+        <div className="flex flex-col items-start text-left">
+          <span className="text-sm font-bold leading-tight">정무감각 아틀라스</span>
+          <span className={`text-[10px] leading-tight mt-0.5 ${mode === "clevel" ? "text-muted-foreground" : "text-muted-foreground/70"}`}>
+            C-Level 경영진을 위한 AI 전략 참모
+          </span>
+        </div>
+      </button>
     </div>
   );
 }

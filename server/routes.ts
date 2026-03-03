@@ -4,6 +4,7 @@ import { chatTurnSchema, evaluateSessionSchema, createSessionSchema, updateMessa
 import { getClientAgentResponse } from "./agents/client-agent";
 import { getBrandAtlasResponse, getBrandAgentContext } from "./agents/brand-agent";
 import { getCareerAtlasResponse, getCareerAgentContext } from "./agents/career-agent";
+import { getCLevelAtlasResponse, getCLevelAgentContext } from "./agents/clevel-agent";
 import { evaluateSession } from "./agents/evaluator";
 import { storage } from "./storage";
 import { synthesizeSpeech, getVoiceIdForRole } from "./tts/elevenlabs";
@@ -18,6 +19,9 @@ function getAtlasGreeting(mode: AgentMode, brand: BrandType): string {
       return "안녕하세요! 깨끗한나라 AI 상담사입니다. 고객님의 건강하고 깨끗한 일상을 위해 어떤 점을 도와드릴까요?";
     }
     return "안녕하세요! 블랙야크 AI 브랜드 매니저입니다. 등산복 사이즈부터 단체복 문의까지, 오늘 어떤 제품을 찾아오셨나요?";
+  }
+  if (mode === "clevel") {
+    return "안녕하세요. 깨끗한나라 AI 전략 참모입니다. 정부 정책, 기업 경영 전략, AI 전환 등 어떤 사안에 대해 보고드릴까요?";
   }
   return "안녕하세요. 케이잡스 AI 커리어 상담사입니다. 현재 겪고 계신 커리어 고민이나 이직에 대해 편하게 말씀해 주세요.";
 }
@@ -72,6 +76,12 @@ export async function registerRoutes(
       if (mode === "brand") {
         atlasMessage = await getBrandAtlasResponse({
           brand: effectiveBrand,
+          personaId: personaId || "manual",
+          message: clientMessage,
+          conversationHistory: updatedHistory,
+        });
+      } else if (mode === "clevel") {
+        atlasMessage = await getCLevelAtlasResponse({
           personaId: personaId || "manual",
           message: clientMessage,
           conversationHistory: updatedHistory,
@@ -223,6 +233,9 @@ export async function registerRoutes(
 
       if (mode === "brand") {
         const ctx = getBrandAgentContext(brand);
+        return res.json(ctx);
+      } else if (mode === "clevel") {
+        const ctx = getCLevelAgentContext();
         return res.json(ctx);
       } else {
         const ctx = getCareerAgentContext();

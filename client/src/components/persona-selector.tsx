@@ -1,4 +1,4 @@
-import { type AgentMode, type BrandType, type Persona, blackyakPersonas, kleannaraPersonas, kaimPersonas, careerPersonas } from "@shared/schema";
+import { type AgentMode, type BrandType, type Persona, blackyakPersonas, kleannaraPersonas, kaimPersonas, careerPersonas, clevelPersonas } from "@shared/schema";
 import {
   Select,
   SelectContent,
@@ -18,13 +18,19 @@ export function PersonaSelector({ mode, brand, selectedPersonaId, onPersonaChang
   let personas: Persona[];
   if (mode === "brand") {
     personas = brand === "kaim" ? kaimPersonas : brand === "kleannara" ? kleannaraPersonas : blackyakPersonas;
+  } else if (mode === "clevel") {
+    personas = clevelPersonas;
   } else {
     personas = careerPersonas;
   }
 
+  const selectorLabel = mode === "clevel"
+    ? "AI CEO 시나리오 선택"
+    : "성능 개선을 위한 고객 페르소나 선택";
+
   return (
     <div className="flex items-center gap-2" data-testid="persona-selector">
-      <span className="text-[11px] text-muted-foreground whitespace-nowrap shrink-0">성능 개선을 위한 고객 페르소나 선택</span>
+      <span className="text-[11px] text-muted-foreground whitespace-nowrap shrink-0">{selectorLabel}</span>
       <Select value={selectedPersonaId || ""} onValueChange={onPersonaChange}>
         <SelectTrigger className="w-[220px]" data-testid="select-persona-trigger">
           <SelectValue placeholder="선택..." />

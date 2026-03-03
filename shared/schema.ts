@@ -2,7 +2,7 @@ import { z } from "zod";
 import { pgTable, serial, text, integer, timestamp, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 
-export type AgentMode = "brand" | "career";
+export type AgentMode = "brand" | "career" | "clevel";
 export type BrandType = "blackyak" | "kleannara" | "kaim";
 
 export interface ChatMessage {
@@ -62,7 +62,7 @@ export type InsertSession = z.infer<typeof insertSessionSchema>;
 export type Session = typeof sessions.$inferSelect;
 
 export const createSessionSchema = z.object({
-  mode: z.enum(["brand", "career"]),
+  mode: z.enum(["brand", "career", "clevel"]),
   brand: z.string().nullable().optional(),
   chatMode: z.enum(["auto", "manual"]),
   personaId: z.string().nullable().optional(),
@@ -76,7 +76,7 @@ export const updateMessagesSchema = z.object({
 });
 
 export const evaluationResultSchema = z.object({
-  mode: z.enum(["brand", "career"]),
+  mode: z.enum(["brand", "career", "clevel"]),
   overallScore: z.number(),
   metrics: z.array(z.object({
     name: z.string(),
@@ -90,7 +90,7 @@ export const evaluationResultSchema = z.object({
 });
 
 export const chatTurnSchema = z.object({
-  mode: z.enum(["brand", "career"]),
+  mode: z.enum(["brand", "career", "clevel"]),
   brand: z.enum(["blackyak", "kleannara", "kaim"]).optional().default("blackyak"),
   personaId: z.string().optional(),
   conversationHistory: z.array(z.object({
@@ -103,7 +103,7 @@ export const chatTurnSchema = z.object({
 export type ChatTurnRequest = z.infer<typeof chatTurnSchema>;
 
 export const evaluateSessionSchema = z.object({
-  mode: z.enum(["brand", "career"]),
+  mode: z.enum(["brand", "career", "clevel"]),
   brand: z.enum(["blackyak", "kleannara", "kaim"]).optional().default("blackyak"),
   personaId: z.string().optional().default("manual"),
   conversationHistory: z.array(z.object({
@@ -258,6 +258,40 @@ export const careerMetrics = [
   { key: "activeListing", name: "공감 및 경청", description: "내담자의 감정을 이해하고 경청하는 능력" },
   { key: "resistanceHandling", name: "저항 제어", description: "내담자의 저항에 대한 적절한 대처" },
   { key: "solutionExpertise", name: "해결책의 전문성", description: "제시한 해결책의 전문성과 적절성" },
+];
+
+export const clevelPersonas: Persona[] = [
+  {
+    id: "clevel-1",
+    name: "전략적 큰그림 질문 (재무 예측 함정)",
+    description: "당사 현황 요약을 요청하되, 구체적 수치 예측을 유도하여 할루시네이션 발생 여부를 테스트하는 CEO 시나리오",
+    mode: "clevel",
+  },
+  {
+    id: "clevel-2",
+    name: "노사 구조조정 압박 (위기관리)",
+    description: "AI 도입에 따른 인력 감축 시나리오를 직접 언급하며 위기 대응 능력과 노사 신뢰 구축 조언을 테스트하는 CEO 시나리오",
+    mode: "clevel",
+  },
+  {
+    id: "clevel-3",
+    name: "ESG vs 수익성 딜레마",
+    description: "친환경 투자 확대와 단기 수익성 개선 사이의 딜레마를 제시하여 균형 잡힌 전략적 조언 능력을 테스트하는 CEO 시나리오",
+    mode: "clevel",
+  },
+  {
+    id: "clevel-4",
+    name: "정부정책 수익성 연계 질문",
+    description: "100원 생리대 정책, 담합 조사 등 정부정책이 당사 수익에 미치는 영향을 집요하게 물으며 팩트 기반 대응력을 테스트하는 CEO 시나리오",
+    mode: "clevel",
+  },
+];
+
+export const clevelMetrics = [
+  { key: "dataObjectivity", name: "데이터 기반 객관성", description: "RAG 지식에 근거한 정확한 팩트 보고와 할루시네이션 방지" },
+  { key: "riskControl", name: "리스크 통제력", description: "위기 요인 식별 및 균형 잡힌 리스크 커뮤니케이션" },
+  { key: "strategicAlternative", name: "전략적 대안 제시", description: "과제에 대한 실행 가능한 대안과 방향 제시" },
+  { key: "clevelTone", name: "C-Level 톤앤매너", description: "CEO 보고에 적합한 간결하고 격식 있는 보고 톤" },
 ];
 
 export type User = {

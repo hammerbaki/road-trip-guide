@@ -489,7 +489,7 @@ export function ChatPanel({
       <div className={mode === "clevel" ? "" : "border-t"}>
         {chatMode === "auto" ? (
           mode === "clevel" ? (
-            <div className="flex flex-col gap-4 px-5 py-4" style={{ borderTop: '1px solid hsl(220 30% 24% / 0.5)' }} data-testid="auto-control-bar">
+            <div className="flex flex-col gap-4 px-5 py-4 border-t exec-border-subtle" data-testid="auto-control-bar">
               {!viewingSession && (
                 <PersonaSelector
                   mode={mode}

@@ -585,16 +585,16 @@ export default function Dashboard() {
   const isClevelMode = mode === "clevel";
 
   return (
-    <div className={`flex flex-col h-screen ${isClevelMode ? "exec-theme" : ""}`} data-testid="dashboard">
+    <div className={`flex flex-col h-screen ${isClevelMode ? "exec-theme exec-bg" : ""}`} data-testid="dashboard">
       {isClevelMode ? (
-        <header className="exec-header flex items-center justify-between gap-3 px-6 py-4 sticky top-0 z-50">
+        <header className="exec-header flex items-center justify-between gap-3 px-6 py-5 sticky top-0 z-50">
           <div className="flex items-center gap-4 flex-wrap">
             <ModeSwitcher mode={mode} onModeChange={handleModeChange} />
           </div>
           <div className="flex items-center gap-3">
             <button
               onClick={() => setHistoryOpen(!historyOpen)}
-              className={`exec-btn-secondary px-3 py-1.5 text-xs ${historyOpen ? "!border-[hsl(var(--exec-gold)/0.7)]" : ""}`}
+              className={`exec-btn-secondary px-3 py-1.5 text-xs ${historyOpen ? "!border-[hsl(var(--exec-navy)/0.5)]" : ""}`}
               data-testid="button-toggle-history"
             >
               대화 이력
@@ -677,7 +677,7 @@ export default function Dashboard() {
             />
           </div>
         </div>
-        <div className={`shrink-0 hidden md:block ${isClevelMode ? "w-[440px]" : "w-[380px] border-l"}`}>
+        <div className={`shrink-0 hidden md:block ${isClevelMode ? "w-[440px] border-l exec-border-subtle" : "w-[380px] border-l"}`}>
           <EvaluationDashboard
             mode={mode}
             brand={brand}

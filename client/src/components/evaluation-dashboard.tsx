@@ -293,8 +293,8 @@ export function EvaluationDashboard({
   if (isClevel) {
     return (
       <div className="flex flex-col h-full exec-bg" data-testid="evaluation-dashboard">
-        <div className="flex flex-col gap-1 px-6 pt-6 pb-4 shrink-0" style={{ borderBottom: '1px solid hsl(220 30% 24% / 0.5)' }}>
-          <h2 className="text-lg font-bold tracking-tight exec-gold-text" data-testid="text-exec-title">
+        <div className="flex flex-col gap-1 px-6 pt-6 pb-4 shrink-0 border-b exec-border-subtle">
+          <h2 className="text-lg font-bold tracking-tight exec-navy-text" data-testid="text-exec-title">
             최고경영진 전용 전략 대시보드
           </h2>
           <p className="text-[11px] exec-text-muted tracking-wide">
@@ -320,7 +320,7 @@ export function EvaluationDashboard({
           {hasClevelInsight ? (
             <div className="space-y-6" data-testid="clevel-insight-report" data-print-area>
               <div>
-                <h3 className="text-xl font-bold tracking-tight mb-2" style={{ color: 'hsl(30 6% 90%)' }} data-testid="text-report-title">
+                <h3 className="text-xl font-bold tracking-tight mb-2 exec-navy-text" data-testid="text-report-title">
                   경영진 인사이트 보고서
                 </h3>
                 <div className="exec-divider" />
@@ -330,7 +330,7 @@ export function EvaluationDashboard({
                 <div className="exec-section-label">
                   핵심 이슈 진단
                 </div>
-                <p className="text-[15px] leading-[1.85]" style={{ color: 'hsl(30 6% 88%)' }}>
+                <p className="exec-text-body">
                   {evaluation.coreIssueDiagnosis}
                 </p>
               </div>
@@ -339,7 +339,7 @@ export function EvaluationDashboard({
                 <div className="exec-section-label">
                   재무 및 리스크 임팩트
                 </div>
-                <p className="text-[15px] leading-[1.85]" style={{ color: 'hsl(30 6% 88%)' }}>
+                <p className="exec-text-body">
                   {evaluation.financialRiskImpact}
                 </p>
               </div>
@@ -362,13 +362,12 @@ export function EvaluationDashboard({
 
               <div
                 data-testid="section-strategic-advice"
-                className="exec-report-section"
-                style={{ borderLeft: '3px solid hsl(38 45% 61% / 0.5)', borderRadius: '0 12px 12px 0' }}
+                className="exec-report-section exec-advice-accent"
               >
                 <div className="exec-section-label">
                   전략 참모의 최종 제언
                 </div>
-                <p className="text-[15px] font-medium italic leading-[1.85]" style={{ color: 'hsl(30 6% 90%)' }}>
+                <p className="exec-text-body font-medium italic">
                   {evaluation.strategicAdvice}
                 </p>
               </div>
@@ -411,7 +410,7 @@ export function EvaluationDashboard({
                     </button>
                   )}
                   <button
-                    className="exec-btn-secondary w-full text-[14px] py-3"
+                    className="exec-btn-primary w-full text-[14px] py-3"
                     onClick={() => {
                       const blocks = [
                         `[핵심 이슈 진단]\n${evaluation.coreIssueDiagnosis}`,
@@ -428,7 +427,7 @@ export function EvaluationDashboard({
                     내용 복사
                   </button>
                   <button
-                    className="exec-btn-secondary w-full text-[14px] py-3"
+                    className="exec-btn-primary w-full text-[14px] py-3"
                     onClick={() => window.print()}
                     data-testid="button-print-report"
                   >
@@ -440,7 +439,7 @@ export function EvaluationDashboard({
           ) : (
             <div className="flex flex-col items-center justify-center text-center py-16 gap-4">
               <div className="exec-divider w-16 mb-2" />
-              <p className="text-[15px] font-medium" style={{ color: 'hsl(30 6% 85%)' }}>분석 결과 없음</p>
+              <p className="text-[15px] font-medium exec-navy-text">분석 결과 없음</p>
               <p className="text-[13px] exec-text-muted max-w-[260px] leading-relaxed">
                 {hasMessages
                   ? "시뮬레이션 종료 후 '전략 분석 실행' 버튼을 클릭하세요."

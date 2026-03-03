@@ -53,7 +53,7 @@ export function PersonaSelector({ mode, brand, selectedPersonaId, onPersonaChang
                   {String(index + 1).padStart(2, '0')}
                 </span>
                 <div className="flex flex-col gap-1.5 min-w-0">
-                  <span className="text-[14px] font-semibold leading-snug" style={{ color: 'hsl(30 6% 90%)' }}>
+                  <span className="text-[14px] font-semibold leading-snug exec-navy-text">
                     {persona.name}
                   </span>
                   <span className="text-[11px] leading-relaxed exec-text-muted line-clamp-2">

@@ -62,7 +62,10 @@ export default function Dashboard() {
     setIsAudioPlaying(false);
   }, []);
 
-  const playTTS = useCallback((text: string, role: "atlas" | "client" = "atlas"): Promise<void> => {
+  const modeRef = useRef(mode);
+  modeRef.current = mode;
+
+  const playTTS = useCallback((text: string, role: string = "atlas"): Promise<void> => {
     stopAudio();
     return new Promise<void>((resolve) => {
       const controller = new AbortController();
@@ -216,7 +219,14 @@ export default function Dashboard() {
   const voiceModeRef = useRef(voiceMode);
   voiceModeRef.current = voiceMode;
 
-  const maybePlayTTS = useCallback(async (text: string, role: "atlas" | "client" = "atlas") => {
+  const resolveTTSRole = useCallback((messageRole: "atlas" | "client"): string => {
+    if (modeRef.current === "clevel") {
+      return messageRole === "atlas" ? "clevel-atlas" : "clevel-ceo";
+    }
+    return messageRole;
+  }, []);
+
+  const maybePlayTTS = useCallback(async (text: string, role: string = "atlas") => {
     if (voiceModeRef.current !== "voice") return;
     if (!text || text.length === 0) return;
     await playTTS(text, role);
@@ -246,7 +256,7 @@ export default function Dashboard() {
         setIsTyping(true);
 
         if (voiceModeRef.current === "voice") {
-          playTTS(greetingText, "atlas");
+          playTTS(greetingText, resolveTTSRole("atlas"));
         }
 
         const newId = await saveSession(
@@ -285,9 +295,9 @@ export default function Dashboard() {
     setMessages((prev) => [...prev, msg]);
 
     if (voiceModeRef.current === "voice") {
-      maybePlayTTS(msg.content, msg.role);
+      maybePlayTTS(msg.content, resolveTTSRole(msg.role));
     }
-  }, [isTyping, typingMessageId, pendingChainMsgs, maybePlayTTS, isAudioPlaying]);
+  }, [isTyping, typingMessageId, pendingChainMsgs, maybePlayTTS, isAudioPlaying, resolveTTSRole]);
 
   const handleStartSimulation = useCallback(async () => {
     if (!personaId) return;
@@ -308,7 +318,7 @@ export default function Dashboard() {
       setIsTyping(true);
 
       if (voiceModeRef.current === "voice") {
-        playTTS(greetingText, "atlas");
+        playTTS(greetingText, resolveTTSRole("atlas"));
       }
 
       const newId = await saveSession(
@@ -472,7 +482,7 @@ export default function Dashboard() {
       const allMsgs = [...withClient, atlasMsg];
       setMessages(allMsgs);
 
-      maybePlayTTS(data.atlas_message, "atlas");
+      maybePlayTTS(data.atlas_message, resolveTTSRole("atlas"));
 
       saveSession(
         allMsgs.map(m => ({ role: m.role, content: m.content })),
@@ -487,7 +497,7 @@ export default function Dashboard() {
     } finally {
       setIsLoading(false);
     }
-  }, [mode, brand, messages, isTyping, sessionId, personaId, saveSession, toast, stopAudio, maybePlayTTS]);
+  }, [mode, brand, messages, isTyping, sessionId, personaId, saveSession, toast, stopAudio, maybePlayTTS, resolveTTSRole]);
 
   const handleEvaluate = useCallback(async () => {
     if (messages.length === 0) return;
@@ -511,6 +521,14 @@ export default function Dashboard() {
       if (sessionId) {
         apiRequest("PATCH", `/api/sessions/${sessionId}/evaluation`, data).catch(() => {});
       }
+
+      if (mode === "clevel" && data.briefingScript && voiceModeRef.current === "voice") {
+        setTimeout(() => {
+          if (voiceModeRef.current === "voice" && modeRef.current === "clevel") {
+            playTTS(data.briefingScript!, "analyst");
+          }
+        }, 600);
+      }
     } catch (error: any) {
       toast({
         title: "평가 오류",
@@ -520,7 +538,7 @@ export default function Dashboard() {
     } finally {
       setIsEvaluating(false);
     }
-  }, [mode, brand, personaId, messages, sessionId, toast]);
+  }, [mode, brand, personaId, messages, sessionId, toast, playTTS]);
 
   const handleSelectSession = useCallback((session: Session) => {
     stopAudio();
@@ -543,11 +561,11 @@ export default function Dashboard() {
     setMessages(msgs);
 
     const eval_ = session.evaluation as any;
-    setEvaluation(
-      eval_ && typeof eval_.overallScore === "number" && Array.isArray(eval_.metrics)
-        ? eval_ as EvaluationResult
-        : null
+    const isValidEval = eval_ && (
+      (typeof eval_.overallScore === "number" && Array.isArray(eval_.metrics)) ||
+      (typeof eval_.coreIssueDiagnosis === "string")
     );
+    setEvaluation(isValidEval ? eval_ as EvaluationResult : null);
     setIsTyping(false);
     setTypingMessageId(null);
     setPendingChainMsgs([]);
@@ -642,6 +660,7 @@ export default function Dashboard() {
             messages={messages}
             persona={currentPersona}
             onEvaluate={handleEvaluate}
+            onPlayBriefing={mode === "clevel" ? (text: string) => playTTS(text, "analyst") : undefined}
           />
         </div>
       </div>

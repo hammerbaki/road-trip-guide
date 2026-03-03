@@ -34,6 +34,11 @@ export interface EvaluationResult {
   summary: string;
   strengths: string[];
   improvements: string[];
+  coreIssueDiagnosis?: string;
+  financialRiskImpact?: string;
+  departmentActions?: { department: string; action: string }[];
+  strategicAdvice?: string;
+  briefingScript?: string;
 }
 
 export type ChatMode = "auto" | "manual";
@@ -87,6 +92,14 @@ export const evaluationResultSchema = z.object({
   summary: z.string(),
   strengths: z.array(z.string()),
   improvements: z.array(z.string()),
+  coreIssueDiagnosis: z.string().optional(),
+  financialRiskImpact: z.string().optional(),
+  departmentActions: z.array(z.object({
+    department: z.string(),
+    action: z.string(),
+  })).optional(),
+  strategicAdvice: z.string().optional(),
+  briefingScript: z.string().optional(),
 });
 
 export const chatTurnSchema = z.object({

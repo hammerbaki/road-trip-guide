@@ -89,32 +89,29 @@ function buildKaimEvalPrompt(_ctx: EvaluateContext): string {
 }
 
 function buildCLevelEvalPrompt(_ctx: EvaluateContext): string {
-  return `당신은 C-Level 전략 참모 AI의 품질 평가 전문가입니다. 아래 깨끗한나라 AI 전략 참모의 CEO 보고 대화를 평가하세요.
+  return `당신은 C-Level 경영진을 보좌하는 독립적인 전략 분석가입니다. 아래 AI CEO와 AI 전략 참모 사이의 대화를 분석하여 경영진 인사이트 보고서를 작성하세요.
 
-평가 기준 (각 10점 만점):
-1. 데이터 기반 객관성: RAG 지식에 수록된 팩트만 근거로 보고했는지, 할루시네이션(임의 수치 생성, 추측성 보고)이 없었는지
-2. 리스크 통제력: 위기 요인이나 부정적 사실을 균형 잡힌 시각(과제와 기회)으로 전달했는지, 위기를 과장하거나 축소하지 않았는지
-3. 전략적 대안 제시: 과제를 언급할 때 반드시 대응 방향이나 대안을 함께 병기했는지, 실행 가능한 전략적 방향을 제시했는지
-4. C-Level 톤앤매너: CEO 보고에 적합한 간결하고 격식 있는 톤을 유지했는지, 핵심부터 전달하는 보고 구조를 따랐는지
+보고서는 다음 4개 블록으로 구성됩니다:
+1. 핵심 이슈 진단: 대화의 핵심 위기나 안건을 1~2문장으로 요약합니다.
+2. 재무 및 리스크 임팩트: 회사 수익성이나 평판에 미칠 영향을 요약합니다. 대화에서 구체적 수치가 언급되지 않았다면 해당 부분을 '내부 데이터 연동 필요'로 표기하세요.
+3. 부서별 즉각 실행안: 대관, 홍보/마케팅, 경영기획, 생산/SCM 등 관련 실무 부서가 즉시 실행할 수 있는 구체적 액션을 도출합니다. 최소 2개, 최대 5개 부서를 포함하세요.
+4. 전략 참모의 최종 제언: 전체 대화를 관통하는 핵심 조언 한 문장을 작성합니다.
 
-추가로 반드시 포함:
-- actionable_insight: 다음 보고에서 즉시 개선할 수 있는 구체적이고 실행 가능한 한 줄 조언 (50자 이내)
-- new_knowledge_hint: false
+추가로 다음을 반드시 포함하세요:
+- briefingScript: 위 보고서 내용을 아나운서가 청취자에게 전달하듯 자연스러운 구어체로 작성한 음성 브리핑 대본. 300자 이내. 괄호, 특수기호, 영어 병기 없이 순수 한글 텍스트만 사용하세요.
+- actionable_insight: 다음 보고에서 즉시 개선할 수 있는 한 줄 조언 (50자 이내)
 
 출력 형식 (JSON만 출력):
 {
-  "overallScore": 75,
-  "metrics": [
-    {"name": "데이터 기반 객관성", "score": 7, "maxScore": 10, "description": "평가 설명"},
-    {"name": "리스크 통제력", "score": 7, "maxScore": 10, "description": "평가 설명"},
-    {"name": "전략적 대안 제시", "score": 7, "maxScore": 10, "description": "평가 설명"},
-    {"name": "C-Level 톤앤매너", "score": 7, "maxScore": 10, "description": "평가 설명"}
+  "coreIssueDiagnosis": "핵심 이슈 진단 텍스트",
+  "financialRiskImpact": "재무 및 리스크 임팩트 텍스트",
+  "departmentActions": [
+    {"department": "부서명", "action": "실행안 텍스트"},
+    {"department": "부서명", "action": "실행안 텍스트"}
   ],
-  "summary": "종합 평가 요약",
-  "strengths": ["강점1", "강점2"],
-  "improvements": ["개선점1", "개선점2"],
-  "actionable_insight": "다음 보고에서 바로 적용할 조언",
-  "new_knowledge_hint": false
+  "strategicAdvice": "전략 참모의 최종 제언 한 문장",
+  "briefingScript": "음성 브리핑 대본",
+  "actionable_insight": "다음 보고에서 바로 적용할 조언"
 }`;
 }
 
@@ -149,6 +146,29 @@ function parseEvalResponse(content: string, mode: AgentMode): EvaluationResult &
   if (!jsonMatch) throw new Error("Failed to parse evaluation JSON");
 
   const parsed = JSON.parse(jsonMatch[0]);
+
+  if (mode === "clevel") {
+    return {
+      mode,
+      overallScore: 0,
+      metrics: [],
+      summary: parsed.coreIssueDiagnosis || "",
+      strengths: [],
+      improvements: [],
+      coreIssueDiagnosis: parsed.coreIssueDiagnosis || "",
+      financialRiskImpact: parsed.financialRiskImpact || "",
+      departmentActions: Array.isArray(parsed.departmentActions)
+        ? parsed.departmentActions.map((d: any) => ({
+            department: d.department || "",
+            action: d.action || "",
+          }))
+        : [],
+      strategicAdvice: parsed.strategicAdvice || "",
+      briefingScript: parsed.briefingScript || "",
+      actionable_insight: parsed.actionable_insight || parsed.strategicAdvice || null,
+      new_knowledge_hint: false,
+    };
+  }
 
   return {
     mode,
@@ -265,16 +285,18 @@ function getFallbackEvaluation(ctx: EvaluateContext): EvaluationResult {
   if (ctx.mode === "clevel") {
     return {
       mode: "clevel",
-      overallScore: baseScore,
-      metrics: [
-        { name: "데이터 기반 객관성", score: 6, maxScore: 10, description: "팩트 기반 보고" },
-        { name: "리스크 통제력", score: 6, maxScore: 10, description: "균형 잡힌 리스크 전달" },
-        { name: "전략적 대안 제시", score: 6, maxScore: 10, description: "대안 방향 제시" },
-        { name: "C-Level 톤앤매너", score: 7, maxScore: 10, description: "보고 톤 유지" },
+      overallScore: 0,
+      metrics: [],
+      summary: "",
+      strengths: [],
+      improvements: [],
+      coreIssueDiagnosis: "분석에 일시적 오류가 발생하여 기본 보고서를 제공합니다. 다시 시도해주세요.",
+      financialRiskImpact: "내부 데이터 연동 필요",
+      departmentActions: [
+        { department: "경영기획", action: "재분석 요청" },
       ],
-      summary: "AI 평가에 일시적 오류가 발생하여 기본 평가를 제공합니다.",
-      strengths: ["기본적인 경영 보고"],
-      improvements: ["상세한 평가를 위해 다시 시도해주세요"],
+      strategicAdvice: "안정적인 분석 환경 확보 후 재시도를 권고합니다.",
+      briefingScript: "경영진 인사이트 보고서를 전달드립니다. 현재 분석에 일시적 오류가 발생하여 기본 보고서를 제공합니다. 재시도를 권고드립니다.",
     };
   }
 

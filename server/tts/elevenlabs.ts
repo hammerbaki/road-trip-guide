@@ -1,12 +1,18 @@
 // ElevenLabs TTS service - uses Replit connector for secure API key management
 import { Readable } from "stream";
 
-const ATLAS_VOICE_ID = "21m00Tcm4TlvDq8ikWAM"; // "Rachel" - warm, trustworthy female voice for Atlas agent
-const CLIENT_VOICE_ID = "29vD33N1CtxCmqQRPOHJ"; // "Drew" - casual male voice for Client AI
+const ATLAS_VOICE_ID = "21m00Tcm4TlvDq8ikWAM";
+const CLIENT_VOICE_ID = "29vD33N1CtxCmqQRPOHJ";
+const CLEVEL_CEO_VOICE_ID = "XB0fDUnXU5powFXDhCwa";
+const CLEVEL_ATLAS_VOICE_ID = "TxGEqnHWrfWFTfGW9XjX";
+const ANALYST_VOICE_ID = "MF3mGyEYCl7XYWbV9V6O";
 const MODEL_ID = "eleven_multilingual_v2";
 
 export function getVoiceIdForRole(role?: string): string {
   if (role === "client") return CLIENT_VOICE_ID;
+  if (role === "clevel-ceo") return CLEVEL_CEO_VOICE_ID;
+  if (role === "clevel-atlas") return CLEVEL_ATLAS_VOICE_ID;
+  if (role === "analyst") return ANALYST_VOICE_ID;
   return ATLAS_VOICE_ID;
 }
 

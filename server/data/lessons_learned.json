@@ -234,5 +234,13 @@
       "overallScore": 78,
       "insight": "고객의 디지털 역량 향상을 위한 단계별 학습 계획을 논의하세요."
     }
+  ],
+  "clevel": [
+    {
+      "timestamp": "2026-03-03T05:38:57.376Z",
+      "personaId": "clevel-4",
+      "overallScore": 73,
+      "insight": "구체적인 데이터와 사례를 포함하여 보고서 신뢰성 강화."
+    }
   ]
 }

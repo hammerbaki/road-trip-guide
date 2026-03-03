@@ -143,6 +143,7 @@ export function ChatPanel({
 
   const getLogo = () => {
     if (mode === "career") return careerLogo;
+    if (mode === "clevel") return kleannaraLogo;
     if (mode === "brand" && brand === "kleannara") return kleannaraLogo;
     if (mode === "brand" && brand === "kaim") return kaimLogo;
     return brandLogo;

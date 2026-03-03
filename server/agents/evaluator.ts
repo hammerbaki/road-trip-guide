@@ -91,26 +91,28 @@ function buildKaimEvalPrompt(_ctx: EvaluateContext): string {
 function buildCLevelEvalPrompt(_ctx: EvaluateContext): string {
   return `당신은 C-Level 경영진을 보좌하는 독립적인 전략 분석가입니다. 아래 AI CEO와 AI 전략 참모 사이의 대화를 분석하여 경영진 인사이트 보고서를 작성하세요.
 
-보고서는 다음 4개 블록으로 구성됩니다:
-1. 핵심 이슈 진단: 대화의 핵심 위기나 안건을 1~2문장으로 요약합니다.
-2. 재무 및 리스크 임팩트: 회사 수익성이나 평판에 미칠 영향을 요약합니다. 대화에서 구체적 수치가 언급되지 않았다면 해당 부분을 '내부 데이터 연동 필요'로 표기하세요.
-3. 부서별 즉각 실행안: 대관, 홍보/마케팅, 경영기획, 생산/SCM 등 관련 실무 부서가 즉시 실행할 수 있는 구체적 액션을 도출합니다. 최소 2개, 최대 5개 부서를 포함하세요.
-4. 전략 참모의 최종 제언: 전체 대화를 관통하는 핵심 조언 한 문장을 작성합니다.
+보고서는 반드시 아래 2가지 항목으로만 구성하십시오.
 
-추가로 다음을 반드시 포함하세요:
-- briefingScript: 위 보고서 내용을 아나운서가 청취자에게 전달하듯 자연스러운 구어체로 작성한 음성 브리핑 대본. 300자 이내. 괄호, 특수기호, 영어 병기 없이 순수 한글 텍스트만 사용하세요.
+1. 전략 참모의 핵심 브리핑:
+- 기존의 핵심 이슈 진단, 재무 및 리스크 임팩트, 최종 제언을 하나로 합쳐서 작성합니다.
+- 반드시 두괄식으로 결론과 제언을 첫 문장에 배치하세요.
+- 음성(TTS)으로 바로 읽힐 텍스트이므로, 마크다운 기호(별표, 샵 등)를 일절 쓰지 말고 "대표님, ~해야 합니다. 그 이유는 ~하기 때문입니다."와 같이 자연스럽고 정중한 보고용 구어체 평문(3~4문장 내외)으로 작성하세요.
+- 괄호, 특수기호, 영어 병기 없이 순수 한글 텍스트만 사용하세요.
+
+2. 부서별 즉각 실행안:
+- 브리핑 내용을 뒷받침할 각 부서의 실행안을 짧은 단답형으로 요약합니다.
+- 최소 2개, 최대 5개 부서를 포함하세요. (예: 경영기획: 데이터 수집 / 홍보: 성과 자료 준비)
+
+추가:
 - actionable_insight: 다음 보고에서 즉시 개선할 수 있는 한 줄 조언 (50자 이내)
 
 출력 형식 (JSON만 출력):
 {
-  "coreIssueDiagnosis": "핵심 이슈 진단 텍스트",
-  "financialRiskImpact": "재무 및 리스크 임팩트 텍스트",
+  "briefingScript": "전략 참모의 핵심 브리핑 전체 텍스트 (두괄식, 구어체 평문, 3~4문장)",
   "departmentActions": [
-    {"department": "부서명", "action": "실행안 텍스트"},
-    {"department": "부서명", "action": "실행안 텍스트"}
+    {"department": "부서명", "action": "실행안"},
+    {"department": "부서명", "action": "실행안"}
   ],
-  "strategicAdvice": "전략 참모의 최종 제언 한 문장",
-  "briefingScript": "음성 브리핑 대본",
   "actionable_insight": "다음 보고에서 바로 적용할 조언"
 }`;
 }
@@ -148,24 +150,25 @@ function parseEvalResponse(content: string, mode: AgentMode): EvaluationResult &
   const parsed = JSON.parse(jsonMatch[0]);
 
   if (mode === "clevel") {
+    const briefing = parsed.briefingScript || "";
     return {
       mode,
       overallScore: 0,
       metrics: [],
-      summary: parsed.coreIssueDiagnosis || "",
+      summary: briefing,
       strengths: [],
       improvements: [],
-      coreIssueDiagnosis: parsed.coreIssueDiagnosis || "",
-      financialRiskImpact: parsed.financialRiskImpact || "",
+      coreIssueDiagnosis: briefing,
+      financialRiskImpact: "",
       departmentActions: Array.isArray(parsed.departmentActions)
         ? parsed.departmentActions.map((d: any) => ({
             department: d.department || "",
             action: d.action || "",
           }))
         : [],
-      strategicAdvice: parsed.strategicAdvice || "",
-      briefingScript: parsed.briefingScript || "",
-      actionable_insight: parsed.actionable_insight || parsed.strategicAdvice || null,
+      strategicAdvice: briefing,
+      briefingScript: briefing,
+      actionable_insight: parsed.actionable_insight || null,
       new_knowledge_hint: false,
     };
   }
@@ -290,13 +293,13 @@ function getFallbackEvaluation(ctx: EvaluateContext): EvaluationResult {
       summary: "",
       strengths: [],
       improvements: [],
-      coreIssueDiagnosis: "분석에 일시적 오류가 발생하여 기본 보고서를 제공합니다. 다시 시도해주세요.",
-      financialRiskImpact: "내부 데이터 연동 필요",
+      coreIssueDiagnosis: "",
+      financialRiskImpact: "",
       departmentActions: [
         { department: "경영기획", action: "재분석 요청" },
       ],
-      strategicAdvice: "안정적인 분석 환경 확보 후 재시도를 권고합니다.",
-      briefingScript: "경영진 인사이트 보고서를 전달드립니다. 현재 분석에 일시적 오류가 발생하여 기본 보고서를 제공합니다. 재시도를 권고드립니다.",
+      strategicAdvice: "",
+      briefingScript: "대표님, 현재 분석에 일시적 오류가 발생하여 기본 보고서를 제공합니다. 안정적인 분석 환경 확보 후 재시도를 권고드립니다.",
     };
   }
 

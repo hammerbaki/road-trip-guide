@@ -197,11 +197,9 @@ export function EvaluationDashboard({
           summary: evaluation.summary,
           strengths: evaluation.strengths,
           improvements: evaluation.improvements,
-          ...(evaluation.coreIssueDiagnosis ? {
-            coreIssueDiagnosis: evaluation.coreIssueDiagnosis,
-            financialRiskImpact: evaluation.financialRiskImpact,
+          ...(evaluation.briefingScript ? {
+            briefingScript: evaluation.briefingScript,
             departmentActions: evaluation.departmentActions,
-            strategicAdvice: evaluation.strategicAdvice,
           } : {}),
         } : null,
         lessons_learned: lessonsLearned,
@@ -290,7 +288,8 @@ export function EvaluationDashboard({
     "실행";
 
   const isClevel = mode === "clevel";
-  const hasClevelInsight = isClevel && evaluation && evaluation.coreIssueDiagnosis;
+  const clevelBriefingText = evaluation?.briefingScript || evaluation?.coreIssueDiagnosis || evaluation?.strategicAdvice || "";
+  const hasClevelInsight = isClevel && evaluation && clevelBriefingText;
 
   if (isClevel) {
     return (
@@ -322,82 +321,61 @@ export function EvaluationDashboard({
                 <div className="exec-divider" />
               </div>
 
-              <div className="exec-report-section" data-testid="section-core-issue">
+              <div className="exec-briefing-hero" data-testid="section-briefing">
                 <div className="exec-section-label">
-                  핵심 이슈 진단
+                  전략 참모의 핵심 브리핑
                 </div>
-                <p className="exec-text-body">
-                  {evaluation.coreIssueDiagnosis}
+                <p className="exec-text-body text-[15px] leading-[1.85]">
+                  {clevelBriefingText}
                 </p>
-              </div>
 
-              <div className="exec-report-section" data-testid="section-financial-risk">
-                <div className="exec-section-label">
-                  재무 및 리스크 임팩트
-                </div>
-                <p className="exec-text-body">
-                  {evaluation.financialRiskImpact}
-                </p>
-              </div>
-
-              <div className="exec-report-section" data-testid="section-department-actions">
-                <div className="exec-section-label">
-                  부서별 즉각 실행안
-                </div>
-                <div className="space-y-4">
-                  {evaluation.departmentActions?.map((item, i) => (
-                    <div key={i} className="flex gap-4">
-                      <span className="text-[14px] font-bold shrink-0 min-w-[90px] exec-gold-text">{item.department}</span>
-                      <span className="text-[14px] leading-[1.75] exec-text-muted">{item.action}</span>
+                {isAudioPlaying && (
+                  <div className="flex items-center gap-3 pt-3" data-testid="briefing-active">
+                    <div className="flex items-end gap-1">
+                      <span className="exec-waveform-bar" style={{ animationDelay: "0s" }} />
+                      <span className="exec-waveform-bar" style={{ animationDelay: "0.12s" }} />
+                      <span className="exec-waveform-bar" style={{ animationDelay: "0.24s" }} />
+                      <span className="exec-waveform-bar" style={{ animationDelay: "0.36s" }} />
+                      <span className="exec-waveform-bar" style={{ animationDelay: "0.48s" }} />
                     </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="exec-divider" />
-
-              <div
-                data-testid="section-strategic-advice"
-                className="exec-report-section exec-advice-accent"
-              >
-                <div className="exec-section-label">
-                  전략 참모의 최종 제언
-                </div>
-                <p className="exec-text-body font-medium italic">
-                  {evaluation.strategicAdvice}
-                </p>
-              </div>
-
-              <div className="exec-divider" />
-
-              {isAudioPlaying && (
-                <div className="flex items-center justify-center gap-3 py-3" data-testid="briefing-active">
-                  <div className="flex items-end gap-1">
-                    <span className="exec-waveform-bar" style={{ animationDelay: "0s" }} />
-                    <span className="exec-waveform-bar" style={{ animationDelay: "0.12s" }} />
-                    <span className="exec-waveform-bar" style={{ animationDelay: "0.24s" }} />
-                    <span className="exec-waveform-bar" style={{ animationDelay: "0.36s" }} />
-                    <span className="exec-waveform-bar" style={{ animationDelay: "0.48s" }} />
+                    <span className="text-[12px] exec-text-muted">브리핑 중</span>
+                    {onStopAudio && (
+                      <button
+                        className="exec-toolbar-btn"
+                        onClick={onStopAudio}
+                        data-testid="button-stop-briefing"
+                      >
+                        중지
+                      </button>
+                    )}
                   </div>
-                  <span className="text-[12px] exec-text-muted">브리핑 중</span>
-                  {onStopAudio && (
-                    <button
-                      className="exec-toolbar-btn"
-                      onClick={onStopAudio}
-                      data-testid="button-stop-briefing"
-                    >
-                      중지
-                    </button>
-                  )}
+                )}
+              </div>
+
+              {evaluation.departmentActions && evaluation.departmentActions.length > 0 && (
+                <div className="exec-report-section" data-testid="section-department-actions">
+                  <div className="exec-section-label">
+                    부서별 즉각 실행안
+                  </div>
+                  <div className="exec-action-grid">
+                    {evaluation.departmentActions.map((item, i) => (
+                      <div key={i} className="exec-action-row">
+                        <span className="exec-action-dept">{item.department}</span>
+                        <span className="exec-action-text">{item.action}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
 
+              <div className="exec-divider" />
+
               {!isAudioPlaying && (
                 <div className="flex flex-wrap items-center gap-2 pt-1">
-                  {evaluation.briefingScript && onPlayBriefing && (
+                  {clevelBriefingText && onPlayBriefing && (
                     <button
                       className="exec-toolbar-btn"
-                      onClick={() => onPlayBriefing(evaluation.briefingScript!)}
+                      onClick={() => onPlayBriefing(clevelBriefingText)}
                       data-testid="button-play-briefing"
                     >
                       브리핑 듣기
@@ -407,10 +385,8 @@ export function EvaluationDashboard({
                     className="exec-toolbar-btn"
                     onClick={() => {
                       const blocks = [
-                        `[핵심 이슈 진단]\n${evaluation.coreIssueDiagnosis}`,
-                        `\n[재무 및 리스크 임팩트]\n${evaluation.financialRiskImpact}`,
+                        `[전략 참모의 핵심 브리핑]\n${clevelBriefingText}`,
                         `\n[부서별 즉각 실행안]\n${(evaluation.departmentActions || []).map(d => `${d.department}: ${d.action}`).join("\n")}`,
-                        `\n[전략 참모의 최종 제언]\n${evaluation.strategicAdvice}`,
                       ].join("\n");
                       navigator.clipboard.writeText(blocks).then(() => {
                         toast({ title: "내용이 복사되었습니다", duration: 2000 });
@@ -448,7 +424,7 @@ export function EvaluationDashboard({
               <p className="text-[15px] font-medium exec-navy-text">분석 결과 없음</p>
               <p className="text-[13px] exec-text-muted max-w-[260px] leading-relaxed">
                 {hasMessages
-                  ? "시뮬레이션 종료 후 '전략 분석 실행' 버튼을 클릭하세요."
+                  ? "시뮬레이션 종료 후 '전략 분석' 버튼을 클릭하세요."
                   : "먼저 시뮬레이션 대화를 진행해주세요."}
               </p>
               <div className="exec-divider w-16 mt-2" />

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Bot, User, Loader2, RotateCcw, Play, SkipForward, Send, MessageSquareText, Mic } from "lucide-react";
 import { useTypewriter } from "@/hooks/use-typewriter";
 import { useSpeechRecognition } from "@/hooks/use-speech-recognition";
+import { cleanMarkdown } from "@/lib/text-cleaner";
 import brandLogo from "@assets/blackyak_trimmed.png";
 import kleannaraLogo from "@assets/kleannara_logo_trimmed.png";
 import kaimLogo from "@assets/image_1771836807892.png";
@@ -99,12 +100,13 @@ interface ChatPanelProps {
   onStopAudio: () => void;
   pendingPrompt?: string | null;
   onPendingPromptConsumed?: () => void;
+  micDisabled?: boolean;
 }
 
 export function ChatPanel({
   mode, brand, chatMode, persona, personaId, messages, isLoading, isTyping, isAudioPlaying, typingMessageId,
   viewingSession, voiceMode, onChatModeChange, onPersonaChange, onStartSimulation, onNextTurn, onSendManualMessage, onReset, onTypingComplete, onVoiceModeChange, onStopAudio,
-  pendingPrompt, onPendingPromptConsumed,
+  pendingPrompt, onPendingPromptConsumed, micDisabled,
 }: ChatPanelProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -134,6 +136,12 @@ export function ChatPanel({
     stopAndSend,
     cancelListening,
   } = useSpeechRecognition("ko-KR", handleSttResult);
+
+  useEffect(() => {
+    if (micDisabled && isListening) {
+      cancelListening();
+    }
+  }, [micDisabled, isListening, cancelListening]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -179,6 +187,7 @@ export function ChatPanel({
   };
 
   const handleMicClick = () => {
+    if (micDisabled) return;
     if (isListening) {
       stopAndSend();
       return;
@@ -216,10 +225,12 @@ export function ChatPanel({
       msg.role === "client" ? "bg-muted" : "bg-primary text-primary-foreground"
     }`;
 
+    const cleaned = cleanMarkdown(msg.content);
+
     if (typingMessageId === msg.id) {
       return (
         <TypewriterBubble
-          text={msg.content}
+          text={cleaned}
           className={bubbleClass}
           onComplete={() => onTypingComplete(msg.id)}
         />
@@ -230,7 +241,7 @@ export function ChatPanel({
 
     return (
       <div className={`${bubbleClass} ${fadeClass}`}>
-        <p className="whitespace-pre-wrap">{msg.content}</p>
+        <p className="whitespace-pre-wrap">{cleaned}</p>
       </div>
     );
   };

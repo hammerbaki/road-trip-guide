@@ -118,8 +118,21 @@ export async function registerRoutes(
         return res.status(400).json({ message: "text exceeds 1000 character limit" });
       }
 
+      const cleanedText = text.trim()
+        .replace(/\*\*([^*]+)\*\*/g, '$1')
+        .replace(/\*([^*]+)\*/g, '$1')
+        .replace(/__([^_]+)__/g, '$1')
+        .replace(/_([^_]+)_/g, '$1')
+        .replace(/^#{1,6}\s+/gm, '')
+        .replace(/`([^`]+)`/g, '$1')
+        .replace(/```[\s\S]*?```/g, '')
+        .replace(/^>\s+/gm, '')
+        .replace(/^---+$/gm, '')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+
       const resolvedVoiceId = voiceId || getVoiceIdForRole(role);
-      const audioBuffer = await synthesizeSpeech(text.trim(), resolvedVoiceId);
+      const audioBuffer = await synthesizeSpeech(cleanedText, resolvedVoiceId);
 
       res.set({
         "Content-Type": "audio/mpeg",

@@ -28,6 +28,8 @@ export default function Dashboard() {
   const greetingFetchedRef = useRef(false);
   const { toast } = useToast();
 
+  const [isEvaluationDone, setIsEvaluationDone] = useState(false);
+
   const [voiceMode, setVoiceMode] = useState<VoiceMode>(() => {
     try {
       return (localStorage.getItem("atlas_voice_mode") as VoiceMode) || "text";
@@ -176,6 +178,7 @@ export default function Dashboard() {
     stopAudio();
     setMessages([]);
     setEvaluation(null);
+    setIsEvaluationDone(false);
     setIsTyping(false);
     setTypingMessageId(null);
     setPendingChainMsgs([]);
@@ -522,6 +525,7 @@ export default function Dashboard() {
 
       const data: EvaluationResult = await res.json();
       setEvaluation(data);
+      setIsEvaluationDone(true);
 
       if (sessionId) {
         apiRequest("PATCH", `/api/sessions/${sessionId}/evaluation`, data).catch(() => {});
@@ -674,6 +678,7 @@ export default function Dashboard() {
               onStopAudio={stopAudio}
               pendingPrompt={pendingPrompt}
               onPendingPromptConsumed={() => setPendingPrompt(null)}
+              micDisabled={isEvaluationDone || isEvaluating || isAudioPlaying}
             />
           </div>
         </div>
@@ -690,6 +695,7 @@ export default function Dashboard() {
             onPlayBriefing={isClevelMode ? (text: string) => playTTS(text, "analyst") : undefined}
             isAudioPlaying={isClevelMode ? isAudioPlaying : false}
             onStopAudio={isClevelMode ? stopAudio : undefined}
+            onReset={isEvaluationDone ? handleNewSession : undefined}
           />
         </div>
       </div>

@@ -57,6 +57,7 @@ interface EvaluationDashboardProps {
   onPlayBriefing?: (text: string) => void;
   isAudioPlaying?: boolean;
   onStopAudio?: () => void;
+  onReset?: () => void;
 }
 
 export function EvaluationDashboard({
@@ -71,6 +72,7 @@ export function EvaluationDashboard({
   onPlayBriefing,
   isAudioPlaying,
   onStopAudio,
+  onReset,
 }: EvaluationDashboardProps) {
   const [showDeployModal, setShowDeployModal] = useState(false);
   const [selectedAgent, setSelectedAgent] = useState<string>("");
@@ -424,6 +426,18 @@ export function EvaluationDashboard({
                     data-testid="button-print-report"
                   >
                     출력
+                  </button>
+                </div>
+              )}
+
+              {!isAudioPlaying && onReset && (
+                <div className="pt-4">
+                  <button
+                    className="exec-btn-primary w-full text-[13px] py-2.5"
+                    onClick={onReset}
+                    data-testid="button-restart-session"
+                  >
+                    새로운 상담 시작
                   </button>
                 </div>
               )}

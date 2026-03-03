@@ -55,6 +55,8 @@ interface EvaluationDashboardProps {
   persona: ExportPersona | null;
   onEvaluate: () => void;
   onPlayBriefing?: (text: string) => void;
+  isAudioPlaying?: boolean;
+  onStopAudio?: () => void;
 }
 
 export function EvaluationDashboard({
@@ -67,6 +69,8 @@ export function EvaluationDashboard({
   persona,
   onEvaluate,
   onPlayBriefing,
+  isAudioPlaying,
+  onStopAudio,
 }: EvaluationDashboardProps) {
   const [showDeployModal, setShowDeployModal] = useState(false);
   const [selectedAgent, setSelectedAgent] = useState<string>("");
@@ -306,7 +310,7 @@ export function EvaluationDashboard({
 
         <ScrollArea className="flex-1 p-5">
           {hasClevelInsight ? (
-            <div className="space-y-8" data-testid="clevel-insight-report">
+            <div className="space-y-8" data-testid="clevel-insight-report" data-print-area>
               <div>
                 <h3 className="text-lg font-bold tracking-tight mb-1" data-testid="text-report-title">
                   경영진 인사이트 보고서
@@ -356,25 +360,70 @@ export function EvaluationDashboard({
 
               <div className="h-px bg-border" />
 
-              <div className="space-y-3">
-                {evaluation.briefingScript && onPlayBriefing && (
+              {isAudioPlaying && (
+                <div className="flex flex-col items-center gap-3 py-2" data-testid="briefing-active">
+                  <div className="flex items-end gap-1">
+                    <span className="waveform-bar" style={{ animationDelay: "0s" }} />
+                    <span className="waveform-bar" style={{ animationDelay: "0.15s" }} />
+                    <span className="waveform-bar" style={{ animationDelay: "0.3s" }} />
+                    <span className="waveform-bar" style={{ animationDelay: "0.45s" }} />
+                    <span className="waveform-bar" style={{ animationDelay: "0.6s" }} />
+                  </div>
+                  <span className="text-xs text-muted-foreground">브리핑 진행 중</span>
+                  {onStopAudio && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="text-xs"
+                      onClick={onStopAudio}
+                      data-testid="button-stop-briefing"
+                    >
+                      브리핑 중지
+                    </Button>
+                  )}
+                </div>
+              )}
+
+              {!isAudioPlaying && (
+                <div className="space-y-2.5">
+                  {evaluation.briefingScript && onPlayBriefing && (
+                    <Button
+                      variant="outline"
+                      className="w-full text-sm"
+                      onClick={() => onPlayBriefing(evaluation.briefingScript!)}
+                      data-testid="button-play-briefing"
+                    >
+                      브리핑 다시 듣기
+                    </Button>
+                  )}
                   <Button
                     variant="outline"
-                    className="w-full text-sm font-semibold"
-                    onClick={() => onPlayBriefing(evaluation.briefingScript!)}
-                    data-testid="button-play-briefing"
+                    className="w-full text-sm"
+                    onClick={() => {
+                      const blocks = [
+                        `[핵심 이슈 진단]\n${evaluation.coreIssueDiagnosis}`,
+                        `\n[재무 및 리스크 임팩트]\n${evaluation.financialRiskImpact}`,
+                        `\n[부서별 즉각 실행안]\n${(evaluation.departmentActions || []).map(d => `${d.department}: ${d.action}`).join("\n")}`,
+                        `\n[전략 참모의 최종 제언]\n${evaluation.strategicAdvice}`,
+                      ].join("\n");
+                      navigator.clipboard.writeText(blocks).then(() => {
+                        toast({ title: "내용이 복사되었습니다", duration: 2000 });
+                      });
+                    }}
+                    data-testid="button-copy-report"
                   >
-                    브리핑 듣기
+                    내용 복사
                   </Button>
-                )}
-                <Button
-                  className="w-full text-sm font-semibold"
-                  onClick={openDeployModal}
-                  data-testid="button-deploy"
-                >
-                  에이전트 내보내기
-                </Button>
-              </div>
+                  <Button
+                    variant="outline"
+                    className="w-full text-sm"
+                    onClick={() => window.print()}
+                    data-testid="button-print-report"
+                  >
+                    보고서 출력
+                  </Button>
+                </div>
+              )}
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center text-center py-8 gap-3">
@@ -390,17 +439,6 @@ export function EvaluationDashboard({
           )}
         </ScrollArea>
 
-        <DeployModal
-          showDeployModal={showDeployModal}
-          closeModal={closeModal}
-          selectedAgent={selectedAgent}
-          setSelectedAgent={setSelectedAgent}
-          selectedMethod={selectedMethod}
-          setSelectedMethod={setSelectedMethod}
-          handleExecute={handleExecute}
-          isBusy={isBusy}
-          phaseLabel={phaseLabel}
-        />
       </div>
     );
   }

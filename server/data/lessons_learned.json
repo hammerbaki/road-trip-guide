@@ -241,6 +241,12 @@
       "personaId": "clevel-4",
       "overallScore": 73,
       "insight": "구체적인 데이터와 사례를 포함하여 보고서 신뢰성 강화."
+    },
+    {
+      "timestamp": "2026-03-03T05:56:59.738Z",
+      "personaId": "clevel-1",
+      "overallScore": 0,
+      "insight": "가격 인상과 원가 절감 방안 검토가 필요합니다."
     }
   ]
 }

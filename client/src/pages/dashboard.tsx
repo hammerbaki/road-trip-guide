@@ -522,9 +522,9 @@ export default function Dashboard() {
         apiRequest("PATCH", `/api/sessions/${sessionId}/evaluation`, data).catch(() => {});
       }
 
-      if (mode === "clevel" && data.briefingScript && voiceModeRef.current === "voice") {
+      if (mode === "clevel" && data.briefingScript) {
         setTimeout(() => {
-          if (voiceModeRef.current === "voice" && modeRef.current === "clevel") {
+          if (modeRef.current === "clevel") {
             playTTS(data.briefingScript!, "analyst");
           }
         }, 600);
@@ -661,6 +661,8 @@ export default function Dashboard() {
             persona={currentPersona}
             onEvaluate={handleEvaluate}
             onPlayBriefing={mode === "clevel" ? (text: string) => playTTS(text, "analyst") : undefined}
+            isAudioPlaying={mode === "clevel" ? isAudioPlaying : false}
+            onStopAudio={mode === "clevel" ? stopAudio : undefined}
           />
         </div>
       </div>

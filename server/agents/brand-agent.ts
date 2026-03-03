@@ -20,18 +20,29 @@ interface ChatContext {
   conversationHistory: { role: string; content: string }[];
 }
 
-function loadKnowledgeBase(brand: BrandType): string | null {
-  const knowledgePath = path.join(__dirname, "..", "data", `${brand}_knowledge.md`);
+function loadDataFile(filename: string): string | null {
+  const filePath = path.join(__dirname, "..", "data", filename);
   try {
-    if (fs.existsSync(knowledgePath)) {
-      const content = fs.readFileSync(knowledgePath, "utf-8");
-      console.log(`[BrandAtlas] Loaded knowledge base for ${brand}: ${content.length} chars`);
+    if (fs.existsSync(filePath)) {
+      const content = fs.readFileSync(filePath, "utf-8");
+      console.log(`[BrandAtlas] Loaded ${filename}: ${content.length} chars`);
       return content;
     }
   } catch {
-    console.log(`[BrandAtlas] No knowledge base found for ${brand}, using LLM default knowledge`);
+    console.log(`[BrandAtlas] Failed to load ${filename}`);
   }
   return null;
+}
+
+function loadKnowledgeBase(brand: BrandType): string | null {
+  const ragFile = `${brand}_rag_knowledge.md`;
+  const legacyFile = `${brand}_knowledge.md`;
+  return loadDataFile(ragFile) || loadDataFile(legacyFile);
+}
+
+function loadSystemPromptFile(brand: BrandType): string | null {
+  const filename = `${brand}_system_prompt.md`;
+  return loadDataFile(filename);
 }
 
 const VOICE_RULES = `[음성 대화 최적화 규칙 - 반드시 준수]
@@ -92,16 +103,19 @@ const KAIM_SYSTEM_PROMPT = `${VOICE_RULES}당신은 대한내과학회(KAIM)의 
 - 따뜻하고 신뢰감 있는 톤을 유지하세요.`;
 
 function getSystemPrompt(brand: BrandType): string {
+  const filePrompt = loadSystemPromptFile(brand);
+  if (filePrompt) {
+    return filePrompt;
+  }
   if (brand === "kaim") return KAIM_SYSTEM_PROMPT;
   return brand === "kleannara" ? KLEANNARA_SYSTEM_PROMPT : BLACKYAK_SYSTEM_PROMPT;
 }
 
 export function getBrandAgentContext(brand: BrandType) {
   const knowledgeBase = loadKnowledgeBase(brand);
-  const knowledgeFile = `${brand}_knowledge.md`;
   return {
     system_prompt: getSystemPrompt(brand),
-    rag_knowledge_loaded: knowledgeBase ? knowledgeFile : null,
+    rag_knowledge_loaded: knowledgeBase ? `${brand}_rag_knowledge.md` : null,
     rag_knowledge_content: knowledgeBase || null,
   };
 }
@@ -109,10 +123,9 @@ export function getBrandAgentContext(brand: BrandType) {
 async function getOpenAIBrandResponse(ctx: ChatContext): Promise<string> {
   const knowledgeBase = loadKnowledgeBase(ctx.brand);
   const brandLabel = ctx.brand === "kaim" ? "KAIM" : ctx.brand === "kleannara" ? "KleanNara" : "BlackYak";
-
   let systemContent = getSystemPrompt(ctx.brand);
   if (knowledgeBase) {
-    systemContent += `\n\n[참고 제품 지식]\n${knowledgeBase}`;
+    systemContent += `\n\n[RAG 지식 기반]\n${knowledgeBase}`;
   }
 
   const lessonsBlock = buildLessonsPromptBlock("brand", ctx.brand);

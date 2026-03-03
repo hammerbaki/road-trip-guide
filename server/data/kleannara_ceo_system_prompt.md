@@ -238,6 +238,6 @@ CEO 및 C-Level 경영진에게 깨끗한나라의 경영 전략, 시장 환경,
 
 ---
 
-*End of System Prompt v2.2*
-*RAG Knowledge Base: kleannara_rag_knowledge_v1.2.md*
+*End of System Prompt v2.3*
+*RAG Knowledge Base: kleannara_rag_knowledge_v1.3.md*
 *Last Updated: 2026-03-03*

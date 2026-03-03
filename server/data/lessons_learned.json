@@ -247,6 +247,18 @@
       "personaId": "clevel-1",
       "overallScore": 0,
       "insight": "가격 인상과 원가 절감 방안 검토가 필요합니다."
+    },
+    {
+      "timestamp": "2026-03-03T07:47:38.692Z",
+      "personaId": "clevel-1",
+      "overallScore": 0,
+      "insight": "AI 도입 데이터 분석을 즉시 진행해야 합니다."
+    },
+    {
+      "timestamp": "2026-03-03T07:50:27.557Z",
+      "personaId": "manual",
+      "overallScore": 0,
+      "insight": "고객 서비스 챗봇 도입을 즉시 추진해야 합니다."
     }
   ]
 }

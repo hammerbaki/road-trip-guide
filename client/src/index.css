@@ -1,3 +1,5 @@
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -298,6 +300,181 @@
   height: 18px;
   border-radius: 2px;
   background-color: hsl(var(--foreground));
+  transform-origin: bottom;
+  animation: waveform-bar 0.8s ease-in-out infinite;
+}
+
+.exec-theme {
+  --exec-bg: 220 40% 11%;
+  --exec-surface: 220 32% 18%;
+  --exec-surface-hover: 220 28% 22%;
+  --exec-gold: 38 45% 61%;
+  --exec-gold-strong: 42 50% 48%;
+  --exec-gold-muted: 38 30% 40%;
+  --exec-text: 30 6% 90%;
+  --exec-text-muted: 220 15% 60%;
+  --exec-border: 220 30% 24%;
+  --exec-card-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+.exec-theme .exec-bg {
+  background-color: hsl(var(--exec-bg));
+  color: hsl(var(--exec-text));
+}
+
+.exec-theme .exec-surface {
+  background-color: hsl(var(--exec-surface));
+  color: hsl(var(--exec-text));
+}
+
+.exec-theme .exec-card {
+  background-color: hsl(var(--exec-surface));
+  border: 1px solid hsl(var(--exec-border) / 0.5);
+  border-radius: 12px;
+  box-shadow: var(--exec-card-shadow);
+}
+
+.exec-theme .exec-card-interactive {
+  background-color: hsl(var(--exec-surface));
+  border: 1px solid hsl(var(--exec-border) / 0.5);
+  border-radius: 12px;
+  box-shadow: var(--exec-card-shadow);
+  transition: all 0.25s ease;
+  cursor: pointer;
+}
+
+.exec-theme .exec-card-interactive:hover {
+  background-color: hsl(var(--exec-surface-hover));
+  border-color: hsl(var(--exec-gold) / 0.4);
+  box-shadow: 0 6px 32px rgba(0, 0, 0, 0.4), 0 0 0 1px hsl(var(--exec-gold) / 0.15);
+}
+
+.exec-theme .exec-card-interactive.exec-selected {
+  border-color: hsl(var(--exec-gold) / 0.7);
+  box-shadow: 0 6px 32px rgba(0, 0, 0, 0.4), 0 0 0 1px hsl(var(--exec-gold) / 0.3);
+}
+
+.exec-theme .exec-gold-text {
+  color: hsl(var(--exec-gold));
+}
+
+.exec-theme .exec-text-muted {
+  color: hsl(var(--exec-text-muted));
+}
+
+.exec-theme .exec-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, hsl(var(--exec-gold) / 0.25), transparent);
+}
+
+.exec-theme .exec-btn-primary {
+  background: linear-gradient(135deg, hsl(var(--exec-gold-strong)), hsl(var(--exec-gold)));
+  color: hsl(220 40% 11%);
+  font-weight: 600;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 24px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.exec-theme .exec-btn-primary:hover {
+  filter: brightness(1.1);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+.exec-theme .exec-btn-primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  filter: none;
+}
+
+.exec-theme .exec-btn-secondary {
+  background: hsl(var(--exec-surface));
+  color: hsl(var(--exec-gold));
+  font-weight: 500;
+  border: 1px solid hsl(var(--exec-gold) / 0.35);
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.exec-theme .exec-btn-secondary:hover {
+  background: hsl(var(--exec-surface-hover));
+  border-color: hsl(var(--exec-gold) / 0.6);
+}
+
+.exec-theme .exec-header {
+  background: linear-gradient(180deg, hsl(220 40% 13%), hsl(220 40% 11%));
+  border-bottom: 1px solid hsl(var(--exec-border) / 0.5);
+}
+
+.exec-theme .exec-report-section {
+  padding: 24px;
+  border-radius: 12px;
+  background: hsl(var(--exec-surface));
+  border: 1px solid hsl(var(--exec-border) / 0.3);
+}
+
+.exec-theme .exec-section-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: hsl(var(--exec-gold));
+  margin-bottom: 12px;
+}
+
+.exec-theme .exec-text-primary {
+  color: hsl(var(--exec-text));
+}
+
+.exec-theme .exec-text-body {
+  color: hsl(30 6% 88%);
+}
+
+.exec-theme .exec-border-subtle {
+  border-color: hsl(var(--exec-border) / 0.5);
+}
+
+.exec-theme .exec-switcher-bg {
+  background: hsl(220 32% 18%);
+}
+
+.exec-theme .exec-switcher-active {
+  background: hsl(220 28% 26%);
+  color: hsl(var(--exec-gold));
+}
+
+.exec-theme .exec-switcher-inactive {
+  color: hsl(var(--exec-text-muted));
+}
+
+.exec-theme .exec-mode-bg {
+  background: hsl(220 32% 16%);
+}
+
+.exec-theme .exec-mode-active {
+  background: hsl(220 28% 22%);
+  color: hsl(var(--exec-gold));
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.exec-theme .exec-mode-inactive {
+  color: hsl(220 15% 55%);
+}
+
+.exec-waveform-bar {
+  display: inline-block;
+  width: 4px;
+  height: 24px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, hsl(var(--exec-gold)), hsl(var(--exec-gold-strong)));
   transform-origin: bottom;
   animation: waveform-bar 0.8s ease-in-out infinite;
 }

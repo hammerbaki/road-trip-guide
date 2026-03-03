@@ -292,113 +292,126 @@ export function EvaluationDashboard({
 
   if (isClevel) {
     return (
-      <div className="flex flex-col h-full" data-testid="evaluation-dashboard">
-        <div className="flex items-center justify-between gap-2 px-4 h-[57px] shrink-0 border-b">
-          <h2 className="text-sm font-semibold">전략 분석</h2>
-          <Button
-            size="sm"
+      <div className="flex flex-col h-full exec-bg" data-testid="evaluation-dashboard">
+        <div className="flex flex-col gap-1 px-6 pt-6 pb-4 shrink-0" style={{ borderBottom: '1px solid hsl(220 30% 24% / 0.5)' }}>
+          <h2 className="text-lg font-bold tracking-tight exec-gold-text" data-testid="text-exec-title">
+            최고경영진 전용 전략 대시보드
+          </h2>
+          <p className="text-[11px] exec-text-muted tracking-wide">
+            Executive Strategy Board
+          </p>
+        </div>
+
+        <div className="px-6 py-4 shrink-0">
+          <button
+            className="exec-btn-primary w-full flex items-center justify-center gap-2"
             onClick={onEvaluate}
             disabled={!hasMessages || isEvaluating}
             data-testid="button-evaluate"
           >
-            {isEvaluating ? (
-              <Loader2 className="w-4 h-4 animate-spin mr-1" />
-            ) : null}
-            {isEvaluating ? "분석 중..." : "분석 실행"}
-          </Button>
+            {isEvaluating && (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            )}
+            {isEvaluating ? "전략 분석 중..." : "전략 분석 실행"}
+          </button>
         </div>
 
-        <ScrollArea className="flex-1 p-5">
+        <ScrollArea className="flex-1 px-6 pb-6">
           {hasClevelInsight ? (
-            <div className="space-y-8" data-testid="clevel-insight-report" data-print-area>
+            <div className="space-y-6" data-testid="clevel-insight-report" data-print-area>
               <div>
-                <h3 className="text-lg font-bold tracking-tight mb-1" data-testid="text-report-title">
+                <h3 className="text-xl font-bold tracking-tight mb-2" style={{ color: 'hsl(30 6% 90%)' }} data-testid="text-report-title">
                   경영진 인사이트 보고서
                 </h3>
-                <div className="h-px bg-border mt-2" />
+                <div className="exec-divider" />
               </div>
 
-              <div data-testid="section-core-issue">
-                <h4 className="text-xs font-semibold text-muted-foreground tracking-wider mb-3">
+              <div className="exec-report-section" data-testid="section-core-issue">
+                <div className="exec-section-label">
                   핵심 이슈 진단
-                </h4>
-                <p className="text-sm leading-relaxed">
+                </div>
+                <p className="text-[15px] leading-[1.85]" style={{ color: 'hsl(30 6% 88%)' }}>
                   {evaluation.coreIssueDiagnosis}
                 </p>
               </div>
 
-              <div data-testid="section-financial-risk">
-                <h4 className="text-xs font-semibold text-muted-foreground tracking-wider mb-3">
+              <div className="exec-report-section" data-testid="section-financial-risk">
+                <div className="exec-section-label">
                   재무 및 리스크 임팩트
-                </h4>
-                <p className="text-sm leading-relaxed">
+                </div>
+                <p className="text-[15px] leading-[1.85]" style={{ color: 'hsl(30 6% 88%)' }}>
                   {evaluation.financialRiskImpact}
                 </p>
               </div>
 
-              <div data-testid="section-department-actions">
-                <h4 className="text-xs font-semibold text-muted-foreground tracking-wider mb-3">
+              <div className="exec-report-section" data-testid="section-department-actions">
+                <div className="exec-section-label">
                   부서별 즉각 실행안
-                </h4>
-                <div className="space-y-2.5">
+                </div>
+                <div className="space-y-4">
                   {evaluation.departmentActions?.map((item, i) => (
-                    <div key={i} className="flex gap-3 text-sm">
-                      <span className="font-semibold shrink-0 min-w-[80px]">{item.department}</span>
-                      <span className="text-muted-foreground leading-relaxed">{item.action}</span>
+                    <div key={i} className="flex gap-4">
+                      <span className="text-[14px] font-bold shrink-0 min-w-[90px] exec-gold-text">{item.department}</span>
+                      <span className="text-[14px] leading-[1.75] exec-text-muted">{item.action}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="h-px bg-border" />
+              <div className="exec-divider" />
 
-              <div data-testid="section-strategic-advice" className="pl-4 border-l-2 border-foreground/20">
-                <p className="text-sm font-medium italic leading-relaxed">
+              <div
+                data-testid="section-strategic-advice"
+                className="exec-report-section"
+                style={{ borderLeft: '3px solid hsl(38 45% 61% / 0.5)', borderRadius: '0 12px 12px 0' }}
+              >
+                <div className="exec-section-label">
+                  전략 참모의 최종 제언
+                </div>
+                <p className="text-[15px] font-medium italic leading-[1.85]" style={{ color: 'hsl(30 6% 90%)' }}>
                   {evaluation.strategicAdvice}
                 </p>
               </div>
 
-              <div className="h-px bg-border" />
+              <div className="exec-divider" />
 
               {isAudioPlaying && (
-                <div className="flex flex-col items-center gap-3 py-2" data-testid="briefing-active">
-                  <div className="flex items-end gap-1">
-                    <span className="waveform-bar" style={{ animationDelay: "0s" }} />
-                    <span className="waveform-bar" style={{ animationDelay: "0.15s" }} />
-                    <span className="waveform-bar" style={{ animationDelay: "0.3s" }} />
-                    <span className="waveform-bar" style={{ animationDelay: "0.45s" }} />
-                    <span className="waveform-bar" style={{ animationDelay: "0.6s" }} />
+                <div className="flex flex-col items-center gap-4 py-6 exec-report-section" data-testid="briefing-active">
+                  <div className="flex items-end gap-1.5">
+                    <span className="exec-waveform-bar" style={{ animationDelay: "0s" }} />
+                    <span className="exec-waveform-bar" style={{ animationDelay: "0.12s" }} />
+                    <span className="exec-waveform-bar" style={{ animationDelay: "0.24s" }} />
+                    <span className="exec-waveform-bar" style={{ animationDelay: "0.36s" }} />
+                    <span className="exec-waveform-bar" style={{ animationDelay: "0.48s" }} />
+                    <span className="exec-waveform-bar" style={{ animationDelay: "0.6s" }} />
+                    <span className="exec-waveform-bar" style={{ animationDelay: "0.72s" }} />
                   </div>
-                  <span className="text-xs text-muted-foreground">브리핑 진행 중</span>
+                  <span className="text-[13px] exec-text-muted">브리핑 진행 중</span>
                   {onStopAudio && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="text-xs"
+                    <button
+                      className="exec-btn-secondary text-[13px] px-5 py-2"
                       onClick={onStopAudio}
                       data-testid="button-stop-briefing"
                     >
                       브리핑 중지
-                    </Button>
+                    </button>
                   )}
                 </div>
               )}
 
               {!isAudioPlaying && (
-                <div className="space-y-2.5">
+                <div className="space-y-3 pt-2">
                   {evaluation.briefingScript && onPlayBriefing && (
-                    <Button
-                      variant="outline"
-                      className="w-full text-sm"
+                    <button
+                      className="exec-btn-primary w-full text-[14px] py-3"
                       onClick={() => onPlayBriefing(evaluation.briefingScript!)}
                       data-testid="button-play-briefing"
                     >
                       브리핑 다시 듣기
-                    </Button>
+                    </button>
                   )}
-                  <Button
-                    variant="outline"
-                    className="w-full text-sm"
+                  <button
+                    className="exec-btn-secondary w-full text-[14px] py-3"
                     onClick={() => {
                       const blocks = [
                         `[핵심 이슈 진단]\n${evaluation.coreIssueDiagnosis}`,
@@ -413,28 +426,27 @@ export function EvaluationDashboard({
                     data-testid="button-copy-report"
                   >
                     내용 복사
-                  </Button>
-                  <Button
-                    variant="outline"
-                    className="w-full text-sm"
+                  </button>
+                  <button
+                    className="exec-btn-secondary w-full text-[14px] py-3"
                     onClick={() => window.print()}
                     data-testid="button-print-report"
                   >
                     보고서 출력
-                  </Button>
+                  </button>
                 </div>
               )}
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center text-center py-8 gap-3">
-              <div>
-                <p className="text-sm font-medium">분석 결과 없음</p>
-                <p className="text-xs text-muted-foreground mt-1 max-w-[220px]">
-                  {hasMessages
-                    ? "시뮬레이션 종료 후 '분석 실행' 버튼을 클릭하세요."
-                    : "먼저 시뮬레이션 대화를 진행해주세요."}
-                </p>
-              </div>
+            <div className="flex flex-col items-center justify-center text-center py-16 gap-4">
+              <div className="exec-divider w-16 mb-2" />
+              <p className="text-[15px] font-medium" style={{ color: 'hsl(30 6% 85%)' }}>분석 결과 없음</p>
+              <p className="text-[13px] exec-text-muted max-w-[260px] leading-relaxed">
+                {hasMessages
+                  ? "시뮬레이션 종료 후 '전략 분석 실행' 버튼을 클릭하세요."
+                  : "먼저 시뮬레이션 대화를 진행해주세요."}
+              </p>
+              <div className="exec-divider w-16 mt-2" />
             </div>
           )}
         </ScrollArea>

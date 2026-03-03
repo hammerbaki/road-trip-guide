@@ -582,32 +582,52 @@ export default function Dashboard() {
     queryClient.invalidateQueries({ queryKey: ["/api/sessions"] });
   }, [resetState]);
 
-  return (
-    <div className="flex flex-col h-screen bg-background" data-testid="dashboard">
-      <header className="flex items-center justify-between gap-3 px-4 py-3 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
-        <div className="flex items-center gap-3 flex-wrap">
-          <ModeSwitcher mode={mode} onModeChange={handleModeChange} />
-          {mode === "brand" && (
-            <BrandSelector brand={brand} onBrandChange={handleBrandChange} />
-          )}
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setHistoryOpen(!historyOpen)}
-            className={`px-3 py-1.5 rounded text-xs font-medium transition-all duration-200 ${
-              historyOpen
-                ? "bg-primary text-primary-foreground"
-                : "bg-muted text-muted-foreground hover:text-foreground"
-            }`}
-            data-testid="button-toggle-history"
-          >
-            대화 이력
-          </button>
-          <ThemeToggle />
-        </div>
-      </header>
+  const isClevelMode = mode === "clevel";
 
-      <div className="flex flex-1 overflow-hidden">
+  return (
+    <div className={`flex flex-col h-screen ${isClevelMode ? "exec-theme" : ""}`} data-testid="dashboard">
+      {isClevelMode ? (
+        <header className="exec-header flex items-center justify-between gap-3 px-6 py-4 sticky top-0 z-50">
+          <div className="flex items-center gap-4 flex-wrap">
+            <ModeSwitcher mode={mode} onModeChange={handleModeChange} />
+          </div>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setHistoryOpen(!historyOpen)}
+              className={`exec-btn-secondary px-3 py-1.5 text-xs ${historyOpen ? "!border-[hsl(var(--exec-gold)/0.7)]" : ""}`}
+              data-testid="button-toggle-history"
+            >
+              대화 이력
+            </button>
+            <ThemeToggle />
+          </div>
+        </header>
+      ) : (
+        <header className="flex items-center justify-between gap-3 px-4 py-3 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
+          <div className="flex items-center gap-3 flex-wrap">
+            <ModeSwitcher mode={mode} onModeChange={handleModeChange} />
+            {mode === "brand" && (
+              <BrandSelector brand={brand} onBrandChange={handleBrandChange} />
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setHistoryOpen(!historyOpen)}
+              className={`px-3 py-1.5 rounded text-xs font-medium transition-all duration-200 ${
+                historyOpen
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted text-muted-foreground hover:text-foreground"
+              }`}
+              data-testid="button-toggle-history"
+            >
+              대화 이력
+            </button>
+            <ThemeToggle />
+          </div>
+        </header>
+      )}
+
+      <div className={`flex flex-1 overflow-hidden ${isClevelMode ? "exec-bg" : ""}`}>
         {historyOpen && (
           <HistorySidebar
             isOpen={historyOpen}
@@ -618,11 +638,11 @@ export default function Dashboard() {
         )}
         <div className="flex-1 min-w-0 flex flex-col">
           {viewingSession && (
-            <div className="flex items-center justify-between px-4 py-2 bg-muted/50 border-b">
-              <span className="text-xs text-muted-foreground">이전 상담 내역을 조회 중입니다.</span>
+            <div className={`flex items-center justify-between px-4 py-2 border-b ${isClevelMode ? "exec-surface" : "bg-muted/50"}`}>
+              <span className={`text-xs ${isClevelMode ? "exec-text-muted" : "text-muted-foreground"}`}>이전 상담 내역을 조회 중입니다.</span>
               <button
                 onClick={handleNewSession}
-                className="text-xs font-medium text-primary hover:underline"
+                className={`text-xs font-medium hover:underline ${isClevelMode ? "exec-gold-text" : "text-primary"}`}
                 data-testid="button-new-session"
               >
                 새 상담 시작
@@ -657,7 +677,7 @@ export default function Dashboard() {
             />
           </div>
         </div>
-        <div className="w-[380px] shrink-0 hidden md:block border-l">
+        <div className={`shrink-0 hidden md:block ${isClevelMode ? "w-[440px]" : "w-[380px] border-l"}`}>
           <EvaluationDashboard
             mode={mode}
             brand={brand}
@@ -667,9 +687,9 @@ export default function Dashboard() {
             messages={messages}
             persona={currentPersona}
             onEvaluate={handleEvaluate}
-            onPlayBriefing={mode === "clevel" ? (text: string) => playTTS(text, "analyst") : undefined}
-            isAudioPlaying={mode === "clevel" ? isAudioPlaying : false}
-            onStopAudio={mode === "clevel" ? stopAudio : undefined}
+            onPlayBriefing={isClevelMode ? (text: string) => playTTS(text, "analyst") : undefined}
+            isAudioPlaying={isClevelMode ? isAudioPlaying : false}
+            onStopAudio={isClevelMode ? stopAudio : undefined}
           />
         </div>
       </div>

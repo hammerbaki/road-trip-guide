@@ -24,10 +24,6 @@ export function PersonaSelector({ mode, brand, selectedPersonaId, onPersonaChang
     personas = careerPersonas;
   }
 
-  const selectorLabel = mode === "clevel"
-    ? "AI CEO 시나리오 선택"
-    : "성능 개선을 위한 고객 페르소나 선택";
-
   const handleChange = (personaId: string) => {
     const persona = personas.find(p => p.id === personaId);
     if (persona?.prompts && persona.prompts.length > 0) {
@@ -38,9 +34,43 @@ export function PersonaSelector({ mode, brand, selectedPersonaId, onPersonaChang
     }
   };
 
+  if (mode === "clevel") {
+    return (
+      <div className="flex flex-col gap-3 w-full" data-testid="persona-selector">
+        <div className="grid grid-cols-2 gap-3">
+          {personas.map((persona, index) => (
+            <button
+              key={persona.id}
+              onClick={() => handleChange(persona.id)}
+              className={`exec-card-interactive text-left p-5 ${selectedPersonaId === persona.id ? "exec-selected" : ""}`}
+              data-testid={`select-persona-${persona.id}`}
+            >
+              <div className="flex items-start gap-3">
+                <span
+                  className="text-[13px] font-bold exec-gold-text shrink-0 mt-0.5"
+                  style={{ fontVariantNumeric: 'tabular-nums' }}
+                >
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <div className="flex flex-col gap-1.5 min-w-0">
+                  <span className="text-[14px] font-semibold leading-snug" style={{ color: 'hsl(30 6% 90%)' }}>
+                    {persona.name}
+                  </span>
+                  <span className="text-[11px] leading-relaxed exec-text-muted line-clamp-2">
+                    {persona.description}
+                  </span>
+                </div>
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex items-center gap-2" data-testid="persona-selector">
-      <span className="text-[11px] text-muted-foreground whitespace-nowrap shrink-0">{selectorLabel}</span>
+      <span className="text-[11px] text-muted-foreground whitespace-nowrap shrink-0">성능 개선을 위한 고객 페르소나 선택</span>
       <Select value={selectedPersonaId || ""} onValueChange={handleChange}>
         <SelectTrigger className="w-[220px]" data-testid="select-persona-trigger">
           <SelectValue placeholder="선택..." />

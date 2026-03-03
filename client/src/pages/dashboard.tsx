@@ -196,9 +196,14 @@ export default function Dashboard() {
     resetState();
   }, [resetState]);
 
-  const handlePersonaChange = useCallback((newPersonaId: string) => {
+  const [pendingPrompt, setPendingPrompt] = useState<string | null>(null);
+
+  const handlePersonaChange = useCallback((newPersonaId: string, randomPrompt?: string) => {
     setPersonaId(newPersonaId);
     resetState();
+    if (randomPrompt) {
+      setPendingPrompt(randomPrompt);
+    }
   }, [resetState]);
 
   const handleChatModeChange = useCallback((newChatMode: ChatMode) => {
@@ -647,6 +652,8 @@ export default function Dashboard() {
               onTypingComplete={handleTypingComplete}
               onVoiceModeChange={handleVoiceModeChange}
               onStopAudio={stopAudio}
+              pendingPrompt={pendingPrompt}
+              onPendingPromptConsumed={() => setPendingPrompt(null)}
             />
           </div>
         </div>

@@ -21,8 +21,9 @@ The Atlas Simulator utilizes a **React + Vite + TailwindCSS + Shadcn UI** fronte
     - **Brand Atlas**: Supports BlackYak and KleanNara with brand-specific knowledge bases.
     - **Career Atlas**: Integrates RAG with 6-domain profiling and psychological patterns for nuanced counseling.
     - **C-Level Atlas**: Features a 3-step report flow (Intake → Report → Insight) and adheres to 4 core response principles (hallucination prevention, financial caution, balanced tone, alternative proposals).
-    - **경영진 인사이트 대시보드**: C-Level mode uses a 4-block strategic report card (핵심 이슈 진단, 재무 및 리스크 임팩트, 부서별 즉각 실행안, 전략 참모의 최종 제언) instead of score-based evaluation. No emoji/icons/English — pure Korean typography.
-    - **다중 음성 연동**: C-Level mode uses 3 separate ElevenLabs voices: CEO=Charlotte (clevel-ceo), 참모=Josh (clevel-atlas), 분석가=Elli (analyst). Auto-briefing plays analyst voice on evaluation complete when voice mode active.
+    - **경영진 인사이트 대시보드**: C-Level mode uses a 4-block strategic report card (핵심 이슈 진단, 재무 및 리스크 임팩트, 부서별 즉각 실행안, 전략 참모의 최종 제언) instead of score-based evaluation. No emoji/icons/English — pure Korean typography. Includes 내용 복사 (clipboard), 보고서 출력 (print), and 브리핑 다시 듣기 buttons. Waveform animation during audio playback with 브리핑 중지 stop button.
+    - **다중 음성 연동**: C-Level mode uses 3 separate ElevenLabs voices: CEO=Charlotte (clevel-ceo), 참모=Josh (clevel-atlas), 분석가=Elli (analyst). Auto-briefing plays analyst voice on evaluation complete (always, regardless of voice mode toggle).
+    - **다이내믹 프롬프트**: Each C-Level persona has a `prompts[]` array (3 questions per scenario). On persona selection, `Math.random()` picks one and auto-fills the chat input. CEO tester system prompts include `[대화 변주 지침]` for varied follow-up questioning angles.
 - **Self-Evolving AI (Persistent Memory)**:
     - **Dynamic Lessons Learned**: An evaluator AI generates mode/brand-specific insights saved to `lessons_learned.json`. The latest 3 lessons are dynamically injected into agent system prompts to facilitate short-term learning.
     - **RAG Knowledge Base Auto-Expansion**: Post-evaluation, new product facts or defense logic are extracted by OpenAI and appended to brand markdown knowledge bases, ensuring long-term knowledge growth.

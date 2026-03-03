@@ -89,7 +89,7 @@ interface ChatPanelProps {
   viewingSession: boolean;
   voiceMode: VoiceMode;
   onChatModeChange: (chatMode: ChatMode) => void;
-  onPersonaChange: (personaId: string) => void;
+  onPersonaChange: (personaId: string, randomPrompt?: string) => void;
   onStartSimulation: () => void;
   onNextTurn: () => void;
   onSendManualMessage: (text: string) => void;
@@ -97,15 +97,26 @@ interface ChatPanelProps {
   onTypingComplete: (messageId: string) => void;
   onVoiceModeChange: (mode: VoiceMode) => void;
   onStopAudio: () => void;
+  pendingPrompt?: string | null;
+  onPendingPromptConsumed?: () => void;
 }
 
 export function ChatPanel({
   mode, brand, chatMode, persona, personaId, messages, isLoading, isTyping, isAudioPlaying, typingMessageId,
   viewingSession, voiceMode, onChatModeChange, onPersonaChange, onStartSimulation, onNextTurn, onSendManualMessage, onReset, onTypingComplete, onVoiceModeChange, onStopAudio,
+  pendingPrompt, onPendingPromptConsumed,
 }: ChatPanelProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [inputText, setInputText] = useState("");
+
+  useEffect(() => {
+    if (pendingPrompt) {
+      setInputText(pendingPrompt);
+      onPendingPromptConsumed?.();
+      setTimeout(() => inputRef.current?.focus(), 100);
+    }
+  }, [pendingPrompt, onPendingPromptConsumed]);
 
   const handleSttResult = useCallback((text: string) => {
     if (text.trim()) {

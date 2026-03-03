@@ -11,7 +11,7 @@ interface PersonaSelectorProps {
   mode: AgentMode;
   brand: BrandType;
   selectedPersonaId: string | null;
-  onPersonaChange: (personaId: string) => void;
+  onPersonaChange: (personaId: string, randomPrompt?: string) => void;
 }
 
 export function PersonaSelector({ mode, brand, selectedPersonaId, onPersonaChange }: PersonaSelectorProps) {
@@ -28,10 +28,20 @@ export function PersonaSelector({ mode, brand, selectedPersonaId, onPersonaChang
     ? "AI CEO 시나리오 선택"
     : "성능 개선을 위한 고객 페르소나 선택";
 
+  const handleChange = (personaId: string) => {
+    const persona = personas.find(p => p.id === personaId);
+    if (persona?.prompts && persona.prompts.length > 0) {
+      const randomIndex = Math.floor(Math.random() * persona.prompts.length);
+      onPersonaChange(personaId, persona.prompts[randomIndex]);
+    } else {
+      onPersonaChange(personaId);
+    }
+  };
+
   return (
     <div className="flex items-center gap-2" data-testid="persona-selector">
       <span className="text-[11px] text-muted-foreground whitespace-nowrap shrink-0">{selectorLabel}</span>
-      <Select value={selectedPersonaId || ""} onValueChange={onPersonaChange}>
+      <Select value={selectedPersonaId || ""} onValueChange={handleChange}>
         <SelectTrigger className="w-[220px]" data-testid="select-persona-trigger">
           <SelectValue placeholder="선택..." />
         </SelectTrigger>

@@ -677,7 +677,7 @@ export default function Dashboard() {
             />
           </div>
         </div>
-        <div className={`shrink-0 hidden md:block ${isClevelMode ? "w-[440px] border-l exec-border-subtle" : "w-[380px] border-l"}`}>
+        <div className={`shrink-0 hidden md:block ${isClevelMode ? "w-[360px] border-l exec-border-subtle" : "w-[380px] border-l"}`}>
           <EvaluationDashboard
             mode={mode}
             brand={brand}

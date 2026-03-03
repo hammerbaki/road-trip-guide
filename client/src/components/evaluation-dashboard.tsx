@@ -293,34 +293,28 @@ export function EvaluationDashboard({
   if (isClevel) {
     return (
       <div className="flex flex-col h-full exec-bg" data-testid="evaluation-dashboard">
-        <div className="flex flex-col gap-1 px-6 pt-6 pb-4 shrink-0 border-b exec-border-subtle">
-          <h2 className="text-lg font-bold tracking-tight exec-navy-text" data-testid="text-exec-title">
-            최고경영진 전용 전략 대시보드
+        <div className="flex items-center justify-between px-4 py-3 shrink-0 border-b exec-border-subtle">
+          <h2 className="text-[14px] font-bold tracking-tight exec-navy-text" data-testid="text-exec-title">
+            전략 대시보드
           </h2>
-          <p className="text-[11px] exec-text-muted tracking-wide">
-            Executive Strategy Board
-          </p>
-        </div>
-
-        <div className="px-6 py-4 shrink-0">
           <button
-            className="exec-btn-primary w-full flex items-center justify-center gap-2"
+            className="exec-btn-primary flex items-center gap-1.5 text-[12px] px-3 py-1.5"
             onClick={onEvaluate}
             disabled={!hasMessages || isEvaluating}
             data-testid="button-evaluate"
           >
             {isEvaluating && (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="w-3 h-3 animate-spin" />
             )}
-            {isEvaluating ? "전략 분석 중..." : "전략 분석 실행"}
+            {isEvaluating ? "분석 중..." : "전략 분석"}
           </button>
         </div>
 
-        <ScrollArea className="flex-1 px-6 pb-6">
+        <ScrollArea className="flex-1 px-4 pb-4">
           {hasClevelInsight ? (
-            <div className="space-y-6" data-testid="clevel-insight-report" data-print-area>
+            <div className="space-y-4 pt-3" data-testid="clevel-insight-report" data-print-area>
               <div>
-                <h3 className="text-xl font-bold tracking-tight mb-2 exec-navy-text" data-testid="text-report-title">
+                <h3 className="text-[15px] font-bold tracking-tight mb-1.5 exec-navy-text" data-testid="text-report-title">
                   경영진 인사이트 보고서
                 </h3>
                 <div className="exec-divider" />
@@ -375,42 +369,40 @@ export function EvaluationDashboard({
               <div className="exec-divider" />
 
               {isAudioPlaying && (
-                <div className="flex flex-col items-center gap-4 py-6 exec-report-section" data-testid="briefing-active">
-                  <div className="flex items-end gap-1.5">
+                <div className="flex items-center justify-center gap-3 py-3" data-testid="briefing-active">
+                  <div className="flex items-end gap-1">
                     <span className="exec-waveform-bar" style={{ animationDelay: "0s" }} />
                     <span className="exec-waveform-bar" style={{ animationDelay: "0.12s" }} />
                     <span className="exec-waveform-bar" style={{ animationDelay: "0.24s" }} />
                     <span className="exec-waveform-bar" style={{ animationDelay: "0.36s" }} />
                     <span className="exec-waveform-bar" style={{ animationDelay: "0.48s" }} />
-                    <span className="exec-waveform-bar" style={{ animationDelay: "0.6s" }} />
-                    <span className="exec-waveform-bar" style={{ animationDelay: "0.72s" }} />
                   </div>
-                  <span className="text-[13px] exec-text-muted">브리핑 진행 중</span>
+                  <span className="text-[12px] exec-text-muted">브리핑 중</span>
                   {onStopAudio && (
                     <button
-                      className="exec-btn-secondary text-[13px] px-5 py-2"
+                      className="exec-toolbar-btn"
                       onClick={onStopAudio}
                       data-testid="button-stop-briefing"
                     >
-                      브리핑 중지
+                      중지
                     </button>
                   )}
                 </div>
               )}
 
               {!isAudioPlaying && (
-                <div className="space-y-3 pt-2">
+                <div className="flex flex-wrap items-center gap-2 pt-1">
                   {evaluation.briefingScript && onPlayBriefing && (
                     <button
-                      className="exec-btn-primary w-full text-[14px] py-3"
+                      className="exec-toolbar-btn"
                       onClick={() => onPlayBriefing(evaluation.briefingScript!)}
                       data-testid="button-play-briefing"
                     >
-                      브리핑 다시 듣기
+                      브리핑 듣기
                     </button>
                   )}
                   <button
-                    className="exec-btn-primary w-full text-[14px] py-3"
+                    className="exec-toolbar-btn"
                     onClick={() => {
                       const blocks = [
                         `[핵심 이슈 진단]\n${evaluation.coreIssueDiagnosis}`,
@@ -424,14 +416,14 @@ export function EvaluationDashboard({
                     }}
                     data-testid="button-copy-report"
                   >
-                    내용 복사
+                    복사
                   </button>
                   <button
-                    className="exec-btn-primary w-full text-[14px] py-3"
+                    className="exec-toolbar-btn"
                     onClick={() => window.print()}
                     data-testid="button-print-report"
                   >
-                    보고서 출력
+                    출력
                   </button>
                 </div>
               )}

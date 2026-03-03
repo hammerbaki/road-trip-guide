@@ -427,6 +427,53 @@
   box-shadow: var(--exec-card-shadow);
 }
 
+.exec-theme .exec-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  color: hsl(var(--exec-navy));
+  background: hsl(var(--exec-surface));
+  border: 1px solid hsl(var(--exec-border));
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.exec-theme .exec-chip:hover {
+  background: hsl(var(--exec-surface-hover));
+  border-color: hsl(var(--exec-navy) / 0.3);
+}
+
+.exec-theme .exec-chip.exec-chip-active {
+  background: hsl(var(--exec-navy));
+  color: #FFFFFF;
+  border-color: hsl(var(--exec-navy));
+}
+
+.exec-theme .exec-toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: hsl(var(--exec-text-muted));
+  background: transparent;
+  border: 1px solid hsl(var(--exec-border));
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.exec-theme .exec-toolbar-btn:hover {
+  color: hsl(var(--exec-navy));
+  border-color: hsl(var(--exec-navy) / 0.3);
+  background: hsl(var(--exec-surface-hover));
+}
+
 .exec-theme .exec-advice-accent {
   border-left: 3px solid hsl(var(--exec-gold) / 0.35);
   border-radius: 0 14px 14px 0;

@@ -489,7 +489,7 @@ export function ChatPanel({
       <div className={mode === "clevel" ? "" : "border-t"}>
         {chatMode === "auto" ? (
           mode === "clevel" ? (
-            <div className="flex flex-col gap-4 px-5 py-4 border-t exec-border-subtle" data-testid="auto-control-bar">
+            <div className="flex flex-wrap items-center gap-2 px-4 py-2.5 border-t exec-border-subtle" data-testid="auto-control-bar">
               {!viewingSession && (
                 <PersonaSelector
                   mode={mode}
@@ -498,36 +498,36 @@ export function ChatPanel({
                   onPersonaChange={onPersonaChange}
                 />
               )}
-              <div>
+              <div className="shrink-0 ml-auto">
                 {!hasMessages ? (
                   <button
                     onClick={onStartSimulation}
                     disabled={!persona || isBusy || isAgentSpeaking}
-                    className="exec-btn-primary w-full flex items-center justify-center gap-2 text-[14px] py-3"
+                    className="exec-btn-primary flex items-center gap-1.5 text-[13px] px-4 py-2"
                     data-testid="button-start-simulation"
                   >
                     {isLoading ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     ) : (
-                      <Play className="w-4 h-4" />
+                      <Play className="w-3.5 h-3.5" />
                     )}
-                    시뮬레이션 시작
+                    시작
                   </button>
                 ) : (
                   <button
                     onClick={onNextTurn}
                     disabled={!persona || isBusy || isAgentSpeaking}
-                    className="exec-btn-primary w-full flex items-center justify-center gap-2 text-[14px] py-3"
+                    className="exec-btn-primary flex items-center gap-1.5 text-[13px] px-4 py-2"
                     data-testid="button-next-turn"
                   >
                     {isLoading ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     ) : isAgentSpeaking ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     ) : (
-                      <SkipForward className="w-4 h-4" />
+                      <SkipForward className="w-3.5 h-3.5" />
                     )}
-                    {isAgentSpeaking ? "음성 재생 중..." : "다음 턴 진행"}
+                    {isAgentSpeaking ? "재생 중" : "다음 턴"}
                   </button>
                 )}
               </div>

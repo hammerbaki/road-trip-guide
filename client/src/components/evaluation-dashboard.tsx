@@ -398,7 +398,53 @@ export function EvaluationDashboard({
                   </button>
                   <button
                     className="exec-toolbar-btn"
-                    onClick={() => window.print()}
+                    onClick={() => {
+                      if (!clevelBriefingText || !evaluation) {
+                        toast({ title: "분석이 완료된 후 출력이 가능합니다", duration: 3000 });
+                        return;
+                      }
+
+                      const mkEl = (tag: string, cls: string, text?: string) => {
+                        const el = document.createElement(tag);
+                        el.className = cls;
+                        if (text) el.textContent = text;
+                        return el;
+                      };
+
+                      const today = new Date();
+                      const dateStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+
+                      const wrapper = mkEl("div", "print-report-wrapper");
+
+                      const header = mkEl("div", "report-header");
+                      header.appendChild(mkEl("div", "report-title", "깨끗한나라 최고경영진 전략 보고서"));
+                      header.appendChild(mkEl("div", "report-meta", dateStr));
+                      wrapper.appendChild(header);
+
+                      const briefingSec = mkEl("div", "report-section");
+                      briefingSec.appendChild(mkEl("div", "report-section-title", "전략 참모의 핵심 브리핑"));
+                      briefingSec.appendChild(mkEl("div", "report-content", clevelBriefingText));
+                      wrapper.appendChild(briefingSec);
+
+                      const actions = evaluation.departmentActions || [];
+                      if (actions.length > 0) {
+                        const deptSec = mkEl("div", "report-section");
+                        deptSec.appendChild(mkEl("div", "report-section-title", "부서별 즉각 실행안"));
+                        const grid = mkEl("div", "report-dept-grid");
+                        actions.forEach(d => {
+                          const row = mkEl("div", "report-dept-row");
+                          row.appendChild(mkEl("span", "report-dept-name", d.department));
+                          row.appendChild(mkEl("span", "report-dept-action", d.action));
+                          grid.appendChild(row);
+                        });
+                        deptSec.appendChild(grid);
+                        wrapper.appendChild(deptSec);
+                      }
+
+                      document.body.appendChild(wrapper);
+                      window.print();
+                      document.body.removeChild(wrapper);
+                    }}
                     data-testid="button-print-report"
                   >
                     출력

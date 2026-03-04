@@ -55,6 +55,13 @@ async function getApiKey(): Promise<string> {
   return cachedApiKey!;
 }
 
+function getVoiceSettings(voiceId: string) {
+  if (voiceId === CLEVEL_CEO_VOICE_ID) {
+    return { stability: 0.6, similarity_boost: 0.85, style: 0.1, use_speaker_boost: true };
+  }
+  return { stability: 0.5, similarity_boost: 0.75, style: 0.0, use_speaker_boost: true };
+}
+
 export async function synthesizeSpeech(
   text: string,
   voiceId?: string
@@ -77,12 +84,7 @@ export async function synthesizeSpeech(
       body: JSON.stringify({
         text,
         model_id: MODEL_ID,
-        voice_settings: {
-          stability: 0.5,
-          similarity_boost: 0.75,
-          style: 0.0,
-          use_speaker_boost: true,
-        },
+        voice_settings: getVoiceSettings(voice),
       }),
     }
   );

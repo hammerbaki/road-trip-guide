@@ -90,6 +90,8 @@ export default function Dashboard() {
           const url = URL.createObjectURL(blob);
           audioUrlRef.current = url;
           const audio = new Audio(url);
+          if (role === "clevel-ceo") audio.volume = 1.0;
+          else audio.volume = 0.8;
           audioRef.current = audio;
           audio.onended = () => {
             URL.revokeObjectURL(url);

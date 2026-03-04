@@ -44,7 +44,11 @@ let cachedKnowledge: string | null = null;
 
 function getSystemPrompt(): string {
   if (!cachedSystemPrompt) {
-    cachedSystemPrompt = loadFile("kleannara_ceo_system_prompt.md") || "";
+    let raw = loadFile("kleannara_ceo_system_prompt.md") || "";
+    const now = new Date();
+    const currentDate = `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일`;
+    raw = raw.replace(/\{\{current_date\}\}/g, currentDate);
+    cachedSystemPrompt = raw;
   }
   return cachedSystemPrompt;
 }

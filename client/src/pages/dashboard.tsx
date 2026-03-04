@@ -11,7 +11,7 @@ import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
 export default function Dashboard() {
-  const [mode, setMode] = useState<AgentMode>("career");
+  const [mode, setMode] = useState<AgentMode>("clevel");
   const [brand, setBrand] = useState<BrandType>("blackyak");
   const [chatMode, setChatMode] = useState<ChatMode>("auto");
   const [personaId, setPersonaId] = useState<string | null>(null);

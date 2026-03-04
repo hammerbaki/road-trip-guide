@@ -17,8 +17,8 @@ interface PersonaSelectorProps {
 const CLEVEL_CHIP_LABELS: Record<string, string> = {
   "clevel-1": "AI 전사 전략",
   "clevel-2": "정부 정책 대응",
-  "clevel-3": "재무 개선 예측",
-  "clevel-4": "ESG와 전력 소모",
+  "clevel-3": "조직 문화 혁신",
+  "clevel-4": "ESG 딜레마",
 };
 
 export function PersonaSelector({ mode, brand, selectedPersonaId, onPersonaChange }: PersonaSelectorProps) {

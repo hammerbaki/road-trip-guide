@@ -307,6 +307,36 @@
       "personaId": "clevel-1",
       "overallScore": 0,
       "insight": "AI 전환 관련 성과를 정기적으로 공유하라"
+    },
+    {
+      "timestamp": "2026-03-03T08:48:09.201Z",
+      "personaId": "clevel-3",
+      "overallScore": 0,
+      "insight": "내부 데이터 확보 후 신속한 영업이익 예측 필요"
+    },
+    {
+      "timestamp": "2026-03-03T08:50:57.858Z",
+      "personaId": "manual",
+      "overallScore": 0,
+      "insight": "프리미엄 제품에 집중한 홍보 전략 수립 필요"
+    },
+    {
+      "timestamp": "2026-03-04T00:21:17.141Z",
+      "personaId": "clevel-1",
+      "overallScore": 0,
+      "insight": "AI 기술 도입 속도를 경쟁사보다 높여야 합니다."
+    },
+    {
+      "timestamp": "2026-03-04T00:26:29.996Z",
+      "personaId": "clevel-2",
+      "overallScore": 0,
+      "insight": "데이터 확보 후 신속한 매출 분석을 진행해야 합니다."
+    },
+    {
+      "timestamp": "2026-03-04T01:02:10.289Z",
+      "personaId": "clevel-1",
+      "overallScore": 0,
+      "insight": "경쟁사 분석을 통해 부족한 부분을 보완해야 합니다."
     }
   ]
 }

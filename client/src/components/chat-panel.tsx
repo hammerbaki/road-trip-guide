@@ -200,7 +200,8 @@ export function ChatPanel({
   };
 
   const getClientLabel = () => {
-    return chatMode === "manual" ? "나 (직접 상담)" : "AI 고객";
+    if (chatMode === "manual") return "나 (직접 상담)";
+    return mode === "clevel" ? "AI CEO" : "AI 고객";
   };
 
   const getEmptyStateContent = () => {

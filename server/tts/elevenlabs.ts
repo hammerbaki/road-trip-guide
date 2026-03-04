@@ -3,7 +3,7 @@ import { Readable } from "stream";
 
 const ATLAS_VOICE_ID = "21m00Tcm4TlvDq8ikWAM";
 const CLIENT_VOICE_ID = "29vD33N1CtxCmqQRPOHJ";
-const CLEVEL_CEO_VOICE_ID = "AW5wrnG1jVizOYY7R1Oo";
+const CLEVEL_CEO_VOICE_ID = "uyVNoMrnUku1dZyVEXwD";
 const CLEVEL_ATLAS_VOICE_ID = "ZJCNdZEjYwkOElxugmW2";
 const ANALYST_VOICE_ID = "Xb7hH8MSUJpSbSDYk0k2";
 const MODEL_ID = "eleven_multilingual_v2";

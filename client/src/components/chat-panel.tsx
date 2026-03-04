@@ -98,6 +98,9 @@ interface ChatPanelProps {
   onTypingComplete: (messageId: string) => void;
   onVoiceModeChange: (mode: VoiceMode) => void;
   onStopAudio: () => void;
+  isAudioPaused?: boolean;
+  onPauseAudio?: () => void;
+  onResumeAudio?: () => void;
   pendingPrompt?: string | null;
   onPendingPromptConsumed?: () => void;
   micDisabled?: boolean;
@@ -106,6 +109,7 @@ interface ChatPanelProps {
 export function ChatPanel({
   mode, brand, chatMode, persona, personaId, messages, isLoading, isTyping, isAudioPlaying, typingMessageId,
   viewingSession, voiceMode, onChatModeChange, onPersonaChange, onStartSimulation, onNextTurn, onSendManualMessage, onReset, onTypingComplete, onVoiceModeChange, onStopAudio,
+  isAudioPaused, onPauseAudio, onResumeAudio,
   pendingPrompt, onPendingPromptConsumed, micDisabled,
 }: ChatPanelProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -514,7 +518,27 @@ export function ChatPanel({
                   onPersonaChange={onPersonaChange}
                 />
               )}
-              <div className="shrink-0 ml-auto">
+              <div className="shrink-0 ml-auto flex items-center gap-2">
+                {hasMessages && (isAudioPlaying || isAudioPaused) && (
+                  <button
+                    onClick={isAudioPaused ? onResumeAudio : onPauseAudio}
+                    className="text-[12px] px-3 py-1.5 rounded-md border transition-colors exec-border-subtle hover:bg-[hsl(var(--exec-surface))]"
+                    style={{ color: "hsl(var(--exec-text-primary))" }}
+                    data-testid="button-pause-resume"
+                  >
+                    {isAudioPaused ? "계속 듣기" : "일시정지"}
+                  </button>
+                )}
+                {hasMessages && (
+                  <button
+                    onClick={onReset}
+                    className="text-[12px] px-3 py-1.5 rounded-md border transition-colors exec-border-subtle hover:bg-[hsl(var(--exec-surface))]"
+                    style={{ color: "hsl(var(--exec-text-muted))" }}
+                    data-testid="button-reset-simulation"
+                  >
+                    초기화
+                  </button>
+                )}
                 {!hasMessages ? (
                   <button
                     onClick={onStartSimulation}

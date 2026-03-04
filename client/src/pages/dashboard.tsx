@@ -38,6 +38,7 @@ export default function Dashboard() {
     }
   });
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
+  const [isAudioPaused, setIsAudioPaused] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const audioUrlRef = useRef<string | null>(null);
   const ttsAbortRef = useRef<AbortController | null>(null);
@@ -62,7 +63,22 @@ export default function Dashboard() {
       audioResolveRef.current = null;
     }
     setIsAudioPlaying(false);
+    setIsAudioPaused(false);
   }, []);
+
+  const pauseAudio = useCallback(() => {
+    if (audioRef.current && !audioRef.current.paused) {
+      audioRef.current.pause();
+      setIsAudioPaused(true);
+    }
+  }, []);
+
+  const resumeAudio = useCallback(() => {
+    if (audioRef.current && audioRef.current.paused && isAudioPaused) {
+      audioRef.current.play().catch(() => {});
+      setIsAudioPaused(false);
+    }
+  }, [isAudioPaused]);
 
   const modeRef = useRef(mode);
   modeRef.current = mode;
@@ -678,6 +694,9 @@ export default function Dashboard() {
               onTypingComplete={handleTypingComplete}
               onVoiceModeChange={handleVoiceModeChange}
               onStopAudio={stopAudio}
+              isAudioPaused={isAudioPaused}
+              onPauseAudio={pauseAudio}
+              onResumeAudio={resumeAudio}
               pendingPrompt={pendingPrompt}
               onPendingPromptConsumed={() => setPendingPrompt(null)}
               micDisabled={isEvaluationDone || isEvaluating || isAudioPlaying}

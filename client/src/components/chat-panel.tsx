@@ -109,6 +109,7 @@ export function ChatPanel({
   pendingPrompt, onPendingPromptConsumed, micDisabled,
 }: ChatPanelProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [inputText, setInputText] = useState("");
 
@@ -116,7 +117,6 @@ export function ChatPanel({
     if (pendingPrompt) {
       setInputText(pendingPrompt);
       onPendingPromptConsumed?.();
-      setTimeout(() => inputRef.current?.focus(), 100);
     }
   }, [pendingPrompt, onPendingPromptConsumed]);
 
@@ -144,7 +144,12 @@ export function ChatPanel({
   }, [micDisabled, isListening, cancelListening]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    const container = messagesContainerRef.current;
+    if (container) {
+      requestAnimationFrame(() => {
+        container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
+      });
+    }
   }, [messages, isLoading, isTyping]);
 
   const getModeLabel = () => {
@@ -176,7 +181,6 @@ export function ChatPanel({
     }
     onSendManualMessage(trimmed);
     setInputText("");
-    inputRef.current?.focus();
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -447,7 +451,7 @@ export function ChatPanel({
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4">
+      <div ref={messagesContainerRef} className="flex-1 overflow-y-auto p-4">
         {messages.length === 0 && !isLoading && !isTyping ? (
           <div className="flex flex-col items-center justify-center h-full min-h-[300px] text-center gap-3">
             <div className="w-14 h-14 rounded-full bg-muted flex items-center justify-center">

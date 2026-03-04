@@ -337,6 +337,12 @@
       "personaId": "clevel-1",
       "overallScore": 0,
       "insight": "경쟁사 분석을 통해 부족한 부분을 보완해야 합니다."
+    },
+    {
+      "timestamp": "2026-03-04T02:13:19.242Z",
+      "personaId": "clevel-1",
+      "overallScore": 0,
+      "insight": "공정 최적화 방안을 즉시 조사하고 실행 계획을 마련하세요"
     }
   ]
 }

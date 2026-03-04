@@ -343,6 +343,12 @@
       "personaId": "clevel-1",
       "overallScore": 0,
       "insight": "공정 최적화 방안을 즉시 조사하고 실행 계획을 마련하세요"
+    },
+    {
+      "timestamp": "2026-03-04T03:09:23.400Z",
+      "personaId": "clevel-1",
+      "overallScore": 0,
+      "insight": "정부 지원사업 활용 방안을 즉시 검토해야 합니다."
     }
   ]
 }

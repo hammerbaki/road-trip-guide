@@ -42,7 +42,7 @@ export interface EvaluationResult {
   briefingScript?: string;
 }
 
-export type ChatMode = "auto" | "manual";
+export type ChatMode = "auto" | "manual" | "demo";
 
 export const sessions = pgTable("sessions", {
   id: serial("id").primaryKey(),

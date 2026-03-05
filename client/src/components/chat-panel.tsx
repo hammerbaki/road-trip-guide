@@ -104,6 +104,9 @@ interface ChatPanelProps {
   pendingPrompt?: string | null;
   onPendingPromptConsumed?: () => void;
   micDisabled?: boolean;
+  onStartDemo?: () => void;
+  onNextDemoTurn?: () => void;
+  demoFinished?: boolean;
 }
 
 export function ChatPanel({
@@ -111,6 +114,7 @@ export function ChatPanel({
   viewingSession, voiceMode, onChatModeChange, onPersonaChange, onStartSimulation, onNextTurn, onSendManualMessage, onReset, onTypingComplete, onVoiceModeChange, onStopAudio,
   isAudioPaused, onPauseAudio, onResumeAudio,
   pendingPrompt, onPendingPromptConsumed, micDisabled,
+  onStartDemo, onNextDemoTurn, demoFinished,
 }: ChatPanelProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
@@ -209,10 +213,17 @@ export function ChatPanel({
 
   const getClientLabel = () => {
     if (chatMode === "manual") return "나 (직접 상담)";
+    if (chatMode === "demo") return "회장실";
     return mode === "clevel" ? "AI CEO" : "AI 고객";
   };
 
   const getEmptyStateContent = () => {
+    if (chatMode === "demo") {
+      return {
+        title: "시연 모드",
+        description: "미리 준비된 대화 시나리오를 재생합니다. 아래 시연 시작 버튼을 클릭하세요.",
+      };
+    }
     if (chatMode === "manual") {
       return {
         title: "직접 상담 모드",
@@ -411,6 +422,21 @@ export function ChatPanel({
             >
               직접 상담
             </button>
+            {isClevelMode && (
+              <button
+                onClick={() => onChatModeChange("demo")}
+                data-testid="button-chat-mode-demo"
+                className={`
+                  px-3 py-1.5 rounded text-xs font-medium transition-all duration-200
+                  ${chatMode === "demo"
+                    ? "exec-switcher-active shadow-sm"
+                    : "exec-switcher-inactive opacity-60 hover:opacity-100"
+                  }
+                `}
+              >
+                시연
+              </button>
+            )}
           </div>
         </div>
         <div className="flex items-center gap-1.5">
@@ -507,7 +533,65 @@ export function ChatPanel({
       </div>
 
       <div className={mode === "clevel" ? "" : "border-t"}>
-        {chatMode === "auto" ? (
+        {chatMode === "demo" ? (
+          <div className="flex flex-wrap items-center gap-2 px-4 py-2.5 border-t exec-border-subtle" data-testid="demo-control-bar">
+            <div className="shrink-0 ml-auto flex items-center gap-2">
+              {hasMessages && (isAudioPlaying || isAudioPaused) && (
+                <button
+                  onClick={isAudioPaused ? onResumeAudio : onPauseAudio}
+                  className="text-[12px] px-3 py-1.5 rounded-md border transition-colors exec-border-subtle hover:bg-[hsl(var(--exec-surface))]"
+                  style={{ color: "hsl(var(--exec-text-primary))" }}
+                  data-testid="button-demo-pause-resume"
+                >
+                  {isAudioPaused ? "계속 듣기" : "일시정지"}
+                </button>
+              )}
+              {hasMessages && (
+                <button
+                  onClick={onReset}
+                  className="text-[12px] px-3 py-1.5 rounded-md border transition-colors exec-border-subtle hover:bg-[hsl(var(--exec-surface))]"
+                  style={{ color: "hsl(var(--exec-text-muted))" }}
+                  data-testid="button-demo-reset"
+                >
+                  초기화
+                </button>
+              )}
+              {!hasMessages ? (
+                <button
+                  onClick={onStartDemo}
+                  disabled={isBusy || isAgentSpeaking}
+                  className="exec-btn-primary flex items-center gap-1.5 text-[13px] px-4 py-2"
+                  data-testid="button-start-demo"
+                >
+                  {isLoading ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Play className="w-3.5 h-3.5" />
+                  )}
+                  시연 시작
+                </button>
+              ) : !demoFinished ? (
+                <button
+                  onClick={onNextDemoTurn}
+                  disabled={isBusy || isAgentSpeaking}
+                  className="exec-btn-primary flex items-center gap-1.5 text-[13px] px-4 py-2"
+                  data-testid="button-next-demo-turn"
+                >
+                  {isLoading ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : isAgentSpeaking ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <SkipForward className="w-3.5 h-3.5" />
+                  )}
+                  {isAgentSpeaking ? "재생 중" : "다음"}
+                </button>
+              ) : (
+                <span className="text-[12px] exec-text-muted">시연 완료</span>
+              )}
+            </div>
+          </div>
+        ) : chatMode === "auto" ? (
           mode === "clevel" ? (
             <div className="flex flex-wrap items-center gap-2 px-4 py-2.5 border-t exec-border-subtle" data-testid="auto-control-bar">
               {!viewingSession && (

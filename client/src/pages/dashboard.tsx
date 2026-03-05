@@ -42,52 +42,66 @@ export default function Dashboard() {
   });
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
   const [isAudioPaused, setIsAudioPaused] = useState(false);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const audioUrlRef = useRef<string | null>(null);
+  const persistentAudioRef = useRef<HTMLAudioElement | null>(null);
+  const currentBlobUrlRef = useRef<string | null>(null);
   const ttsAbortRef = useRef<AbortController | null>(null);
   const audioResolveRef = useRef<(() => void) | null>(null);
-  const audioQueueRef = useRef<{ url: string; audio: HTMLAudioElement }[]>([]);
-  const isPlayingQueueRef = useRef(false);
+  const blobQueueRef = useRef<string[]>([]);
+
+  const getPersistentAudio = useCallback((): HTMLAudioElement => {
+    if (!persistentAudioRef.current) {
+      const el = new Audio();
+      el.playsInline = true;
+      (el as any).setAttribute?.("playsinline", "true");
+      (el as any).setAttribute?.("webkit-playsinline", "true");
+      persistentAudioRef.current = el;
+    }
+    return persistentAudioRef.current;
+  }, []);
+
+  const revokeCurrentBlob = useCallback(() => {
+    if (currentBlobUrlRef.current) {
+      URL.revokeObjectURL(currentBlobUrlRef.current);
+      currentBlobUrlRef.current = null;
+    }
+  }, []);
 
   const stopAudio = useCallback(() => {
     if (ttsAbortRef.current) {
       try { ttsAbortRef.current.abort(new DOMException("user_stop", "AbortError")); } catch {}
       ttsAbortRef.current = null;
     }
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.currentTime = 0;
-      audioRef.current = null;
+    const audio = persistentAudioRef.current;
+    if (audio) {
+      audio.pause();
+      audio.onended = null;
+      audio.onerror = null;
+      audio.removeAttribute("src");
+      audio.load();
     }
-    if (audioUrlRef.current) {
-      URL.revokeObjectURL(audioUrlRef.current);
-      audioUrlRef.current = null;
-    }
-    if (audioQueueRef.current) {
-      audioQueueRef.current.forEach(item => {
-        URL.revokeObjectURL(item.url);
-      });
-      audioQueueRef.current = [];
-      isPlayingQueueRef.current = false;
-    }
+    revokeCurrentBlob();
+    blobQueueRef.current.forEach(u => URL.revokeObjectURL(u));
+    blobQueueRef.current = [];
     if (audioResolveRef.current) {
       audioResolveRef.current();
       audioResolveRef.current = null;
     }
     setIsAudioPlaying(false);
     setIsAudioPaused(false);
-  }, []);
+  }, [revokeCurrentBlob]);
 
   const pauseAudio = useCallback(() => {
-    if (audioRef.current && !audioRef.current.paused) {
-      audioRef.current.pause();
+    const audio = persistentAudioRef.current;
+    if (audio && !audio.paused) {
+      audio.pause();
       setIsAudioPaused(true);
     }
   }, []);
 
   const resumeAudio = useCallback(() => {
-    if (audioRef.current && audioRef.current.paused && isAudioPaused) {
-      audioRef.current.play().catch(() => {});
+    const audio = persistentAudioRef.current;
+    if (audio && audio.paused && isAudioPaused) {
+      audio.play().catch(() => {});
       setIsAudioPaused(false);
     }
   }, [isAudioPaused]);
@@ -97,8 +111,9 @@ export default function Dashboard() {
 
   const playTTS = useCallback((text: string, role: string = "atlas"): Promise<void> => {
     stopAudio();
-    audioQueueRef.current = [];
-    isPlayingQueueRef.current = false;
+    blobQueueRef.current = [];
+
+    const audio = getPersistentAudio();
 
     return new Promise<void>((resolve) => {
       const controller = new AbortController();
@@ -114,18 +129,14 @@ export default function Dashboard() {
       };
 
       const volume = role === "clevel-ceo" ? 1.0 : 0.8;
+      audio.volume = volume;
 
       const cleanup = () => {
-        audioQueueRef.current.forEach(item => {
-          URL.revokeObjectURL(item.url);
-        });
-        audioQueueRef.current = [];
-        isPlayingQueueRef.current = false;
-        if (audioUrlRef.current) {
-          URL.revokeObjectURL(audioUrlRef.current);
-          audioUrlRef.current = null;
-        }
-        audioRef.current = null;
+        blobQueueRef.current.forEach(u => URL.revokeObjectURL(u));
+        blobQueueRef.current = [];
+        revokeCurrentBlob();
+        audio.onended = null;
+        audio.onerror = null;
         audioResolveRef.current = null;
         setIsAudioPlaying(false);
       };
@@ -147,7 +158,7 @@ export default function Dashboard() {
         return merged.length > 0 ? merged : [t];
       };
 
-      const fetchChunk = async (chunk: string): Promise<{ url: string; audio: HTMLAudioElement } | null> => {
+      const fetchChunk = async (chunk: string): Promise<string | null> => {
         if (controller.signal.aborted) return null;
         try {
           const res = await fetch("/api/tts/stream", {
@@ -159,17 +170,14 @@ export default function Dashboard() {
           if (!res.ok) throw new Error("TTS failed");
           const blob = await res.blob();
           if (controller.signal.aborted) return null;
-          const url = URL.createObjectURL(blob);
-          const audio = new Audio(url);
-          audio.volume = volume;
-          return { url, audio };
+          return URL.createObjectURL(blob);
         } catch (err: any) {
           if (err.name === "AbortError" || controller.signal.aborted) return null;
           throw err;
         }
       };
 
-      const playAudioElement = (audio: HTMLAudioElement, url: string): Promise<void> => {
+      const playSingleBlob = (blobUrl: string): Promise<void> => {
         return new Promise<void>((resolvePlay) => {
           if (controller.signal.aborted) { resolvePlay(); return; }
 
@@ -179,11 +187,7 @@ export default function Dashboard() {
             if (settled) return;
             settled = true;
             if (safetyTimer) clearTimeout(safetyTimer);
-            URL.revokeObjectURL(url);
-            if (audioRef.current === audio) {
-              audioUrlRef.current = null;
-              audioRef.current = null;
-            }
+            revokeCurrentBlob();
             resolvePlay();
           };
 
@@ -193,10 +197,11 @@ export default function Dashboard() {
             settle();
           }, 120_000);
 
-          audioUrlRef.current = url;
-          audioRef.current = audio;
+          revokeCurrentBlob();
+          currentBlobUrlRef.current = blobUrl;
           audio.onended = settle;
           audio.onerror = settle;
+          audio.src = blobUrl;
           audio.play().catch(() => settle());
         });
       };
@@ -206,9 +211,9 @@ export default function Dashboard() {
           const sentences = splitSentences(text);
 
           if (sentences.length <= 1) {
-            const item = await fetchChunk(text);
-            if (!item || controller.signal.aborted) { cleanup(); safeResolve(); return; }
-            await playAudioElement(item.audio, item.url);
+            const blobUrl = await fetchChunk(text);
+            if (!blobUrl || controller.signal.aborted) { cleanup(); safeResolve(); return; }
+            await playSingleBlob(blobUrl);
             cleanup();
             safeResolve();
             return;
@@ -219,21 +224,20 @@ export default function Dashboard() {
           const fetchSequentially = async () => {
             for (let i = 0; i < sentences.length; i++) {
               if (controller.signal.aborted) return;
-              const item = await fetchChunk(sentences[i]);
-              if (item && !controller.signal.aborted) {
-                audioQueueRef.current.push(item);
+              const blobUrl = await fetchChunk(sentences[i]);
+              if (blobUrl && !controller.signal.aborted) {
+                blobQueueRef.current.push(blobUrl);
               }
             }
             allFetched = true;
           };
 
           const playSequentially = async () => {
-            isPlayingQueueRef.current = true;
-            while (!allFetched || audioQueueRef.current.length > 0) {
+            while (!allFetched || blobQueueRef.current.length > 0) {
               if (controller.signal.aborted) break;
-              if (audioQueueRef.current.length > 0) {
-                const item = audioQueueRef.current.shift()!;
-                await playAudioElement(item.audio, item.url);
+              if (blobQueueRef.current.length > 0) {
+                const blobUrl = blobQueueRef.current.shift()!;
+                await playSingleBlob(blobUrl);
               } else {
                 await new Promise(r => setTimeout(r, 50));
               }
@@ -247,7 +251,7 @@ export default function Dashboard() {
           await new Promise<void>(waitResolve => {
             const check = () => {
               if (controller.signal.aborted) { waitResolve(); return; }
-              if (audioQueueRef.current.length > 0) { waitResolve(); return; }
+              if (blobQueueRef.current.length > 0) { waitResolve(); return; }
               setTimeout(check, 30);
             };
             check();
@@ -264,17 +268,32 @@ export default function Dashboard() {
         }
       })();
     });
-  }, [stopAudio]);
+  }, [stopAudio, getPersistentAudio, revokeCurrentBlob]);
+
+  const unlockAudio = useCallback(() => {
+    const audio = getPersistentAudio();
+    if (!(audio as any)._unlocked) {
+      audio.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
+      audio.play().then(() => {
+        audio.pause();
+        audio.removeAttribute("src");
+        audio.load();
+        (audio as any)._unlocked = true;
+      }).catch(() => {});
+    }
+  }, [getPersistentAudio]);
 
   const handleVoiceModeChange = useCallback((newMode: VoiceMode) => {
     if (newMode === "text") {
       stopAudio();
+    } else {
+      unlockAudio();
     }
     setVoiceMode(newMode);
     try {
       localStorage.setItem("atlas_voice_mode", newMode);
     } catch {}
-  }, [stopAudio]);
+  }, [stopAudio, unlockAudio]);
 
   const allPersonas = [...blackyakPersonas, ...kleannaraPersonas, ...kaimPersonas, ...careerPersonas, ...clevelPersonas];
   const currentPersona: Persona | null = personaId
@@ -470,6 +489,7 @@ export default function Dashboard() {
   const handleStartSimulation = useCallback(async () => {
     if (!personaId) return;
 
+    unlockAudio();
     stopAudio();
     setIsLoading(true);
     try {
@@ -546,7 +566,7 @@ export default function Dashboard() {
     } finally {
       setIsLoading(false);
     }
-  }, [mode, brand, personaId, fetchGreeting, saveSession, toast, stopAudio, playTTS]);
+  }, [mode, brand, personaId, fetchGreeting, saveSession, toast, stopAudio, playTTS, unlockAudio]);
 
   const handleNextTurn = useCallback(async () => {
     if (!personaId) return;
@@ -612,6 +632,7 @@ export default function Dashboard() {
   const handleSendManualMessage = useCallback(async (text: string) => {
     if (isLoading) return;
 
+    unlockAudio();
     stopAudio();
     if (isTyping) {
       setIsTyping(false);
@@ -671,9 +692,10 @@ export default function Dashboard() {
       setIsTyping(false);
       setTypingMessageId(null);
     }
-  }, [mode, brand, messages, isLoading, isTyping, sessionId, personaId, saveSession, toast, stopAudio, maybePlayTTS, resolveTTSRole]);
+  }, [mode, brand, messages, isLoading, isTyping, sessionId, personaId, saveSession, toast, stopAudio, maybePlayTTS, resolveTTSRole, unlockAudio]);
 
   const handleStartDemo = useCallback(() => {
+    unlockAudio();
     stopAudio();
     setDemoIndex(0);
     setDemoFinished(false);
@@ -697,7 +719,7 @@ export default function Dashboard() {
     }
 
     setDemoIndex(1);
-  }, [stopAudio, playTTS, resolveTTSRole]);
+  }, [stopAudio, playTTS, resolveTTSRole, unlockAudio]);
 
   const handleNextDemoTurn = useCallback(() => {
     if (demoIndex >= demoScript.length) {
@@ -705,6 +727,7 @@ export default function Dashboard() {
       return;
     }
 
+    unlockAudio();
     stopAudio();
 
     const entry = demoScript[demoIndex];
@@ -739,7 +762,7 @@ export default function Dashboard() {
     }
 
     setPendingChainMsgs(chainMsgs);
-  }, [demoIndex, stopAudio]);
+  }, [demoIndex, stopAudio, unlockAudio]);
 
   const handleEvaluate = useCallback(async () => {
     if (messages.length === 0) return;

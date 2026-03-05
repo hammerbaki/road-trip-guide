@@ -502,17 +502,17 @@ export function ChatPanel({
               >
                 <div className={`
                   w-8 h-8 rounded-full flex items-center justify-center shrink-0
-                  ${msg.role === "client" ? "bg-destructive/10" : modeBg}
+                  ${msg.role === "client" ? "bg-destructive/10" : "bg-[#749a2b]/10"}
                 `}>
                   {msg.role === "client" ? (
                     <User className="w-4 h-4 text-destructive" />
                   ) : (
-                    <Bot className={`w-4 h-4 ${modeColor}`} />
+                    <Bot className="w-4 h-4 text-[#749a2b]" />
                   )}
                 </div>
                 <div className="max-w-[80%]">
                   <span className={`text-xs font-bold uppercase tracking-wider mb-1 block ${
-                    msg.role === "client" ? "text-destructive/70" : `${modeColor} opacity-70 text-right`
+                    msg.role === "client" ? "text-destructive/70" : "text-[#749a2b] opacity-70 text-right"
                   }`}>
                     {msg.role === "client" ? getClientLabel() : "아틀라스"}
                   </span>

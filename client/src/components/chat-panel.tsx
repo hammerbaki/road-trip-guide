@@ -201,13 +201,13 @@ export function ChatPanel({
   };
 
   const handleMicClick = () => {
-    if (micDisabled) return;
     if (isListening) {
       stopAndSend();
       return;
     }
+    if (micDisabled && !isAudioPlaying) return;
     if (isLoading || isTyping) return;
-    if (isAgentSpeaking) {
+    if (isAudioPlaying) {
       onStopAudio();
     }
     startListening();
@@ -298,7 +298,7 @@ export function ChatPanel({
             <div className="flex items-center gap-4">
               <button
                 onClick={handleMicClick}
-                disabled={(isLoading || isTyping) && !isListening}
+                disabled={isLoading && !isListening}
                 data-testid="button-mic-record"
                 className="relative w-20 h-20 rounded-full flex items-center justify-center transition-all duration-300 bg-blue-600 text-white hover:bg-blue-700 shadow-lg shadow-blue-600/30 hover:scale-105 cursor-pointer"
               >

@@ -577,9 +577,13 @@ export default function Dashboard() {
   }, [mode, brand, personaId, messages, sessionId, saveSession, toast, stopAudio, maybePlayTTS]);
 
   const handleSendManualMessage = useCallback(async (text: string) => {
-    if (isTyping) return;
+    if (isLoading) return;
 
     stopAudio();
+    if (isTyping) {
+      setIsTyping(false);
+      setTypingMessageId(null);
+    }
     const now = Date.now();
     const clientMsg: SimMessage = {
       id: `${now}-client`,
@@ -632,7 +636,7 @@ export default function Dashboard() {
     } finally {
       setIsLoading(false);
     }
-  }, [mode, brand, messages, isTyping, sessionId, personaId, saveSession, toast, stopAudio, maybePlayTTS, resolveTTSRole]);
+  }, [mode, brand, messages, isLoading, isTyping, sessionId, personaId, saveSession, toast, stopAudio, maybePlayTTS, resolveTTSRole]);
 
   const handleStartDemo = useCallback(() => {
     stopAudio();

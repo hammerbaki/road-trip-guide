@@ -444,7 +444,13 @@ export function ChatPanel({
             <button
               onClick={() => onVoiceModeChange("voice")}
               data-testid="button-voice-mode-voice"
-              className="flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium transition-all duration-200 text-white shadow-sm bg-[#1d3558]"
+              className={`
+                flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium transition-all duration-200
+                ${voiceMode === "voice"
+                  ? "bg-[#1d3558] text-white shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+                }
+              `}
             >
               <Mic className="w-3 h-3" />
               음성

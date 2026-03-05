@@ -433,7 +433,7 @@ export function ChatPanel({
               className={`
                 flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium transition-all duration-200
                 ${voiceMode === "text"
-                  ? "bg-background text-foreground shadow-sm"
+                  ? "bg-[#1d3558] text-white shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
                 }
               `}

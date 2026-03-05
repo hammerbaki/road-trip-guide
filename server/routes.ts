@@ -128,6 +128,7 @@ export async function registerRoutes(
         .replace(/```[\s\S]*?```/g, '')
         .replace(/^>\s+/gm, '')
         .replace(/^---+$/gm, '')
+        .replace(/([가-힣])\([A-Za-z\s]+\)/g, '$1')
         .replace(/\n{3,}/g, '\n\n')
         .trim();
 
@@ -164,6 +165,7 @@ export async function registerRoutes(
         .replace(/```[\s\S]*?```/g, '')
         .replace(/^>\s+/gm, '')
         .replace(/^---+$/gm, '')
+        .replace(/([가-힣])\([A-Za-z\s]+\)/g, '$1')
         .replace(/\n{3,}/g, '\n\n')
         .trim();
 

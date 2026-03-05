@@ -371,6 +371,7 @@ export function ChatPanel({
             onClick={handleSend}
             disabled={!inputText.trim() || isLoading || isTyping}
             size="icon"
+            className="bg-[#1d3558]"
             data-testid="button-send-manual"
           >
             {(isLoading || isTyping) ? (

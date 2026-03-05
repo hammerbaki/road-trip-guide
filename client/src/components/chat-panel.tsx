@@ -18,6 +18,7 @@ export interface SimMessage {
   id: string;
   role: "client" | "atlas";
   content: string;
+  ttsContent?: string;
   timestamp: number;
   fadeIn?: boolean;
   audioLoading?: boolean;

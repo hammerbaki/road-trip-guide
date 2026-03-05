@@ -425,7 +425,7 @@ export default function Dashboard() {
     setMessages((prev) => [...prev, msg]);
 
     if (voiceModeRef.current === "voice") {
-      maybePlayTTS(msg.content, resolveTTSRole(msg.role));
+      maybePlayTTS(msg.ttsContent || msg.content, resolveTTSRole(msg.role));
     }
   }, [isTyping, typingMessageId, pendingChainMsgs, maybePlayTTS, isAudioPlaying, resolveTTSRole]);
 
@@ -638,10 +638,12 @@ export default function Dashboard() {
     if (!first) return;
 
     const now = Date.now();
+    const entry = first as any;
     const msg: SimMessage = {
       id: `${now}-${first.role}`,
       role: first.role as "atlas" | "client",
       content: first.content,
+      ttsContent: entry.ttsContent || undefined,
       timestamp: now,
     };
     setMessages([msg]);
@@ -649,7 +651,7 @@ export default function Dashboard() {
     setIsTyping(true);
 
     if (voiceModeRef.current === "voice") {
-      playTTS(first.content, resolveTTSRole(first.role as "atlas" | "client"));
+      playTTS(entry.ttsContent || first.content, resolveTTSRole(first.role as "atlas" | "client"));
     }
 
     setDemoIndex(1);
@@ -663,8 +665,8 @@ export default function Dashboard() {
 
     stopAudio();
 
-    const entry = demoScript[demoIndex];
-    const nextEntry = demoScript[demoIndex + 1];
+    const entry = demoScript[demoIndex] as any;
+    const nextEntry = demoScript[demoIndex + 1] as any;
 
     const now = Date.now();
     const chainMsgs: SimMessage[] = [];
@@ -673,6 +675,7 @@ export default function Dashboard() {
       id: `${now}-${entry.role}-${demoIndex}`,
       role: entry.role as "atlas" | "client",
       content: entry.content,
+      ttsContent: entry.ttsContent || undefined,
       timestamp: now,
       fadeIn: true,
     });
@@ -682,6 +685,7 @@ export default function Dashboard() {
         id: `${now + 1}-${nextEntry.role}-${demoIndex + 1}`,
         role: nextEntry.role as "atlas" | "client",
         content: nextEntry.content,
+        ttsContent: nextEntry.ttsContent || undefined,
         timestamp: now + 1,
         fadeIn: true,
       });

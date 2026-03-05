@@ -457,6 +457,12 @@
       "personaId": "clevel-2",
       "overallScore": 80,
       "insight": "다음 상담에서 구체적 사례나 최신 데이터 활용을 고려하세요."
+    },
+    {
+      "timestamp": "2026-03-05T07:33:42.350Z",
+      "personaId": "clevel-2",
+      "overallScore": 80,
+      "insight": "다음 상담에서 구체적인 사례나 수치를 활용하십시오."
     }
   ]
 }

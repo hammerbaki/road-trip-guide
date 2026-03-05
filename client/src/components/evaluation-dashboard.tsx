@@ -612,7 +612,7 @@ export function EvaluationDashboard({
                 </div>
               )}
 
-              {isClevelScoreMode && agentContext && (
+              {false && isClevelScoreMode && agentContext && (
                 <>
                   <Separator />
                   <div data-testid="system-prompt-accordion">

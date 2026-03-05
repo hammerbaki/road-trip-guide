@@ -351,7 +351,7 @@ export function EvaluationDashboard({
 
               {evaluation.departmentActions && evaluation.departmentActions.length > 0 && (
                 <div className="exec-report-section" data-testid="section-department-actions">
-                  <div className="exec-section-label">
+                  <div className="exec-section-label text-[15px]">
                     부서별 즉각 실행안
                   </div>
                   <div className="exec-action-grid">

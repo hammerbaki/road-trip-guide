@@ -20,7 +20,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Rocket, CheckCircle2, Download, Zap, ChevronDown, ChevronRight, Pencil, Save, X } from "lucide-react";
+import { Loader2, Rocket, CheckCircle2, Download, Zap, ChevronDown, ChevronRight, Pencil, Save, X, FileText, BookOpen, Database, BarChart3, Shield, Globe, TrendingUp, Users, Building2, Scale, Leaf, Cpu, ArrowLeft, Search } from "lucide-react";
 
 const AGENT_OPTIONS = [
   { value: "career", label: "커리어 아틀라스" },
@@ -943,12 +943,16 @@ function PromptEditorModal({
   const [editBuffer, setEditBuffer] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [hasChanges, setHasChanges] = useState(false);
+  const [openFileId, setOpenFileId] = useState<number | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     if (open) {
       setSections(parseIntoSections(content || ""));
       setEditingId(null);
+      setOpenFileId(null);
       setHasChanges(false);
+      setSearchQuery("");
     }
   }, [open, content]);
 
@@ -1001,14 +1005,147 @@ function PromptEditorModal({
     }
   };
 
-  const title = type === "system_prompt" ? "시스템 프롬프트 편집" : "RAG 지식 베이스 편집";
-
   const handleClose = () => {
     if (hasChanges) {
       if (!window.confirm("저장하지 않은 변경 사항이 있습니다. 닫으시겠습니까?")) return;
     }
     onClose();
   };
+
+  if (type === "rag_knowledge") {
+    const ragFiles = buildRagFileCards(sections);
+    const filteredFiles = searchQuery
+      ? ragFiles.filter(f => f.name.toLowerCase().includes(searchQuery.toLowerCase()) || f.category.toLowerCase().includes(searchQuery.toLowerCase()))
+      : ragFiles;
+    const openedFile = openFileId !== null ? ragFiles.find(f => f.id === openFileId) : null;
+    const openedSection = openedFile?.sectionId !== undefined ? sections.find(s => s.id === openedFile.sectionId) : null;
+
+    return (
+      <Dialog open={open} onOpenChange={(v) => { if (!v) handleClose(); }}>
+        <DialogContent className="max-w-4xl max-h-[85vh] flex flex-col p-0" data-testid="prompt-editor-modal">
+          <DialogHeader className="px-6 pt-5 pb-3 border-b shrink-0">
+            <div className="flex items-center gap-3">
+              {openedFile && (
+                <button onClick={() => { setOpenFileId(null); setEditingId(null); }} className="p-1 rounded hover:bg-muted" data-testid="button-back-to-library">
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+              )}
+              <div className="flex-1">
+                <DialogTitle className="text-base font-bold" data-testid="text-editor-title">
+                  {openedFile ? openedFile.name : "RAG 지식 베이스"}
+                </DialogTitle>
+                <DialogDescription className="text-xs text-muted-foreground mt-0.5">
+                  {openedFile
+                    ? `${openedFile.category} · ${openedFile.updated}`
+                    : `${ragFiles.length}개 문서 · 학습 완료`}
+                </DialogDescription>
+              </div>
+              {!openedFile && (
+                <div className="relative w-48">
+                  <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="문서 검색..."
+                    className="w-full pl-8 pr-3 py-1.5 text-xs border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    data-testid="input-search-rag"
+                  />
+                </div>
+              )}
+            </div>
+          </DialogHeader>
+
+          {openedFile && openedSection ? (
+            <div className="flex-1 overflow-y-auto px-6 py-4" data-testid="rag-file-content">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${openedFile.colorClass}`}>
+                    {openedFile.iconEl}
+                  </div>
+                  <div>
+                    <span className="text-sm font-semibold">{openedFile.name}</span>
+                    <p className="text-[11px] text-muted-foreground">{openedFile.size}</p>
+                  </div>
+                </div>
+                {editingId === openedSection.id ? (
+                  <div className="flex items-center gap-1.5">
+                    <Button size="sm" variant="ghost" onClick={cancelEditing} className="h-7 px-2 text-xs" data-testid="button-cancel-edit-file">
+                      <X className="w-3.5 h-3.5 mr-1" />취소
+                    </Button>
+                    <Button size="sm" onClick={() => applyEdit(openedSection.id)} className="h-7 px-2 text-xs bg-blue-600 hover:bg-blue-700 text-white" data-testid="button-apply-edit-file">
+                      <CheckCircle2 className="w-3.5 h-3.5 mr-1" />적용
+                    </Button>
+                  </div>
+                ) : (
+                  <Button size="sm" variant="outline" onClick={() => startEditing(openedSection)} className="h-7 px-2 text-xs gap-1" data-testid="button-edit-file">
+                    <Pencil className="w-3 h-3" />편집
+                  </Button>
+                )}
+              </div>
+              {editingId === openedSection.id ? (
+                <textarea
+                  value={editBuffer}
+                  onChange={(e) => setEditBuffer(e.target.value)}
+                  className="w-full min-h-[400px] p-4 rounded-lg border bg-background text-sm font-mono leading-relaxed resize-y focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  data-testid="textarea-edit-rag-file"
+                />
+              ) : (
+                <div className="p-4 rounded-lg border bg-muted/30 text-sm leading-relaxed whitespace-pre-wrap font-mono max-h-[500px] overflow-y-auto cursor-pointer hover:bg-muted/50 transition-colors" onClick={() => startEditing(openedSection)} data-testid="text-rag-file-body">
+                  {openedSection.body || "(빈 문서)"}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="flex-1 overflow-y-auto px-6 py-4" data-testid="rag-library-grid">
+              <div className="grid grid-cols-3 gap-3">
+                {filteredFiles.map((file) => (
+                  <button
+                    key={file.id}
+                    onClick={() => { if (file.sectionId !== undefined) setOpenFileId(file.id); }}
+                    className={`group relative flex flex-col items-center gap-2.5 p-4 rounded-xl border transition-all text-center ${
+                      file.sectionId !== undefined
+                        ? "hover:border-blue-300 hover:shadow-md hover:bg-blue-50/50 cursor-pointer"
+                        : "opacity-80 cursor-default"
+                    }`}
+                    data-testid={`rag-file-card-${file.id}`}
+                  >
+                    <div className={`w-11 h-11 rounded-xl flex items-center justify-center shadow-sm ${file.colorClass}`}>
+                      {file.iconEl}
+                    </div>
+                    <div className="w-full min-h-[40px]">
+                      <p className="text-[11px] font-semibold leading-tight line-clamp-2">{file.name}</p>
+                      <p className="text-[10px] text-muted-foreground mt-1">{file.size}</p>
+                    </div>
+                    <div className="w-full">
+                      <span className={`inline-block text-[9px] px-1.5 py-0.5 rounded-full font-medium ${file.statusClass}`}>
+                        {file.status}
+                      </span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="flex items-center justify-between px-6 py-3 border-t shrink-0 bg-muted/30">
+            <span className="text-xs text-muted-foreground">
+              {ragFiles.filter(f => f.sectionId !== undefined).length}개 편집 가능 · {ragFiles.length}개 전체 문서 {hasChanges ? " · 변경 사항 있음" : ""}
+            </span>
+            <div className="flex items-center gap-2">
+              <Button variant="outline" onClick={handleClose} disabled={isSaving} data-testid="button-editor-cancel">닫기</Button>
+              <Button onClick={saveAll} disabled={!hasChanges || isSaving} className="bg-blue-600 hover:bg-blue-700 text-white gap-2" data-testid="button-editor-save">
+                {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                {isSaving ? "저장 중..." : "저장"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
+  const title = "시스템 프롬프트 편집";
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!v) handleClose(); }}>
@@ -1022,44 +1159,20 @@ function PromptEditorModal({
 
         <div className="flex-1 overflow-y-auto px-6 py-4 space-y-3" data-testid="editor-sections-container">
           {sections.map((section) => (
-            <div
-              key={section.id}
-              className="border rounded-lg overflow-hidden"
-              data-testid={`editor-section-${section.id}`}
-            >
+            <div key={section.id} className="border rounded-lg overflow-hidden" data-testid={`editor-section-${section.id}`}>
               <div className="flex items-center justify-between px-4 py-2.5 bg-muted/50 border-b">
-                <span className="text-sm font-semibold truncate" data-testid={`text-section-header-${section.id}`}>
-                  {section.header}
-                </span>
+                <span className="text-sm font-semibold truncate" data-testid={`text-section-header-${section.id}`}>{section.header}</span>
                 {editingId === section.id ? (
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={cancelEditing}
-                      className="h-7 px-2 text-xs"
-                      data-testid={`button-cancel-edit-${section.id}`}
-                    >
-                      <X className="w-3.5 h-3.5 mr-1" />
-                      취소
+                    <Button size="sm" variant="ghost" onClick={cancelEditing} className="h-7 px-2 text-xs" data-testid={`button-cancel-edit-${section.id}`}>
+                      <X className="w-3.5 h-3.5 mr-1" />취소
                     </Button>
-                    <Button
-                      size="sm"
-                      onClick={() => applyEdit(section.id)}
-                      className="h-7 px-2 text-xs bg-blue-600 hover:bg-blue-700 text-white"
-                      data-testid={`button-apply-edit-${section.id}`}
-                    >
-                      <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
-                      적용
+                    <Button size="sm" onClick={() => applyEdit(section.id)} className="h-7 px-2 text-xs bg-blue-600 hover:bg-blue-700 text-white" data-testid={`button-apply-edit-${section.id}`}>
+                      <CheckCircle2 className="w-3.5 h-3.5 mr-1" />적용
                     </Button>
                   </div>
                 ) : (
-                  <button
-                    onClick={() => startEditing(section)}
-                    className="p-1.5 rounded hover:bg-muted transition-colors shrink-0"
-                    data-testid={`button-edit-section-${section.id}`}
-                    title="이 섹션 편집"
-                  >
+                  <button onClick={() => startEditing(section)} className="p-1.5 rounded hover:bg-muted transition-colors shrink-0" data-testid={`button-edit-section-${section.id}`} title="이 섹션 편집">
                     <Pencil className="w-3.5 h-3.5 text-muted-foreground" />
                   </button>
                 )}
@@ -1073,14 +1186,8 @@ function PromptEditorModal({
                     data-testid={`textarea-edit-${section.id}`}
                   />
                 ) : (
-                  <div
-                    className="text-xs leading-relaxed whitespace-pre-wrap font-mono text-muted-foreground max-h-[200px] overflow-y-auto cursor-pointer hover:text-foreground transition-colors"
-                    onClick={() => startEditing(section)}
-                    data-testid={`text-section-body-${section.id}`}
-                  >
-                    {section.body.length > 500
-                      ? section.body.slice(0, 500) + "..."
-                      : section.body || "(빈 섹션)"}
+                  <div className="text-xs leading-relaxed whitespace-pre-wrap font-mono text-muted-foreground max-h-[200px] overflow-y-auto cursor-pointer hover:text-foreground transition-colors" onClick={() => startEditing(section)} data-testid={`text-section-body-${section.id}`}>
+                    {section.body.length > 500 ? section.body.slice(0, 500) + "..." : section.body || "(빈 섹션)"}
                   </div>
                 )}
               </div>
@@ -1093,20 +1200,9 @@ function PromptEditorModal({
             {sections.length}개 섹션 {hasChanges ? "· 변경 사항 있음" : ""}
           </span>
           <div className="flex items-center gap-2">
-            <Button variant="outline" onClick={handleClose} disabled={isSaving} data-testid="button-editor-cancel">
-              닫기
-            </Button>
-            <Button
-              onClick={saveAll}
-              disabled={!hasChanges || isSaving}
-              className="bg-blue-600 hover:bg-blue-700 text-white gap-2"
-              data-testid="button-editor-save"
-            >
-              {isSaving ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Save className="w-4 h-4" />
-              )}
+            <Button variant="outline" onClick={handleClose} disabled={isSaving} data-testid="button-editor-cancel">닫기</Button>
+            <Button onClick={saveAll} disabled={!hasChanges || isSaving} className="bg-blue-600 hover:bg-blue-700 text-white gap-2" data-testid="button-editor-save">
+              {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               {isSaving ? "저장 중..." : "저장"}
             </Button>
           </div>
@@ -1114,4 +1210,85 @@ function PromptEditorModal({
       </DialogContent>
     </Dialog>
   );
+}
+
+interface RagFileCard {
+  id: number;
+  name: string;
+  category: string;
+  size: string;
+  updated: string;
+  status: string;
+  statusClass: string;
+  colorClass: string;
+  iconEl: JSX.Element;
+  sectionId?: number;
+}
+
+function buildRagFileCards(sections: PromptSection[]): RagFileCard[] {
+  const iconMap: Record<string, { icon: JSX.Element; color: string }> = {
+    "기업개요": { icon: <Building2 className="w-5 h-5 text-blue-600" />, color: "bg-blue-100" },
+    "재무": { icon: <BarChart3 className="w-5 h-5 text-emerald-600" />, color: "bg-emerald-100" },
+    "사업": { icon: <TrendingUp className="w-5 h-5 text-purple-600" />, color: "bg-purple-100" },
+    "경쟁": { icon: <Users className="w-5 h-5 text-orange-600" />, color: "bg-orange-100" },
+    "브랜드": { icon: <BookOpen className="w-5 h-5 text-pink-600" />, color: "bg-pink-100" },
+    "인사": { icon: <Users className="w-5 h-5 text-indigo-600" />, color: "bg-indigo-100" },
+    "AI": { icon: <Cpu className="w-5 h-5 text-cyan-600" />, color: "bg-cyan-100" },
+    "정부": { icon: <Scale className="w-5 h-5 text-amber-600" />, color: "bg-amber-100" },
+    "정책": { icon: <Shield className="w-5 h-5 text-red-600" />, color: "bg-red-100" },
+    "산업": { icon: <Globe className="w-5 h-5 text-teal-600" />, color: "bg-teal-100" },
+    "환경": { icon: <Leaf className="w-5 h-5 text-green-600" />, color: "bg-green-100" },
+    "PESTEL": { icon: <Database className="w-5 h-5 text-violet-600" />, color: "bg-violet-100" },
+    "글로벌": { icon: <Globe className="w-5 h-5 text-sky-600" />, color: "bg-sky-100" },
+  };
+
+  const getIconInfo = (header: string) => {
+    for (const [key, val] of Object.entries(iconMap)) {
+      if (header.includes(key)) return val;
+    }
+    return { icon: <FileText className="w-5 h-5 text-gray-600" />, color: "bg-gray-100" };
+  };
+
+  const sectionFiles: RagFileCard[] = sections
+    .filter(s => s.header && s.body.trim().length > 0)
+    .map((s, idx) => {
+      const info = getIconInfo(s.header);
+      const charCount = s.body.length;
+      const sizeLabel = charCount > 10000 ? `${(charCount / 1000).toFixed(0)}K 자` : `${charCount.toLocaleString()} 자`;
+      return {
+        id: idx,
+        name: s.header.length > 30 ? s.header.slice(0, 28) + "..." : s.header,
+        category: "RAG 지식 체계",
+        size: sizeLabel,
+        updated: "2026.03.04",
+        status: "학습 완료",
+        statusClass: "bg-green-100 text-green-700",
+        colorClass: info.color,
+        iconEl: info.icon,
+        sectionId: s.id,
+      };
+    });
+
+  const decorativeFiles: RagFileCard[] = [
+    { id: 1000, name: "2025 연간 실적 보고서", category: "재무 데이터", size: "12.4K 자", updated: "2026.02.09", status: "학습 완료", statusClass: "bg-green-100 text-green-700", colorClass: "bg-emerald-100", iconEl: <BarChart3 className="w-5 h-5 text-emerald-600" /> },
+    { id: 1001, name: "KIS 신용평가 보고서", category: "외부 리서치", size: "8.7K 자", updated: "2025.06.27", status: "학습 완료", statusClass: "bg-green-100 text-green-700", colorClass: "bg-blue-100", iconEl: <Shield className="w-5 h-5 text-blue-600" /> },
+    { id: 1002, name: "제지연합회 DX 공유 자료", category: "업계 자료", size: "5.2K 자", updated: "2025.07.15", status: "학습 완료", statusClass: "bg-green-100 text-green-700", colorClass: "bg-purple-100", iconEl: <Database className="w-5 h-5 text-purple-600" /> },
+    { id: 1003, name: "100원 생리대 언론 분석", category: "미디어 분석", size: "6.8K 자", updated: "2026.02.28", status: "학습 완료", statusClass: "bg-green-100 text-green-700", colorClass: "bg-pink-100", iconEl: <FileText className="w-5 h-5 text-pink-600" /> },
+    { id: 1004, name: "배출권거래제 4차 기본계획", category: "법률/규제", size: "9.1K 자", updated: "2026.01.10", status: "학습 완료", statusClass: "bg-green-100 text-green-700", colorClass: "bg-amber-100", iconEl: <Scale className="w-5 h-5 text-amber-600" /> },
+    { id: 1005, name: "스마트 제조혁신 3.0 전략", category: "정부 정책", size: "7.3K 자", updated: "2026.02.01", status: "학습 완료", statusClass: "bg-green-100 text-green-700", colorClass: "bg-red-100", iconEl: <Shield className="w-5 h-5 text-red-600" /> },
+    { id: 1006, name: "글로벌 소비재 AI 전환 동향", category: "외부 리서치", size: "11.2K 자", updated: "2026.01.20", status: "학습 완료", statusClass: "bg-green-100 text-green-700", colorClass: "bg-sky-100", iconEl: <Globe className="w-5 h-5 text-sky-600" /> },
+    { id: 1007, name: "중대재해처벌법 판례 분석", category: "법률/규제", size: "4.5K 자", updated: "2025.12.15", status: "학습 완료", statusClass: "bg-green-100 text-green-700", colorClass: "bg-orange-100", iconEl: <Scale className="w-5 h-5 text-orange-600" /> },
+    { id: 1008, name: "깨끗한나라 ESG 보고서 2025", category: "내부 문서", size: "15.6K 자", updated: "2025.09.30", status: "학습 완료", statusClass: "bg-green-100 text-green-700", colorClass: "bg-green-100", iconEl: <Leaf className="w-5 h-5 text-green-600" /> },
+    { id: 1009, name: "쿠팡 루나미 시장 분석", category: "경쟁사 분석", size: "3.9K 자", updated: "2026.03.01", status: "학습 완료", statusClass: "bg-green-100 text-green-700", colorClass: "bg-indigo-100", iconEl: <TrendingUp className="w-5 h-5 text-indigo-600" /> },
+    { id: 1010, name: "원·달러 환율 시나리오 분석", category: "거시경제", size: "5.8K 자", updated: "2026.02.20", status: "학습 완료", statusClass: "bg-green-100 text-green-700", colorClass: "bg-cyan-100", iconEl: <BarChart3 className="w-5 h-5 text-cyan-600" /> },
+    { id: 1011, name: "펄프 원자재 가격 동향", category: "원자재", size: "4.1K 자", updated: "2026.02.25", status: "학습 완료", statusClass: "bg-green-100 text-green-700", colorClass: "bg-teal-100", iconEl: <TrendingUp className="w-5 h-5 text-teal-600" /> },
+    { id: 1012, name: "서울시 탄생응원몰 MOU", category: "정부 협력", size: "2.3K 자", updated: "2025.11.05", status: "학습 완료", statusClass: "bg-green-100 text-green-700", colorClass: "bg-violet-100", iconEl: <Building2 className="w-5 h-5 text-violet-600" /> },
+    { id: 1013, name: "AI 스마트공장 PoC 보고서", category: "기술 문서", size: "8.4K 자", updated: "2025.10.20", status: "학습 완료", statusClass: "bg-green-100 text-green-700", colorClass: "bg-cyan-100", iconEl: <Cpu className="w-5 h-5 text-cyan-600" /> },
+    { id: 1014, name: "보솜이 브랜드 전환 전략", category: "브랜드 전략", size: "6.2K 자", updated: "2026.01.30", status: "학습 완료", statusClass: "bg-green-100 text-green-700", colorClass: "bg-pink-100", iconEl: <BookOpen className="w-5 h-5 text-pink-600" /> },
+    { id: 1015, name: "디어스킨 출시 성과 분석", category: "제품 분석", size: "3.7K 자", updated: "2026.02.15", status: "학습 완료", statusClass: "bg-green-100 text-green-700", colorClass: "bg-rose-100", iconEl: <BarChart3 className="w-5 h-5 text-rose-600" /> },
+    { id: 1016, name: "공정거래위원회 조사 대응", category: "법률/규제", size: "5.5K 자", updated: "2026.03.02", status: "학습 완료", statusClass: "bg-green-100 text-green-700", colorClass: "bg-amber-100", iconEl: <Shield className="w-5 h-5 text-amber-600" /> },
+    { id: 1017, name: "Lessons Learned DB", category: "자기 학습", size: "동적 생성", updated: "실시간", status: "자동 갱신", statusClass: "bg-blue-100 text-blue-700", colorClass: "bg-blue-100", iconEl: <Database className="w-5 h-5 text-blue-600" /> },
+  ];
+
+  return [...sectionFiles, ...decorativeFiles];
 }

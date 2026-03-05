@@ -15,7 +15,7 @@ export default function Dashboard() {
   const [mode, setMode] = useState<AgentMode>("clevel");
   const [brand, setBrand] = useState<BrandType>("blackyak");
   const [chatMode, setChatMode] = useState<ChatMode>("demo");
-  const [personaId, setPersonaId] = useState<string | null>(null);
+  const [personaId, setPersonaId] = useState<string | null>("clevel-1");
   const [messages, setMessages] = useState<SimMessage[]>([]);
   const [evaluation, setEvaluation] = useState<EvaluationResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);

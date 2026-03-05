@@ -427,8 +427,7 @@ export default function Dashboard() {
     if (chainDelayRef.current) return;
 
     const [next, ...rest] = pendingChainMsgs;
-    const isAtlasReply = next.role === "atlas";
-    const delay = isAtlasReply ? 1200 : 0;
+    const delay = 1200;
 
     if (delay > 0) {
       chainDelayRef.current = true;

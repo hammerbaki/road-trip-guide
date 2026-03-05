@@ -373,6 +373,12 @@
       "personaId": "manual",
       "overallScore": 0,
       "insight": "정치적 편향을 피하는 메시지 전략을 우선 적용하세요"
+    },
+    {
+      "timestamp": "2026-03-05T03:39:16.828Z",
+      "personaId": "clevel-1",
+      "overallScore": 0,
+      "insight": "사회적 책임을 강조한 PR 전략을 즉시 검토해보세요"
     }
   ]
 }

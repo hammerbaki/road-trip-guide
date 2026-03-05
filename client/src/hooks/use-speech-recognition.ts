@@ -79,7 +79,15 @@ export function useSpeechRecognition(
       return;
     }
 
-    cleanup();
+    if (recognitionRef.current) {
+      try { recognitionRef.current.onend = null; } catch {}
+      try { recognitionRef.current.onerror = null; } catch {}
+      try { recognitionRef.current.onresult = null; } catch {}
+      try { recognitionRef.current.abort(); } catch {}
+      recognitionRef.current = null;
+    }
+
+    setIsListening(false);
     setError(null);
     setFinalText("");
     setInterimTranscript("");
@@ -137,7 +145,7 @@ export function useSpeechRecognition(
     };
 
     recognition.onend = () => {
-      if (!stoppedByUserRef.current && recognitionRef.current) {
+      if (!stoppedByUserRef.current && recognitionRef.current === recognition) {
         const sessionFinal = sessionFinalsRef.current;
         if (sessionFinal) {
           const prior = allFinalsRef.current;
@@ -146,10 +154,10 @@ export function useSpeechRecognition(
         }
 
         try {
-          recognitionRef.current.start();
+          recognition.start();
         } catch {
           setIsListening(false);
-          recognitionRef.current = null;
+          if (recognitionRef.current === recognition) recognitionRef.current = null;
         }
       } else {
         const sessionFinal = sessionFinalsRef.current;
@@ -159,7 +167,7 @@ export function useSpeechRecognition(
           sessionFinalsRef.current = "";
         }
         setIsListening(false);
-        recognitionRef.current = null;
+        if (recognitionRef.current === recognition) recognitionRef.current = null;
       }
     };
 
@@ -169,8 +177,9 @@ export function useSpeechRecognition(
     } catch (err: any) {
       setError("음성 인식을 시작할 수 없습니다.");
       setIsListening(false);
+      recognitionRef.current = null;
     }
-  }, [SpeechRecognition, lang, cleanup]);
+  }, [SpeechRecognition, lang]);
 
   useEffect(() => {
     return () => {

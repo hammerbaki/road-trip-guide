@@ -185,7 +185,7 @@ export function ChatPanel({
 
   const handleSend = () => {
     const trimmed = inputText.trim();
-    if (!trimmed || isLoading || isTyping) return;
+    if (!trimmed || isLoading) return;
     if (isAgentSpeaking) {
       onStopAudio();
     }
@@ -205,7 +205,7 @@ export function ChatPanel({
       stopAndSend();
       return;
     }
-    if (micDisabled && !isAudioPlaying) return;
+    if (micDisabled) return;
     if (isLoading || isTyping) return;
     if (isAudioPlaying) {
       onStopAudio();

@@ -106,6 +106,13 @@ export default function Dashboard() {
       audioResolveRef.current = resolve;
       setIsAudioPlaying(true);
 
+      let resolved = false;
+      const safeResolve = () => {
+        if (resolved) return;
+        resolved = true;
+        resolve();
+      };
+
       const volume = role === "clevel-ceo" ? 1.0 : 0.8;
 
       const cleanup = () => {
@@ -162,28 +169,35 @@ export default function Dashboard() {
         }
       };
 
-      const playNext = (): Promise<void> => {
+      const playAudioElement = (audio: HTMLAudioElement, url: string): Promise<void> => {
         return new Promise<void>((resolvePlay) => {
-          if (controller.signal.aborted || audioQueueRef.current.length === 0) {
-            resolvePlay();
-            return;
-          }
-          const item = audioQueueRef.current.shift()!;
-          audioUrlRef.current = item.url;
-          audioRef.current = item.audio;
-          item.audio.onended = () => {
-            URL.revokeObjectURL(item.url);
-            audioUrlRef.current = null;
-            audioRef.current = null;
-            resolvePlay();
-          };
-          item.audio.onerror = () => {
-            URL.revokeObjectURL(item.url);
-            audioUrlRef.current = null;
-            audioRef.current = null;
+          if (controller.signal.aborted) { resolvePlay(); return; }
+
+          let settled = false;
+          let safetyTimer: ReturnType<typeof setTimeout> | null = null;
+          const settle = () => {
+            if (settled) return;
+            settled = true;
+            if (safetyTimer) clearTimeout(safetyTimer);
+            URL.revokeObjectURL(url);
+            if (audioRef.current === audio) {
+              audioUrlRef.current = null;
+              audioRef.current = null;
+            }
             resolvePlay();
           };
-          item.audio.play().catch(() => resolvePlay());
+
+          safetyTimer = setTimeout(() => {
+            console.warn("[TTS] Audio safety timeout — forcing resolve");
+            try { audio.pause(); } catch {}
+            settle();
+          }, 120_000);
+
+          audioUrlRef.current = url;
+          audioRef.current = audio;
+          audio.onended = settle;
+          audio.onerror = settle;
+          audio.play().catch(() => settle());
         });
       };
 
@@ -193,12 +207,10 @@ export default function Dashboard() {
 
           if (sentences.length <= 1) {
             const item = await fetchChunk(text);
-            if (!item || controller.signal.aborted) { cleanup(); resolve(); return; }
-            audioUrlRef.current = item.url;
-            audioRef.current = item.audio;
-            item.audio.onended = () => { cleanup(); resolve(); };
-            item.audio.onerror = () => { cleanup(); resolve(); };
-            await item.audio.play().catch(() => { cleanup(); resolve(); });
+            if (!item || controller.signal.aborted) { cleanup(); safeResolve(); return; }
+            await playAudioElement(item.audio, item.url);
+            cleanup();
+            safeResolve();
             return;
           }
 
@@ -220,13 +232,14 @@ export default function Dashboard() {
             while (!allFetched || audioQueueRef.current.length > 0) {
               if (controller.signal.aborted) break;
               if (audioQueueRef.current.length > 0) {
-                await playNext();
+                const item = audioQueueRef.current.shift()!;
+                await playAudioElement(item.audio, item.url);
               } else {
                 await new Promise(r => setTimeout(r, 50));
               }
             }
             cleanup();
-            resolve();
+            safeResolve();
           };
 
           fetchSequentially();
@@ -240,14 +253,14 @@ export default function Dashboard() {
             check();
           });
 
-          if (controller.signal.aborted) { cleanup(); resolve(); return; }
+          if (controller.signal.aborted) { cleanup(); safeResolve(); return; }
           await playSequentially();
         } catch (err: any) {
           if (err.name !== "AbortError" && err?.message !== "user_stop" && !controller.signal.aborted) {
             console.warn("[TTS] Pipelined playback failed:", err.message);
           }
           cleanup();
-          resolve();
+          safeResolve();
         }
       })();
     });
@@ -655,6 +668,8 @@ export default function Dashboard() {
       });
     } finally {
       setIsLoading(false);
+      setIsTyping(false);
+      setTypingMessageId(null);
     }
   }, [mode, brand, messages, isLoading, isTyping, sessionId, personaId, saveSession, toast, stopAudio, maybePlayTTS, resolveTTSRole]);
 
@@ -901,7 +916,7 @@ export default function Dashboard() {
               onResumeAudio={resumeAudio}
               pendingPrompt={pendingPrompt}
               onPendingPromptConsumed={() => setPendingPrompt(null)}
-              micDisabled={isEvaluationDone || isEvaluating || isAudioPlaying}
+              micDisabled={isEvaluationDone || isEvaluating}
               onStartDemo={handleStartDemo}
               onNextDemoTurn={handleNextDemoTurn}
               demoFinished={demoFinished}

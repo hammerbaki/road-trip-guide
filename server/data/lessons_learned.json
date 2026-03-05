@@ -385,6 +385,24 @@
       "personaId": "clevel-2",
       "overallScore": 0,
       "insight": "다음 보고에서 소비자 피드백 지표를 더 세분화하세요"
+    },
+    {
+      "timestamp": "2026-03-05T03:55:03.157Z",
+      "personaId": "clevel-2",
+      "overallScore": 0,
+      "insight": "저가 생리대 출시를 위한 예산과 일정 즉시 확정할 것"
+    },
+    {
+      "timestamp": "2026-03-05T03:55:31.216Z",
+      "personaId": "clevel-2",
+      "overallScore": 0,
+      "insight": "소비자 피드백을 즉각적으로 활용할 방안을 마련하세요"
+    },
+    {
+      "timestamp": "2026-03-05T03:56:22.223Z",
+      "personaId": "clevel-2",
+      "overallScore": 0,
+      "insight": "소비자 피드백을 적극 반영하여 신속한 개선이 필요합니다."
     }
   ]
 }

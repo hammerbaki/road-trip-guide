@@ -51,7 +51,7 @@ export default function Dashboard() {
 
   const stopAudio = useCallback(() => {
     if (ttsAbortRef.current) {
-      ttsAbortRef.current.abort();
+      try { ttsAbortRef.current.abort("user_stop"); } catch {}
       ttsAbortRef.current = null;
     }
     if (audioRef.current) {

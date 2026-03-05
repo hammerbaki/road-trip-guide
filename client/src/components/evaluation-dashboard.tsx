@@ -358,7 +358,7 @@ export function EvaluationDashboard({
                     {evaluation.departmentActions.map((item, i) => (
                       <div key={i} className="exec-action-row">
                         <span className="exec-action-dept">{item.department}</span>
-                        <span className="exec-action-text break-words [word-break:keep-all]">{item.action}</span>
+                        <span className="exec-action-text break-words [word-break:keep-all] text-[17px]">{item.action}</span>
                       </div>
                     ))}
                   </div>

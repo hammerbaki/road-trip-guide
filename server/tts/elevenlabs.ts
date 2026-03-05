@@ -101,3 +101,42 @@ export async function synthesizeSpeech(
   console.log(`[TTS] Synthesis complete: ${buffer.length} bytes in ${Date.now() - startTime}ms`);
   return buffer;
 }
+
+export async function synthesizeSpeechStream(
+  text: string,
+  voiceId?: string
+): Promise<{ body: ReadableStream<Uint8Array> | NodeJS.ReadableStream | null; contentType: string }> {
+  const apiKey = await getApiKey();
+  const voice = voiceId || ATLAS_VOICE_ID;
+
+  console.log(`[TTS-Stream] Requesting streaming synthesis: voice=${voice}, model=${MODEL_ID}, text_length=${text.length}`);
+
+  const response = await fetch(
+    `https://api.elevenlabs.io/v1/text-to-speech/${voice}/stream`,
+    {
+      method: "POST",
+      headers: {
+        "xi-api-key": apiKey,
+        "Content-Type": "application/json",
+        Accept: "audio/mpeg",
+      },
+      body: JSON.stringify({
+        text,
+        model_id: MODEL_ID,
+        voice_settings: getVoiceSettings(voice),
+        optimize_streaming_latency: 2,
+      }),
+    }
+  );
+
+  if (!response.ok) {
+    const errText = await response.text().catch(() => "unknown");
+    console.error(`[TTS-Stream] ElevenLabs error ${response.status}: ${errText}`);
+    throw new Error(`ElevenLabs TTS streaming failed: ${response.status}`);
+  }
+
+  return {
+    body: response.body,
+    contentType: response.headers.get("content-type") || "audio/mpeg",
+  };
+}

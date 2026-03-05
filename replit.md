@@ -37,3 +37,15 @@ The Atlas Simulator utilizes a **React + Vite + TailwindCSS + Shadcn UI** fronte
 - **PostgreSQL (Neon)**: Cloud-hosted database for data persistence.
 - **Drizzle ORM**: Used for database interactions.
 - **Browser SpeechRecognition API**: For Speech-to-Text functionality (`window.SpeechRecognition` / `webkitSpeechRecognition`).
+
+## TTS Architecture
+- **Streaming TTS**: Uses ElevenLabs streaming endpoint (`/v1/text-to-speech/{voice_id}/stream`) with `optimize_streaming_latency: 2` for faster time-to-first-byte.
+- **Sentence Pipelining**: Long texts are split into sentences (~120 char chunks). The first sentence is fetched and played immediately while remaining sentences are fetched sequentially in the background. This dramatically reduces perceived latency for long responses.
+- **Server route**: `/api/tts/stream` pipes ElevenLabs stream chunks directly to client. Original `/api/tts` (non-streaming) kept as fallback.
+- **Voice IDs**: Atlas=Rachel(`21m00Tcm4TlvDq8ikWAM`), Client=Drew(`29vD33N1CtxCmqQRPOHJ`), CLevelCEO=`uyVNoMrnUku1dZyVEXwD`, CLevelAtlas=Hyuk(`ZJCNdZEjYwkOElxugmW2`), Analyst=Alice(`Xb7hH8MSUJpSbSDYk0k2`)
+
+## Demo Mode
+- **ChatMode**: `"auto" | "manual" | "demo"` — demo mode added for C-Level only
+- **Script file**: `client/src/data/demo-script.json` — pre-written conversation between 회장실 and 정무참모AI
+- **Behavior**: "시연 시작" plays first message with typewriter + TTS, "다음" advances through the script (CEO question + AI answer paired), "시연 완료" shown at end
+- **Isolation**: Demo mode is completely independent from auto simulation and manual chat. Removing the "시연" tab restores original functionality.

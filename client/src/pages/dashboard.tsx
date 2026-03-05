@@ -46,6 +46,8 @@ export default function Dashboard() {
   const audioUrlRef = useRef<string | null>(null);
   const ttsAbortRef = useRef<AbortController | null>(null);
   const audioResolveRef = useRef<(() => void) | null>(null);
+  const audioQueueRef = useRef<{ url: string; audio: HTMLAudioElement }[]>([]);
+  const isPlayingQueueRef = useRef(false);
 
   const stopAudio = useCallback(() => {
     if (ttsAbortRef.current) {
@@ -60,6 +62,13 @@ export default function Dashboard() {
     if (audioUrlRef.current) {
       URL.revokeObjectURL(audioUrlRef.current);
       audioUrlRef.current = null;
+    }
+    if (audioQueueRef.current) {
+      audioQueueRef.current.forEach(item => {
+        URL.revokeObjectURL(item.url);
+      });
+      audioQueueRef.current = [];
+      isPlayingQueueRef.current = false;
     }
     if (audioResolveRef.current) {
       audioResolveRef.current();
@@ -88,61 +97,151 @@ export default function Dashboard() {
 
   const playTTS = useCallback((text: string, role: string = "atlas"): Promise<void> => {
     stopAudio();
+    audioQueueRef.current = [];
+    isPlayingQueueRef.current = false;
+
     return new Promise<void>((resolve) => {
       const controller = new AbortController();
       ttsAbortRef.current = controller;
       audioResolveRef.current = resolve;
       setIsAudioPlaying(true);
 
-      (async () => {
-        try {
-          const res = await fetch("/api/tts", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text, role }),
-            signal: controller.signal,
-          });
-          if (controller.signal.aborted) { resolve(); return; }
-          if (!res.ok) throw new Error("TTS failed");
-          const blob = await res.blob();
-          if (controller.signal.aborted) { resolve(); return; }
-          const url = URL.createObjectURL(blob);
-          audioUrlRef.current = url;
-          const audio = new Audio(url);
-          if (role === "clevel-ceo") audio.volume = 1.0;
-          else audio.volume = 0.8;
-          audioRef.current = audio;
-          audio.onended = () => {
-            URL.revokeObjectURL(url);
-            audioUrlRef.current = null;
-            audioRef.current = null;
-            audioResolveRef.current = null;
-            setIsAudioPlaying(false);
-            resolve();
-          };
-          audio.onerror = () => {
-            URL.revokeObjectURL(url);
-            audioUrlRef.current = null;
-            audioRef.current = null;
-            audioResolveRef.current = null;
-            setIsAudioPlaying(false);
-            resolve();
-          };
-          if (controller.signal.aborted) {
-            URL.revokeObjectURL(url);
-            setIsAudioPlaying(false);
-            resolve();
+      const volume = role === "clevel-ceo" ? 1.0 : 0.8;
+
+      const cleanup = () => {
+        audioQueueRef.current.forEach(item => {
+          URL.revokeObjectURL(item.url);
+        });
+        audioQueueRef.current = [];
+        isPlayingQueueRef.current = false;
+        if (audioUrlRef.current) {
+          URL.revokeObjectURL(audioUrlRef.current);
+          audioUrlRef.current = null;
+        }
+        audioRef.current = null;
+        audioResolveRef.current = null;
+        setIsAudioPlaying(false);
+      };
+
+      const splitSentences = (t: string): string[] => {
+        const parts = t.split(/(?<=[.!?。\n])\s*/g).filter(s => s.trim().length > 0);
+        if (parts.length <= 1) return [t];
+        const merged: string[] = [];
+        let current = "";
+        for (const part of parts) {
+          if (current.length + part.length < 120) {
+            current += (current ? " " : "") + part;
+          } else {
+            if (current) merged.push(current);
+            current = part;
+          }
+        }
+        if (current) merged.push(current);
+        return merged.length > 0 ? merged : [t];
+      };
+
+      const fetchChunk = async (chunk: string): Promise<{ url: string; audio: HTMLAudioElement } | null> => {
+        if (controller.signal.aborted) return null;
+        const res = await fetch("/api/tts/stream", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: chunk, role }),
+          signal: controller.signal,
+        });
+        if (!res.ok) throw new Error("TTS failed");
+        const blob = await res.blob();
+        if (controller.signal.aborted) return null;
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        audio.volume = volume;
+        return { url, audio };
+      };
+
+      const playNext = (): Promise<void> => {
+        return new Promise<void>((resolvePlay) => {
+          if (controller.signal.aborted || audioQueueRef.current.length === 0) {
+            resolvePlay();
             return;
           }
-          await audio.play().catch(() => {
-            setIsAudioPlaying(false);
+          const item = audioQueueRef.current.shift()!;
+          audioUrlRef.current = item.url;
+          audioRef.current = item.audio;
+          item.audio.onended = () => {
+            URL.revokeObjectURL(item.url);
+            audioUrlRef.current = null;
+            audioRef.current = null;
+            resolvePlay();
+          };
+          item.audio.onerror = () => {
+            URL.revokeObjectURL(item.url);
+            audioUrlRef.current = null;
+            audioRef.current = null;
+            resolvePlay();
+          };
+          item.audio.play().catch(() => resolvePlay());
+        });
+      };
+
+      (async () => {
+        try {
+          const sentences = splitSentences(text);
+
+          if (sentences.length <= 1) {
+            const item = await fetchChunk(text);
+            if (!item || controller.signal.aborted) { cleanup(); resolve(); return; }
+            audioUrlRef.current = item.url;
+            audioRef.current = item.audio;
+            item.audio.onended = () => { cleanup(); resolve(); };
+            item.audio.onerror = () => { cleanup(); resolve(); };
+            await item.audio.play().catch(() => { cleanup(); resolve(); });
+            return;
+          }
+
+          let allFetched = false;
+
+          const fetchSequentially = async () => {
+            for (let i = 0; i < sentences.length; i++) {
+              if (controller.signal.aborted) return;
+              const item = await fetchChunk(sentences[i]);
+              if (item && !controller.signal.aborted) {
+                audioQueueRef.current.push(item);
+              }
+            }
+            allFetched = true;
+          };
+
+          const playSequentially = async () => {
+            isPlayingQueueRef.current = true;
+            while (!allFetched || audioQueueRef.current.length > 0) {
+              if (controller.signal.aborted) break;
+              if (audioQueueRef.current.length > 0) {
+                await playNext();
+              } else {
+                await new Promise(r => setTimeout(r, 50));
+              }
+            }
+            cleanup();
             resolve();
+          };
+
+          fetchSequentially();
+
+          await new Promise<void>(waitResolve => {
+            const check = () => {
+              if (controller.signal.aborted) { waitResolve(); return; }
+              if (audioQueueRef.current.length > 0) { waitResolve(); return; }
+              setTimeout(check, 30);
+            };
+            check();
           });
+
+          if (controller.signal.aborted) { cleanup(); resolve(); return; }
+          await playSequentially();
         } catch (err: any) {
           if (err.name !== "AbortError") {
-            console.warn("[TTS] Playback failed:", err.message);
+            console.warn("[TTS] Pipelined playback failed:", err.message);
           }
-          setIsAudioPlaying(false);
+          cleanup();
           resolve();
         }
       })();

@@ -7,7 +7,7 @@ import { getCareerAtlasResponse, getCareerAgentContext } from "./agents/career-a
 import { getCLevelAtlasResponse, getCLevelAgentContext } from "./agents/clevel-agent";
 import { evaluateSession } from "./agents/evaluator";
 import { storage } from "./storage";
-import { synthesizeSpeech, getVoiceIdForRole } from "./tts/elevenlabs";
+import { synthesizeSpeech, synthesizeSpeechStream, getVoiceIdForRole } from "./tts/elevenlabs";
 import { getLatestLessons } from "./memory/lessons-store";
 
 function getAtlasGreeting(mode: AgentMode, brand: BrandType): string {
@@ -143,6 +143,59 @@ export async function registerRoutes(
     } catch (error: any) {
       console.error("[TTS] Error:", error.message || error);
       return res.status(500).json({ message: error.message || "TTS synthesis failed" });
+    }
+  });
+
+  app.post("/api/tts/stream", async (req, res) => {
+    try {
+      const { text, voiceId, role } = req.body;
+
+      if (!text || typeof text !== "string" || text.trim().length === 0) {
+        return res.status(400).json({ message: "text is required" });
+      }
+
+      const cleanedText = text.trim()
+        .replace(/\*\*([^*]+)\*\*/g, '$1')
+        .replace(/\*([^*]+)\*/g, '$1')
+        .replace(/__([^_]+)__/g, '$1')
+        .replace(/_([^_]+)_/g, '$1')
+        .replace(/^#{1,6}\s+/gm, '')
+        .replace(/`([^`]+)`/g, '$1')
+        .replace(/```[\s\S]*?```/g, '')
+        .replace(/^>\s+/gm, '')
+        .replace(/^---+$/gm, '')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+
+      const resolvedVoiceId = voiceId || getVoiceIdForRole(role);
+      const { body, contentType } = await synthesizeSpeechStream(cleanedText, resolvedVoiceId);
+
+      if (!body) {
+        return res.status(500).json({ message: "No stream body received" });
+      }
+
+      res.set({
+        "Content-Type": contentType,
+        "Transfer-Encoding": "chunked",
+        "Cache-Control": "no-cache",
+      });
+
+      const reader = (body as ReadableStream<Uint8Array>).getReader();
+      const pump = async () => {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (value) res.write(Buffer.from(value));
+        }
+        res.end();
+      };
+      await pump();
+    } catch (error: any) {
+      console.error("[TTS-Stream] Error:", error.message || error);
+      if (!res.headersSent) {
+        return res.status(500).json({ message: error.message || "TTS streaming failed" });
+      }
+      res.end();
     }
   });
 

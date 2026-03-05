@@ -511,9 +511,7 @@ export function ChatPanel({
                   )}
                 </div>
                 <div className="max-w-[80%]">
-                  <span className={`text-[10px] font-medium uppercase tracking-wider mb-1 block ${
-                    msg.role === "client" ? "text-destructive/70" : `${modeColor} opacity-70 text-right`
-                  }`}>
+                  <span className="font-medium uppercase tracking-wider mb-1 block text-destructive/70 text-[13px]">
                     {msg.role === "client" ? getClientLabel() : "아틀라스"}
                   </span>
                   {renderMessageContent(msg)}

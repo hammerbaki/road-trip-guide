@@ -23,6 +23,7 @@ export function useSpeechRecognition(
   const onResultRef = useRef(onResult);
   const allFinalsRef = useRef("");
   const sessionFinalsRef = useRef("");
+  const interimRef = useRef("");
   const stoppedByUserRef = useRef(false);
   onResultRef.current = onResult;
 
@@ -48,6 +49,7 @@ export function useSpeechRecognition(
     setFinalText("");
     allFinalsRef.current = "";
     sessionFinalsRef.current = "";
+    interimRef.current = "";
   }, [cleanup]);
 
   const stopAndSend = useCallback(() => {
@@ -55,10 +57,13 @@ export function useSpeechRecognition(
 
     const prior = allFinalsRef.current;
     const current = sessionFinalsRef.current;
-    const result = (prior ? prior + " " + current : current).trim();
+    const interim = interimRef.current;
+    const parts = [prior, current, interim].filter(Boolean).join(" ");
+    const result = parts.trim();
 
     allFinalsRef.current = "";
     sessionFinalsRef.current = "";
+    interimRef.current = "";
 
     cleanup();
 
@@ -80,6 +85,7 @@ export function useSpeechRecognition(
     setInterimTranscript("");
     allFinalsRef.current = "";
     sessionFinalsRef.current = "";
+    interimRef.current = "";
     stoppedByUserRef.current = false;
 
     const recognition = new SpeechRecognition();
@@ -106,6 +112,7 @@ export function useSpeechRecognition(
       }
 
       sessionFinalsRef.current = thisSessionFinal;
+      interimRef.current = currentInterim;
 
       const priorSessions = allFinalsRef.current;
       const combinedFinal = priorSessions

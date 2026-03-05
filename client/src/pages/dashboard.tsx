@@ -14,7 +14,7 @@ import demoScript from "@/data/demo-script.json";
 export default function Dashboard() {
   const [mode, setMode] = useState<AgentMode>("clevel");
   const [brand, setBrand] = useState<BrandType>("blackyak");
-  const [chatMode, setChatMode] = useState<ChatMode>("auto");
+  const [chatMode, setChatMode] = useState<ChatMode>("demo");
   const [personaId, setPersonaId] = useState<string | null>(null);
   const [messages, setMessages] = useState<SimMessage[]>([]);
   const [evaluation, setEvaluation] = useState<EvaluationResult | null>(null);

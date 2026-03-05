@@ -642,6 +642,7 @@
     font-size: 12pt;
     line-height: 1.8;
     white-space: pre-wrap;
+    word-break: keep-all;
   }
 
   .report-dept-grid {
@@ -673,6 +674,7 @@
 
   .report-dept-action {
     color: #495057;
+    word-break: keep-all;
   }
 
   .no-print {

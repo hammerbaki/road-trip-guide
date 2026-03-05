@@ -379,6 +379,12 @@
       "personaId": "clevel-1",
       "overallScore": 0,
       "insight": "사회적 책임을 강조한 PR 전략을 즉시 검토해보세요"
+    },
+    {
+      "timestamp": "2026-03-05T03:50:12.364Z",
+      "personaId": "clevel-2",
+      "overallScore": 0,
+      "insight": "다음 보고에서 소비자 피드백 지표를 더 세분화하세요"
     }
   ]
 }

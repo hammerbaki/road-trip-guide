@@ -325,7 +325,7 @@ export function EvaluationDashboard({
                 <div className="exec-section-label">
                   전략 참모의 핵심 브리핑
                 </div>
-                <p className="exec-text-body text-[15px] leading-[1.85]">
+                <p className="exec-text-body text-[15px] leading-[1.85] break-words [word-break:keep-all]">
                   {clevelBriefingText}
                 </p>
 
@@ -361,7 +361,7 @@ export function EvaluationDashboard({
                     {evaluation.departmentActions.map((item, i) => (
                       <div key={i} className="exec-action-row">
                         <span className="exec-action-dept">{item.department}</span>
-                        <span className="exec-action-text">{item.action}</span>
+                        <span className="exec-action-text break-words [word-break:keep-all]">{item.action}</span>
                       </div>
                     ))}
                   </div>

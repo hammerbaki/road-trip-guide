@@ -68,7 +68,7 @@ function TypewriterBubble({
       onClick={handleClick}
       data-testid="typewriter-bubble"
     >
-      <p className="whitespace-pre-wrap">
+      <p className="whitespace-pre-wrap break-words [word-break:keep-all]">
         {displayText}
         {isTyping && (
           <span className="inline-block w-0.5 h-4 bg-current animate-pulse ml-0.5 align-text-bottom" />
@@ -261,7 +261,7 @@ export function ChatPanel({
 
     return (
       <div className={`${bubbleClass} ${fadeClass}`}>
-        <div className="whitespace-pre-wrap">{renderSimpleMarkdown(msg.content)}</div>
+        <div className="whitespace-pre-wrap break-words [word-break:keep-all]">{renderSimpleMarkdown(msg.content)}</div>
       </div>
     );
   };

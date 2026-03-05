@@ -367,6 +367,12 @@
       "personaId": "clevel-2",
       "overallScore": 0,
       "insight": "정부 정책을 반영한 마케팅 전략 즉시 마련할 것"
+    },
+    {
+      "timestamp": "2026-03-05T02:56:58.657Z",
+      "personaId": "manual",
+      "overallScore": 0,
+      "insight": "정치적 편향을 피하는 메시지 전략을 우선 적용하세요"
     }
   ]
 }

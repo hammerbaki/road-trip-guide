@@ -503,6 +503,7 @@ export function EvaluationDashboard({
         <h2 className="text-sm font-semibold">평가 대시보드</h2>
         <Button
           size="sm"
+          className="bg-[#1d3558]"
           onClick={onEvaluate}
           disabled={!hasMessages || isEvaluating}
           data-testid="button-evaluate"

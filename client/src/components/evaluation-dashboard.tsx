@@ -906,18 +906,12 @@ function parseIntoSections(content: string): PromptSection[] {
   };
 
   for (const line of lines) {
-    if (/^#{1,3}\s+/.test(line) || /^---\s*$/.test(line)) {
+    if (/^#{1,3}\s+/.test(line)) {
       flush();
       hasHeader = true;
-      if (/^---\s*$/.test(line)) {
-        currentHeader = "---";
-        currentHeaderRaw = "---";
-        currentBody = [];
-      } else {
-        currentHeaderRaw = line;
-        currentHeader = line.replace(/^#{1,3}\s+/, "").trim();
-        currentBody = [];
-      }
+      currentHeaderRaw = line;
+      currentHeader = line.replace(/^#{1,3}\s+/, "").trim();
+      currentBody = [];
     } else {
       currentBody.push(line);
     }
@@ -1035,7 +1029,7 @@ function PromptEditorModal({
             >
               <div className="flex items-center justify-between px-4 py-2.5 bg-muted/50 border-b">
                 <span className="text-sm font-semibold truncate" data-testid={`text-section-header-${section.id}`}>
-                  {section.header === "---" ? "구분선 섹션" : section.header}
+                  {section.header}
                 </span>
                 {editingId === section.id ? (
                   <div className="flex items-center gap-1.5 shrink-0">

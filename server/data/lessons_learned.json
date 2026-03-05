@@ -451,6 +451,12 @@
       "personaId": "clevel-2",
       "overallScore": 78,
       "insight": "리스크 요소도 함께 분석하여 보고에 포함하세요."
+    },
+    {
+      "timestamp": "2026-03-05T07:26:18.400Z",
+      "personaId": "clevel-2",
+      "overallScore": 80,
+      "insight": "다음 상담에서 구체적 사례나 최신 데이터 활용을 고려하세요."
     }
   ]
 }

@@ -430,9 +430,9 @@
 .exec-theme .exec-chip {
   display: inline-flex;
   align-items: center;
-  padding: 6px 14px;
+  padding: 4px 10px;
   border-radius: 20px;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 500;
   color: hsl(var(--exec-navy));
   background: hsl(var(--exec-surface));
@@ -440,6 +440,13 @@
   cursor: pointer;
   transition: all 0.2s ease;
   white-space: nowrap;
+}
+
+@media (min-width: 640px) {
+  .exec-theme .exec-chip {
+    padding: 6px 14px;
+    font-size: 13px;
+  }
 }
 
 .exec-theme .exec-chip:hover {

@@ -811,14 +811,14 @@ export default function Dashboard() {
   return (
     <div className={`flex flex-col h-screen ${isClevelMode ? "exec-theme exec-bg" : ""}`} data-testid="dashboard">
       {isClevelMode ? (
-        <header className="exec-header flex items-center justify-between gap-3 px-6 py-5 sticky top-0 z-50">
-          <div className="flex items-center gap-4 flex-wrap">
+        <header className="exec-header flex items-center justify-between gap-2 px-3 sm:px-6 py-3 sm:py-5 sticky top-0 z-50">
+          <div className="flex items-center gap-2 sm:gap-4 min-w-0">
             <ModeSwitcher mode={mode} onModeChange={handleModeChange} />
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <button
               onClick={() => setHistoryOpen(!historyOpen)}
-              className={`exec-btn-secondary px-3 py-1.5 text-xs ${historyOpen ? "!border-[hsl(var(--exec-navy)/0.5)]" : ""}`}
+              className={`exec-btn-secondary px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs whitespace-nowrap ${historyOpen ? "!border-[hsl(var(--exec-navy)/0.5)]" : ""}`}
               data-testid="button-toggle-history"
             >
               대화 이력

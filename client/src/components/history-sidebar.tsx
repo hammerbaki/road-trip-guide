@@ -51,7 +51,7 @@ export function HistorySidebar({ isOpen, onClose, onSelectSession, activeSession
   if (!isOpen) return null;
 
   return (
-    <div className="w-[300px] shrink-0 border-r bg-muted/30 flex flex-col h-full" data-testid="history-sidebar">
+    <div className="fixed inset-0 z-40 sm:relative sm:inset-auto w-full sm:w-[300px] shrink-0 border-r bg-background sm:bg-muted/30 flex flex-col h-full" data-testid="history-sidebar">
       <div className="flex items-center justify-between px-4 py-3 border-b">
         <h2 className="text-sm font-semibold">대화 이력</h2>
         <Button size="icon" variant="ghost" onClick={onClose} className="h-7 w-7" data-testid="button-close-history">

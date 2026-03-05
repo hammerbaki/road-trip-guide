@@ -43,7 +43,7 @@ export function PersonaSelector({ mode, brand, selectedPersonaId, onPersonaChang
 
   if (mode === "clevel") {
     return (
-      <div className="flex flex-wrap gap-2" data-testid="persona-selector">
+      <div className="flex flex-wrap gap-1.5 sm:gap-2" data-testid="persona-selector">
         {personas.map((persona) => (
           <button
             key={persona.id}

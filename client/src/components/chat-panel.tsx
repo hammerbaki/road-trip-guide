@@ -344,7 +344,7 @@ export function ChatPanel({
     }
 
     return (
-      <div className="p-4">
+      <div className="p-2 sm:p-4">
         <div className="flex items-center gap-2">
           <input
             ref={inputRef}
@@ -379,21 +379,21 @@ export function ChatPanel({
 
   return (
     <div className={`flex flex-col h-full ${isClevelMode ? "exec-bg" : ""}`} data-testid="chat-panel">
-      <div className={`flex items-center justify-between gap-2 px-4 shrink-0 ${isClevelMode ? "h-[60px] exec-border-subtle border-b" : "h-[57px] border-b"}`}>
-        <div className="flex items-center gap-2 min-w-0">
+      <div className={`flex items-center justify-between gap-1 sm:gap-2 px-2 sm:px-4 shrink-0 ${isClevelMode ? "h-auto min-h-[52px] sm:h-[60px] py-1.5 sm:py-0 exec-border-subtle border-b" : "h-auto min-h-[50px] sm:h-[57px] py-1.5 sm:py-0 border-b"}`}>
+        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 overflow-x-auto">
           <img
             src={getLogo()}
             alt={modeLabel}
-            className={`h-10 w-auto shrink-0 object-contain ${mode === "brand" && brand !== "kleannara" && brand !== "kaim" ? "dark:invert" : ""}`}
+            className={`h-7 sm:h-10 w-auto shrink-0 object-contain ${mode === "brand" && brand !== "kleannara" && brand !== "kaim" ? "dark:invert" : ""}`}
             data-testid="img-mode-logo"
           />
-          <div className={`flex items-center gap-1 p-0.5 rounded-md ${isClevelMode ? "exec-switcher-bg" : "bg-muted"}`} data-testid="chat-mode-switcher">
+          <div className={`flex items-center gap-0.5 sm:gap-1 p-0.5 rounded-md shrink-0 ${isClevelMode ? "exec-switcher-bg" : "bg-muted"}`} data-testid="chat-mode-switcher">
             {isClevelMode && (
               <button
                 onClick={() => onChatModeChange("demo")}
                 data-testid="button-chat-mode-demo"
                 className={`
-                  px-3 py-1.5 rounded text-xs font-medium transition-all duration-200
+                  px-1.5 sm:px-3 py-1 sm:py-1.5 rounded text-[10px] sm:text-xs font-medium transition-all duration-200 whitespace-nowrap
                   ${chatMode === "demo"
                     ? "exec-switcher-active shadow-sm"
                     : "exec-switcher-inactive opacity-60 hover:opacity-100"
@@ -405,18 +405,18 @@ export function ChatPanel({
               onClick={() => onChatModeChange("auto")}
               data-testid="button-chat-mode-auto"
               className={`
-                px-3 py-1.5 rounded text-xs font-medium transition-all duration-200
+                px-1.5 sm:px-3 py-1 sm:py-1.5 rounded text-[10px] sm:text-xs font-medium transition-all duration-200 whitespace-nowrap
                 ${chatMode === "auto"
                   ? isClevelMode ? "exec-switcher-active shadow-sm" : "bg-background text-foreground shadow-sm"
                   : isClevelMode ? "exec-switcher-inactive opacity-60 hover:opacity-100" : "text-muted-foreground hover:text-foreground"
                 }
               `}
-            >AI 에이전트 훈련실</button>
+            >AI 훈련실</button>
             <button
               onClick={() => onChatModeChange("manual")}
               data-testid="button-chat-mode-manual"
               className={`
-                px-3 py-1.5 rounded text-xs font-medium transition-all duration-200
+                px-1.5 sm:px-3 py-1 sm:py-1.5 rounded text-[10px] sm:text-xs font-medium transition-all duration-200 whitespace-nowrap
                 ${chatMode === "manual"
                   ? isClevelMode ? "exec-switcher-active shadow-sm" : "bg-background text-foreground shadow-sm"
                   : isClevelMode ? "exec-switcher-inactive opacity-60 hover:opacity-100" : "text-muted-foreground hover:text-foreground"
@@ -425,13 +425,13 @@ export function ChatPanel({
             >직접 질의</button>
           </div>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           <div className={`flex items-center gap-0.5 p-0.5 rounded-md ${isClevelMode ? "exec-switcher-bg" : "bg-muted"}`} data-testid="voice-mode-switcher">
             <button
               onClick={() => onVoiceModeChange("text")}
               data-testid="button-voice-mode-text"
               className={`
-                flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium transition-all duration-200
+                flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-1 rounded text-[10px] sm:text-[11px] font-medium transition-all duration-200 whitespace-nowrap
                 ${voiceMode === "text"
                   ? "bg-[#1d3558] text-white shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
@@ -439,13 +439,13 @@ export function ChatPanel({
               `}
             >
               <MessageSquareText className="w-3 h-3" />
-              텍스트
+              <span className="hidden sm:inline">텍스트</span>
             </button>
             <button
               onClick={() => onVoiceModeChange("voice")}
               data-testid="button-voice-mode-voice"
               className={`
-                flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium transition-all duration-200
+                flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-1 rounded text-[10px] sm:text-[11px] font-medium transition-all duration-200 whitespace-nowrap
                 ${voiceMode === "voice"
                   ? "bg-[#1d3558] text-white shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
@@ -453,7 +453,7 @@ export function ChatPanel({
               `}
             >
               <Mic className="w-3 h-3" />
-              음성
+              <span className="hidden sm:inline">음성</span>
             </button>
           </div>
           <Button
@@ -466,15 +466,15 @@ export function ChatPanel({
           </Button>
         </div>
       </div>
-      <div ref={messagesContainerRef} className="flex-1 overflow-y-auto p-4">
+      <div ref={messagesContainerRef} className="flex-1 overflow-y-auto p-2 sm:p-4">
         {messages.length === 0 && !isLoading && !isTyping ? (
-          <div className="flex flex-col items-center justify-center h-full min-h-[300px] text-center gap-3">
-            <div className="w-14 h-14 rounded-full bg-muted flex items-center justify-center">
-              <Bot className={`w-7 h-7 ${modeColor}`} />
+          <div className="flex flex-col items-center justify-center h-full min-h-[200px] sm:min-h-[300px] text-center gap-3">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-muted flex items-center justify-center">
+              <Bot className={`w-6 h-6 sm:w-7 sm:h-7 ${modeColor}`} />
             </div>
             <div>
-              <h3 className="font-medium text-sm">{emptyState.title}</h3>
-              <p className="text-xs text-muted-foreground mt-1 max-w-[280px]">
+              <h3 className="font-medium text-xs sm:text-sm">{emptyState.title}</h3>
+              <p className="text-[11px] sm:text-xs text-muted-foreground mt-1 max-w-[280px]">
                 {emptyState.description}
               </p>
             </div>
@@ -484,20 +484,20 @@ export function ChatPanel({
             {messages.map((msg) => (
               <div
                 key={msg.id}
-                className={`flex gap-3 ${msg.role === "client" ? "" : "flex-row-reverse"}`}
+                className={`flex gap-2 sm:gap-3 ${msg.role === "client" ? "" : "flex-row-reverse"}`}
                 data-testid={`chat-message-${msg.id}`}
               >
                 <div className={`
-                  w-8 h-8 rounded-full flex items-center justify-center shrink-0
+                  w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shrink-0
                   ${msg.role === "client" ? "bg-destructive/10" : "bg-[#749a2b]/10"}
                 `}>
                   {msg.role === "client" ? (
-                    <User className="w-4 h-4 text-destructive" />
+                    <User className="w-3 h-3 sm:w-4 sm:h-4 text-destructive" />
                   ) : (
-                    <Bot className="w-4 h-4 text-[#749a2b]" />
+                    <Bot className="w-3 h-3 sm:w-4 sm:h-4 text-[#749a2b]" />
                   )}
                 </div>
-                <div className="max-w-[80%]">
+                <div className="max-w-[85%] sm:max-w-[80%]">
                   <span className={`text-xs font-bold uppercase tracking-wider mb-1 block ${
                     msg.role === "client" ? "text-destructive/70" : "text-[#749a2b] opacity-70 text-right"
                   }`}>
@@ -518,9 +518,9 @@ export function ChatPanel({
       </div>
       <div className={mode === "clevel" ? "" : "border-t"}>
         {chatMode === "demo" ? (
-          <div className="flex flex-wrap items-center gap-2 px-4 py-2.5 border-t exec-border-subtle" data-testid="demo-control-bar">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-2 sm:py-2.5 border-t exec-border-subtle" data-testid="demo-control-bar">
             {!hasMessages && (
-              <div className="flex flex-wrap gap-2" data-testid="demo-persona-selector">
+              <div className="flex flex-wrap gap-1.5 sm:gap-2" data-testid="demo-persona-selector">
                 {["clevel-1", "clevel-2", "clevel-3", "clevel-4"].map((id) => {
                   const labels: Record<string, string> = {
                     "clevel-1": "정부 정책 대응",
@@ -601,7 +601,7 @@ export function ChatPanel({
           </div>
         ) : chatMode === "auto" ? (
           mode === "clevel" ? (
-            <div className="flex flex-wrap items-center gap-2 px-4 py-2.5 border-t exec-border-subtle" data-testid="auto-control-bar">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-2 sm:py-2.5 border-t exec-border-subtle" data-testid="auto-control-bar">
               {!viewingSession && (
                 <PersonaSelector
                   mode={mode}
@@ -713,7 +713,7 @@ export function ChatPanel({
           renderManualInput()
         )}
       </div>
-      <p className="text-[10px] text-gray-400 dark:text-gray-600 text-center py-1.5 px-4" data-testid="text-footer-notice">
+      <p className="text-[8px] sm:text-[10px] text-gray-400 dark:text-gray-600 text-center py-1 sm:py-1.5 px-2 sm:px-4" data-testid="text-footer-notice">
         ※ 본 시스템의 모든 상담 결과와 평가는 AI 응답 품질 개선을 위한 제한적 학습 데이터로만 안전하게 활용됩니다.
       </p>
     </div>

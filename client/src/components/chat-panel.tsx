@@ -530,6 +530,30 @@ export function ChatPanel({
       <div className={mode === "clevel" ? "" : "border-t"}>
         {chatMode === "demo" ? (
           <div className="flex flex-wrap items-center gap-2 px-4 py-2.5 border-t exec-border-subtle" data-testid="demo-control-bar">
+            {!hasMessages && (
+              <div className="flex flex-wrap gap-2" data-testid="demo-persona-selector">
+                {["clevel-1", "clevel-2", "clevel-3", "clevel-4"].map((id) => {
+                  const labels: Record<string, string> = {
+                    "clevel-1": "정부 정책 대응",
+                    "clevel-2": "AI 전사 전략",
+                    "clevel-3": "조직 문화 혁신",
+                    "clevel-4": "ESG 딜레마",
+                  };
+                  const isActive = id === "clevel-1";
+                  return (
+                    <button
+                      key={id}
+                      className={`exec-chip ${isActive ? "exec-chip-active" : "opacity-40 cursor-default"}`}
+                      onClick={isActive ? undefined : undefined}
+                      disabled={!isActive}
+                      data-testid={`demo-persona-${id}`}
+                    >
+                      {labels[id]}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
             <div className="shrink-0 ml-auto flex items-center gap-2">
               {hasMessages && (isAudioPlaying || isAudioPaused) && (
                 <button

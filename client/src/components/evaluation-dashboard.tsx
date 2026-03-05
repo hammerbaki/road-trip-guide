@@ -20,7 +20,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Rocket, CheckCircle2, Download, Zap, ChevronDown, ChevronRight } from "lucide-react";
+import { Loader2, Rocket, CheckCircle2, Download, Zap, ChevronDown, ChevronRight, Pencil, Save, X } from "lucide-react";
 
 const AGENT_OPTIONS = [
   { value: "career", label: "커리어 아틀라스" },
@@ -83,6 +83,8 @@ export function EvaluationDashboard({
   const [showSystemPrompt, setShowSystemPrompt] = useState(false);
   const [showRagKnowledge, setShowRagKnowledge] = useState(false);
   const [agentContext, setAgentContext] = useState<{ system_prompt: string; rag_knowledge_content: string | null } | null>(null);
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [editorType, setEditorType] = useState<"system_prompt" | "rag_knowledge">("system_prompt");
   const { toast } = useToast();
   const timerRefs = useRef<ReturnType<typeof setTimeout>[]>([]);
 
@@ -614,14 +616,24 @@ export function EvaluationDashboard({
                 <>
                   <Separator />
                   <div data-testid="system-prompt-accordion">
-                    <button
-                      onClick={() => setShowSystemPrompt(!showSystemPrompt)}
-                      className="flex items-center gap-2 w-full text-left py-2"
-                      data-testid="button-toggle-system-prompt"
-                    >
-                      {showSystemPrompt ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
-                      <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">시스템 프롬프트</span>
-                    </button>
+                    <div className="flex items-center gap-2 py-2">
+                      <button
+                        onClick={() => setShowSystemPrompt(!showSystemPrompt)}
+                        className="flex items-center gap-2 flex-1 text-left"
+                        data-testid="button-toggle-system-prompt"
+                      >
+                        {showSystemPrompt ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+                        <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">시스템 프롬프트</span>
+                      </button>
+                      <button
+                        onClick={(e) => { e.stopPropagation(); setEditorType("system_prompt"); setEditorOpen(true); }}
+                        className="p-1 rounded hover:bg-muted transition-colors"
+                        data-testid="button-edit-system-prompt"
+                        title="시스템 프롬프트 편집"
+                      >
+                        <Pencil className="w-3.5 h-3.5 text-muted-foreground" />
+                      </button>
+                    </div>
                     {showSystemPrompt && (
                       <div className="mt-1 p-3 rounded-md bg-muted text-xs leading-relaxed max-h-[300px] overflow-y-auto whitespace-pre-wrap font-mono" data-testid="text-system-prompt">
                         {agentContext.system_prompt || "로드 중..."}
@@ -629,14 +641,24 @@ export function EvaluationDashboard({
                     )}
                   </div>
                   <div data-testid="rag-knowledge-accordion">
-                    <button
-                      onClick={() => setShowRagKnowledge(!showRagKnowledge)}
-                      className="flex items-center gap-2 w-full text-left py-2"
-                      data-testid="button-toggle-rag-knowledge"
-                    >
-                      {showRagKnowledge ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
-                      <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">RAG 지식 베이스</span>
-                    </button>
+                    <div className="flex items-center gap-2 py-2">
+                      <button
+                        onClick={() => setShowRagKnowledge(!showRagKnowledge)}
+                        className="flex items-center gap-2 flex-1 text-left"
+                        data-testid="button-toggle-rag-knowledge"
+                      >
+                        {showRagKnowledge ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+                        <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">RAG 지식 베이스</span>
+                      </button>
+                      <button
+                        onClick={(e) => { e.stopPropagation(); setEditorType("rag_knowledge"); setEditorOpen(true); }}
+                        className="p-1 rounded hover:bg-muted transition-colors"
+                        data-testid="button-edit-rag-knowledge"
+                        title="RAG 지식 베이스 편집"
+                      >
+                        <Pencil className="w-3.5 h-3.5 text-muted-foreground" />
+                      </button>
+                    </div>
                     {showRagKnowledge && (
                       <div className="mt-1 p-3 rounded-md bg-muted text-xs leading-relaxed max-h-[300px] overflow-y-auto whitespace-pre-wrap font-mono" data-testid="text-rag-knowledge">
                         {agentContext.rag_knowledge_content || "RAG 지식 베이스가 로드되지 않았습니다."}
@@ -687,6 +709,24 @@ export function EvaluationDashboard({
         isBusy={isBusy}
         phaseLabel={phaseLabel}
       />
+
+      {isClevelScoreMode && agentContext && (
+        <PromptEditorModal
+          open={editorOpen}
+          onClose={() => setEditorOpen(false)}
+          type={editorType}
+          content={editorType === "system_prompt" ? agentContext.system_prompt : (agentContext.rag_knowledge_content || "")}
+          onSaved={(newContent) => {
+            setAgentContext({
+              ...agentContext,
+              ...(editorType === "system_prompt"
+                ? { system_prompt: newContent }
+                : { rag_knowledge_content: newContent }),
+            });
+            toast({ title: "저장 완료", description: "변경 사항이 저장되었습니다." });
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -828,6 +868,254 @@ function DeployModal({
               "실행"
             )}
           </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+interface PromptSection {
+  id: number;
+  header: string;
+  headerRaw: string;
+  body: string;
+}
+
+function parseIntoSections(content: string): PromptSection[] {
+  if (!content) {
+    return [{ id: 0, header: "전체 내용", headerRaw: "", body: "" }];
+  }
+
+  const lines = content.split("\n");
+  const sections: PromptSection[] = [];
+  let currentHeader = "";
+  let currentHeaderRaw = "";
+  let currentBody: string[] = [];
+  let id = 0;
+  let hasHeader = false;
+
+  const flush = () => {
+    if (!hasHeader && currentBody.length === 0) return;
+    const body = currentBody.join("\n");
+    sections.push({
+      id: id++,
+      header: currentHeader || `섹션 ${id + 1}`,
+      headerRaw: currentHeaderRaw,
+      body,
+    });
+  };
+
+  for (const line of lines) {
+    if (/^#{1,3}\s+/.test(line) || /^---\s*$/.test(line)) {
+      flush();
+      hasHeader = true;
+      if (/^---\s*$/.test(line)) {
+        currentHeader = "---";
+        currentHeaderRaw = "---";
+        currentBody = [];
+      } else {
+        currentHeaderRaw = line;
+        currentHeader = line.replace(/^#{1,3}\s+/, "").trim();
+        currentBody = [];
+      }
+    } else {
+      currentBody.push(line);
+    }
+  }
+  flush();
+
+  if (sections.length === 0) {
+    sections.push({ id: 0, header: "전체 내용", headerRaw: "", body: content });
+  }
+
+  return sections;
+}
+
+function PromptEditorModal({
+  open,
+  onClose,
+  type,
+  content,
+  onSaved,
+}: {
+  open: boolean;
+  onClose: () => void;
+  type: "system_prompt" | "rag_knowledge";
+  content: string;
+  onSaved: (newContent: string) => void;
+}) {
+  const [sections, setSections] = useState<PromptSection[]>([]);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editBuffer, setEditBuffer] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
+  const [hasChanges, setHasChanges] = useState(false);
+
+  useEffect(() => {
+    if (open) {
+      setSections(parseIntoSections(content || ""));
+      setEditingId(null);
+      setHasChanges(false);
+    }
+  }, [open, content]);
+
+  const startEditing = (section: PromptSection) => {
+    setEditingId(section.id);
+    setEditBuffer(section.body);
+  };
+
+  const cancelEditing = () => {
+    setEditingId(null);
+    setEditBuffer("");
+  };
+
+  const applyEdit = (id: number) => {
+    setSections((prev) =>
+      prev.map((s) => (s.id === id ? { ...s, body: editBuffer } : s))
+    );
+    setEditingId(null);
+    setEditBuffer("");
+    setHasChanges(true);
+  };
+
+  const saveAll = async () => {
+    setIsSaving(true);
+    try {
+      const fullContent = sections.map((s) => {
+        if (!s.headerRaw) {
+          return s.body;
+        }
+        return `${s.headerRaw}\n\n${s.body}`;
+      }).join("\n\n");
+
+      const response = await fetch("/api/agent-context", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: "clevel", type, content: fullContent }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Save failed");
+      }
+
+      onSaved(fullContent);
+      setHasChanges(false);
+      onClose();
+    } catch {
+      alert("저장에 실패했습니다. 다시 시도해주세요.");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const title = type === "system_prompt" ? "시스템 프롬프트 편집" : "RAG 지식 베이스 편집";
+
+  const handleClose = () => {
+    if (hasChanges) {
+      if (!window.confirm("저장하지 않은 변경 사항이 있습니다. 닫으시겠습니까?")) return;
+    }
+    onClose();
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={(v) => { if (!v) handleClose(); }}>
+      <DialogContent className="max-w-3xl max-h-[85vh] flex flex-col p-0" data-testid="prompt-editor-modal">
+        <DialogHeader className="px-6 pt-6 pb-3 border-b shrink-0">
+          <DialogTitle className="text-base font-bold" data-testid="text-editor-title">{title}</DialogTitle>
+          <DialogDescription className="text-xs text-muted-foreground">
+            각 섹션의 연필 아이콘을 클릭하여 내용을 수정하고, 저장 버튼으로 반영하세요.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="flex-1 overflow-y-auto px-6 py-4 space-y-3" data-testid="editor-sections-container">
+          {sections.map((section) => (
+            <div
+              key={section.id}
+              className="border rounded-lg overflow-hidden"
+              data-testid={`editor-section-${section.id}`}
+            >
+              <div className="flex items-center justify-between px-4 py-2.5 bg-muted/50 border-b">
+                <span className="text-sm font-semibold truncate" data-testid={`text-section-header-${section.id}`}>
+                  {section.header === "---" ? "구분선 섹션" : section.header}
+                </span>
+                {editingId === section.id ? (
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={cancelEditing}
+                      className="h-7 px-2 text-xs"
+                      data-testid={`button-cancel-edit-${section.id}`}
+                    >
+                      <X className="w-3.5 h-3.5 mr-1" />
+                      취소
+                    </Button>
+                    <Button
+                      size="sm"
+                      onClick={() => applyEdit(section.id)}
+                      className="h-7 px-2 text-xs bg-blue-600 hover:bg-blue-700 text-white"
+                      data-testid={`button-apply-edit-${section.id}`}
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
+                      적용
+                    </Button>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => startEditing(section)}
+                    className="p-1.5 rounded hover:bg-muted transition-colors shrink-0"
+                    data-testid={`button-edit-section-${section.id}`}
+                    title="이 섹션 편집"
+                  >
+                    <Pencil className="w-3.5 h-3.5 text-muted-foreground" />
+                  </button>
+                )}
+              </div>
+              <div className="p-4">
+                {editingId === section.id ? (
+                  <textarea
+                    value={editBuffer}
+                    onChange={(e) => setEditBuffer(e.target.value)}
+                    className="w-full min-h-[200px] p-3 rounded-md border bg-background text-sm font-mono leading-relaxed resize-y focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    data-testid={`textarea-edit-${section.id}`}
+                  />
+                ) : (
+                  <div
+                    className="text-xs leading-relaxed whitespace-pre-wrap font-mono text-muted-foreground max-h-[200px] overflow-y-auto cursor-pointer hover:text-foreground transition-colors"
+                    onClick={() => startEditing(section)}
+                    data-testid={`text-section-body-${section.id}`}
+                  >
+                    {section.body.length > 500
+                      ? section.body.slice(0, 500) + "..."
+                      : section.body || "(빈 섹션)"}
+                  </div>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="flex items-center justify-between px-6 py-3 border-t shrink-0 bg-muted/30">
+          <span className="text-xs text-muted-foreground">
+            {sections.length}개 섹션 {hasChanges ? "· 변경 사항 있음" : ""}
+          </span>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" onClick={handleClose} disabled={isSaving} data-testid="button-editor-cancel">
+              닫기
+            </Button>
+            <Button
+              onClick={saveAll}
+              disabled={!hasChanges || isSaving}
+              className="bg-blue-600 hover:bg-blue-700 text-white gap-2"
+              data-testid="button-editor-save"
+            >
+              {isSaving ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Save className="w-4 h-4" />
+              )}
+              {isSaving ? "저장 중..." : "저장"}
+            </Button>
+          </div>
         </div>
       </DialogContent>
     </Dialog>

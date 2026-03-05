@@ -439,6 +439,18 @@
       "personaId": "manual",
       "overallScore": 0,
       "insight": "정치적 연결 고리를 피하고 사회적 책임을 강화하세요"
+    },
+    {
+      "timestamp": "2026-03-05T07:15:55.981Z",
+      "personaId": "clevel-2",
+      "overallScore": 82,
+      "insight": "리스크 대응 방안을 더 구체적으로 개발하십시오."
+    },
+    {
+      "timestamp": "2026-03-05T07:25:02.488Z",
+      "personaId": "clevel-2",
+      "overallScore": 78,
+      "insight": "리스크 요소도 함께 분석하여 보고에 포함하세요."
     }
   ]
 }

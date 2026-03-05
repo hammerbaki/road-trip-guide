@@ -60,6 +60,19 @@ function getKnowledge(): string | null {
   return cachedKnowledge;
 }
 
+export function clearCLevelCache() {
+  cachedSystemPrompt = null;
+  cachedKnowledge = null;
+}
+
+export function saveCLevelFile(type: "system_prompt" | "rag_knowledge", content: string) {
+  const filename = type === "system_prompt" ? "kleannara_ceo_system_prompt.md" : "kleannara_rag_knowledge.md";
+  const filePath = path.join(__dirname, "..", "data", filename);
+  fs.writeFileSync(filePath, content, "utf-8");
+  console.log(`[CLevelAtlas] Saved ${filename}: ${content.length} chars`);
+  clearCLevelCache();
+}
+
 export function getCLevelAgentContext() {
   const knowledge = getKnowledge();
   return {

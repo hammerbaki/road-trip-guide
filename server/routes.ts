@@ -4,7 +4,7 @@ import { chatTurnSchema, evaluateSessionSchema, createSessionSchema, updateMessa
 import { getClientAgentResponse } from "./agents/client-agent";
 import { getBrandAtlasResponse, getBrandAgentContext } from "./agents/brand-agent";
 import { getCareerAtlasResponse, getCareerAgentContext } from "./agents/career-agent";
-import { getCLevelAtlasResponse, getCLevelAgentContext } from "./agents/clevel-agent";
+import { getCLevelAtlasResponse, getCLevelAgentContext, saveCLevelFile } from "./agents/clevel-agent";
 import { evaluateSession } from "./agents/evaluator";
 import { storage } from "./storage";
 import { synthesizeSpeech, synthesizeSpeechStream, getVoiceIdForRole } from "./tts/elevenlabs";
@@ -311,6 +311,29 @@ export async function registerRoutes(
       }
     } catch (error: any) {
       console.error("[AgentContext] Get error:", error.message);
+      return res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.put("/api/agent-context", (req, res) => {
+    try {
+      const { mode, type, content } = req.body;
+      if (mode !== "clevel") {
+        return res.status(400).json({ message: "Only clevel mode editing is supported" });
+      }
+      if (type !== "system_prompt" && type !== "rag_knowledge") {
+        return res.status(400).json({ message: "Invalid type. Must be system_prompt or rag_knowledge" });
+      }
+      if (typeof content !== "string" || content.trim().length === 0) {
+        return res.status(400).json({ message: "Content cannot be empty" });
+      }
+      if (content.length > 500000) {
+        return res.status(400).json({ message: "Content too large (max 500KB)" });
+      }
+      saveCLevelFile(type, content);
+      return res.json({ success: true });
+    } catch (error: any) {
+      console.error("[AgentContext] Save error:", error.message);
       return res.status(500).json({ message: "Internal server error" });
     }
   });

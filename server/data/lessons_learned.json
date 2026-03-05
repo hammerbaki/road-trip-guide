@@ -409,6 +409,12 @@
       "personaId": "manual",
       "overallScore": 0,
       "insight": "정치적 리스크 대응 메시지를 사전 준비하세요."
+    },
+    {
+      "timestamp": "2026-03-05T05:52:26.787Z",
+      "personaId": "manual",
+      "overallScore": 0,
+      "insight": "사회적 책임을 부각한 캠페인을 즉시 시작하세요"
     }
   ]
 }

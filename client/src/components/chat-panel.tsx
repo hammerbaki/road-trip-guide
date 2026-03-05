@@ -243,7 +243,7 @@ export function ChatPanel({
   const emptyState = getEmptyStateContent();
 
   const renderMessageContent = (msg: SimMessage) => {
-    const bubbleClass = `rounded-md px-3 py-2 text-base leading-relaxed ${
+    const bubbleClass = `rounded-md px-3 py-2 text-sm leading-relaxed ${
       msg.role === "client" ? "bg-muted" : "bg-primary text-primary-foreground"
     }`;
 
@@ -511,7 +511,7 @@ export function ChatPanel({
                   )}
                 </div>
                 <div className="max-w-[80%]">
-                  <span className={`text-[10px] font-medium uppercase tracking-wider mb-1 block ${
+                  <span className={`text-xs font-medium uppercase tracking-wider mb-1 block ${
                     msg.role === "client" ? "text-destructive/70" : `${modeColor} opacity-70 text-right`
                   }`}>
                     {msg.role === "client" ? getClientLabel() : "아틀라스"}

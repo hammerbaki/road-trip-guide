@@ -420,9 +420,7 @@ export function ChatPanel({
                   : isClevelMode ? "exec-switcher-inactive opacity-60 hover:opacity-100" : "text-muted-foreground hover:text-foreground"
                 }
               `}
-            >
-              직접 상담
-            </button>
+            >직접 질의</button>
             {isClevelMode && (
               <button
                 onClick={() => onChatModeChange("demo")}

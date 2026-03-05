@@ -463,6 +463,12 @@
       "personaId": "clevel-2",
       "overallScore": 80,
       "insight": "다음 상담에서 구체적인 사례나 수치를 활용하십시오."
+    },
+    {
+      "timestamp": "2026-03-05T07:37:38.815Z",
+      "personaId": "clevel-2",
+      "overallScore": 80,
+      "insight": "리스크 분석을 추가하여 보다 균형 잡힌 의견을 제시하세요."
     }
   ]
 }

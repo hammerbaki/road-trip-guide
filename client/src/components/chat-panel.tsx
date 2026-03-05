@@ -244,7 +244,7 @@ export function ChatPanel({
 
   const renderMessageContent = (msg: SimMessage) => {
     const bubbleClass = `rounded-md px-3 py-2 text-sm leading-relaxed ${
-      msg.role === "client" ? "bg-muted" : "bg-primary text-primary-foreground"
+      msg.role === "client" ? "bg-muted" : "bg-[#749a2b] text-white"
     }`;
 
     if (typingMessageId === msg.id) {

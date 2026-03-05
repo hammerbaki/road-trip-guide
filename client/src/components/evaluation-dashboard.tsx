@@ -321,7 +321,7 @@ export function EvaluationDashboard({
               </div>
 
               <div className="exec-briefing-hero" data-testid="section-briefing">
-                <div className="exec-section-label">비서실의 평가</div>
+                <div className="exec-section-label text-[15px]">비서실의 평가</div>
                 <p className="exec-text-body break-words [word-break:keep-all] text-[19px]">
                   {clevelBriefingText}
                 </p>

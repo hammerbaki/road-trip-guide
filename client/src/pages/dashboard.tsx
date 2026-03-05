@@ -142,19 +142,24 @@ export default function Dashboard() {
 
       const fetchChunk = async (chunk: string): Promise<{ url: string; audio: HTMLAudioElement } | null> => {
         if (controller.signal.aborted) return null;
-        const res = await fetch("/api/tts/stream", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: chunk, role }),
-          signal: controller.signal,
-        });
-        if (!res.ok) throw new Error("TTS failed");
-        const blob = await res.blob();
-        if (controller.signal.aborted) return null;
-        const url = URL.createObjectURL(blob);
-        const audio = new Audio(url);
-        audio.volume = volume;
-        return { url, audio };
+        try {
+          const res = await fetch("/api/tts/stream", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: chunk, role }),
+            signal: controller.signal,
+          });
+          if (!res.ok) throw new Error("TTS failed");
+          const blob = await res.blob();
+          if (controller.signal.aborted) return null;
+          const url = URL.createObjectURL(blob);
+          const audio = new Audio(url);
+          audio.volume = volume;
+          return { url, audio };
+        } catch (err: any) {
+          if (err.name === "AbortError" || controller.signal.aborted) return null;
+          throw err;
+        }
       };
 
       const playNext = (): Promise<void> => {

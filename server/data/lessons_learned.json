@@ -421,6 +421,12 @@
       "personaId": "manual",
       "overallScore": 0,
       "insight": "과도한 홍보 대신 사회적 가치 강조로 방향 전환"
+    },
+    {
+      "timestamp": "2026-03-05T06:04:02.512Z",
+      "personaId": "manual",
+      "overallScore": 0,
+      "insight": "정치적 리스크를 사전에 대비하고 모니터링 할 것"
     }
   ]
 }

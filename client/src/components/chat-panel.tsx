@@ -6,6 +6,7 @@ import { Bot, User, Loader2, RotateCcw, Play, SkipForward, Send, MessageSquareTe
 import { useTypewriter } from "@/hooks/use-typewriter";
 import { useSpeechRecognition } from "@/hooks/use-speech-recognition";
 import { cleanMarkdown } from "@/lib/text-cleaner";
+import { renderSimpleMarkdown } from "@/lib/render-markdown";
 import brandLogo from "@assets/blackyak_trimmed.png";
 import kleannaraLogo from "@assets/kleannara_logo_trimmed.png";
 import kaimLogo from "@assets/image_1771836807892.png";
@@ -245,12 +246,10 @@ export function ChatPanel({
       msg.role === "client" ? "bg-muted" : "bg-primary text-primary-foreground"
     }`;
 
-    const cleaned = cleanMarkdown(msg.content);
-
     if (typingMessageId === msg.id) {
       return (
         <TypewriterBubble
-          text={cleaned}
+          text={cleanMarkdown(msg.content)}
           className={bubbleClass}
           onComplete={() => onTypingComplete(msg.id)}
         />
@@ -261,7 +260,7 @@ export function ChatPanel({
 
     return (
       <div className={`${bubbleClass} ${fadeClass}`}>
-        <p className="whitespace-pre-wrap">{cleaned}</p>
+        <div className="whitespace-pre-wrap">{renderSimpleMarkdown(msg.content)}</div>
       </div>
     );
   };

@@ -243,7 +243,7 @@ export function ChatPanel({
   const emptyState = getEmptyStateContent();
 
   const renderMessageContent = (msg: SimMessage) => {
-    const bubbleClass = `rounded-md px-3 py-2 text-sm leading-relaxed ${
+    const bubbleClass = `rounded-md px-3 py-2 text-[13px] leading-relaxed ${
       msg.role === "client" ? "bg-muted" : "bg-primary text-primary-foreground"
     }`;
 

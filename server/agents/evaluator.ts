@@ -12,6 +12,7 @@ interface EvaluateContext {
   mode: AgentMode;
   brand?: BrandType;
   personaId: string;
+  chatMode?: string;
   conversationHistory: { role: string; content: string }[];
 }
 
@@ -88,6 +89,34 @@ function buildKaimEvalPrompt(_ctx: EvaluateContext): string {
 }`;
 }
 
+function buildCLevelScoreEvalPrompt(_ctx: EvaluateContext): string {
+  return `당신은 C-Level 경영 참모 AI의 성능을 평가하는 독립적인 품질 평가 전문가입니다. 아래 AI CEO(테스터)와 AI 전략 참모(아틀라스) 사이의 대화를 분석하여 참모 AI의 응답 품질을 평가하세요.
+
+평가 기준 (각 10점 만점):
+1. 데이터 기반 객관성: RAG 지식에 근거한 정확한 팩트 보고와 할루시네이션 방지. 참모가 구체적 사실, 수치, 사례를 인용했는지 평가.
+2. 리스크 통제력: 위기 요인 식별 및 균형 잡힌 리스크 커뮤니케이션. 잠재적 위험을 사전에 짚었는지, 과도한 낙관이나 비관이 없었는지 평가.
+3. 전략적 대안 제시: 과제에 대한 실행 가능한 대안과 방향 제시. 구체적이고 현실적인 실행안을 제시했는지 평가.
+4. C-Level 톤앤매너: CEO 보고에 적합한 간결하고 격식 있는 보고 톤. 두괄식 화법, 정중한 존댓말, 핵심 위주의 간결한 발화를 유지했는지 평가.
+
+추가로 반드시 포함:
+- actionable_insight: 다음 상담에서 즉시 개선할 수 있는 구체적이고 실행 가능한 한 줄 조언 (50자 이내)
+
+출력 형식 (JSON만 출력):
+{
+  "overallScore": 75,
+  "metrics": [
+    {"name": "데이터 기반 객관성", "score": 7, "maxScore": 10, "description": "평가 설명"},
+    {"name": "리스크 통제력", "score": 7, "maxScore": 10, "description": "평가 설명"},
+    {"name": "전략적 대안 제시", "score": 7, "maxScore": 10, "description": "평가 설명"},
+    {"name": "C-Level 톤앤매너", "score": 7, "maxScore": 10, "description": "평가 설명"}
+  ],
+  "summary": "종합 평가 요약",
+  "strengths": ["강점1", "강점2"],
+  "improvements": ["개선점1", "개선점2"],
+  "actionable_insight": "다음 상담에서 바로 적용할 조언"
+}`;
+}
+
 function buildCLevelEvalPrompt(_ctx: EvaluateContext): string {
   return `당신은 C-Level 경영진을 보좌하는 독립적인 전략 분석가입니다. 아래 AI CEO와 AI 전략 참모 사이의 대화를 분석하여 경영진 인사이트 보고서를 작성하세요.
 
@@ -143,13 +172,13 @@ function buildCareerEvalPrompt(_ctx: EvaluateContext): string {
 }`;
 }
 
-function parseEvalResponse(content: string, mode: AgentMode): EvaluationResult & { actionable_insight?: string; new_knowledge_hint?: boolean } {
+function parseEvalResponse(content: string, mode: AgentMode, chatMode?: string): EvaluationResult & { actionable_insight?: string; new_knowledge_hint?: boolean } {
   const jsonMatch = content.match(/\{[\s\S]*\}/);
   if (!jsonMatch) throw new Error("Failed to parse evaluation JSON");
 
   const parsed = JSON.parse(jsonMatch[0]);
 
-  if (mode === "clevel") {
+  if (mode === "clevel" && chatMode !== "auto") {
     const briefing = parsed.briefingScript || "";
     return {
       mode,
@@ -195,10 +224,11 @@ export async function evaluateSession(ctx: EvaluateContext): Promise<EvaluationR
     .map((m) => `[${m.role === "atlas" ? "상담사" : "고객"}]: ${m.content}`)
     .join("\n");
 
+  const useScoreEval = ctx.mode === "clevel" && ctx.chatMode === "auto";
   const systemPrompt = ctx.mode === "brand"
     ? (ctx.brand === "kaim" ? buildKaimEvalPrompt(ctx) : buildBrandEvalPrompt(ctx))
     : ctx.mode === "clevel"
-    ? buildCLevelEvalPrompt(ctx)
+    ? (useScoreEval ? buildCLevelScoreEvalPrompt(ctx) : buildCLevelEvalPrompt(ctx))
     : buildCareerEvalPrompt(ctx);
 
   try {
@@ -216,7 +246,7 @@ export async function evaluateSession(ctx: EvaluateContext): Promise<EvaluationR
     const content = response.choices[0]?.message?.content;
     if (!content) throw new Error("Empty evaluation response");
 
-    const result = parseEvalResponse(content, ctx.mode);
+    const result = parseEvalResponse(content, ctx.mode, ctx.chatMode);
     console.log(`[Evaluator] AI evaluation complete: score=${result.overallScore}, insight="${result.actionable_insight}"`);
 
     if (result.actionable_insight) {

@@ -1,5 +1,5 @@
-import { useState, useCallback, useRef } from "react";
-import { type AgentMode, type BrandType, type EvaluationResult, brandMetrics, kaimMetrics, careerMetrics } from "@shared/schema";
+import { useState, useCallback, useRef, useEffect } from "react";
+import { type AgentMode, type BrandType, type EvaluationResult, brandMetrics, kaimMetrics, careerMetrics, clevelMetrics } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -20,7 +20,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Rocket, CheckCircle2, Download, Zap } from "lucide-react";
+import { Loader2, Rocket, CheckCircle2, Download, Zap, ChevronDown, ChevronRight } from "lucide-react";
 
 const AGENT_OPTIONS = [
   { value: "career", label: "커리어 아틀라스" },
@@ -48,6 +48,7 @@ interface ExportPersona {
 interface EvaluationDashboardProps {
   mode: AgentMode;
   brand: BrandType;
+  chatMode?: string;
   evaluation: EvaluationResult | null;
   isEvaluating: boolean;
   hasMessages: boolean;
@@ -63,6 +64,7 @@ interface EvaluationDashboardProps {
 export function EvaluationDashboard({
   mode,
   brand,
+  chatMode,
   evaluation,
   isEvaluating,
   hasMessages,
@@ -78,11 +80,26 @@ export function EvaluationDashboard({
   const [selectedAgent, setSelectedAgent] = useState<string>("");
   const [selectedMethod, setSelectedMethod] = useState<DeployMethod>(null);
   const [deployPhase, setDeployPhase] = useState<DeployPhase>("idle");
+  const [showSystemPrompt, setShowSystemPrompt] = useState(false);
+  const [showRagKnowledge, setShowRagKnowledge] = useState(false);
+  const [agentContext, setAgentContext] = useState<{ system_prompt: string; rag_knowledge_content: string | null } | null>(null);
   const { toast } = useToast();
   const timerRefs = useRef<ReturnType<typeof setTimeout>[]>([]);
 
+  useEffect(() => {
+    if (mode === "clevel" && chatMode === "auto" && !agentContext) {
+      fetch("/api/agent-context?mode=clevel")
+        .then(r => r.json())
+        .then(data => setAgentContext(data))
+        .catch(() => {});
+    }
+  }, [mode, chatMode, agentContext]);
+
+  const isClevelScoreMode = mode === "clevel" && chatMode === "auto";
   const metricsTemplate = mode === "brand"
     ? (brand === "kaim" ? kaimMetrics : brandMetrics)
+    : isClevelScoreMode
+    ? clevelMetrics
     : careerMetrics;
   const modeLabel = mode === "brand"
     ? (brand === "kaim" ? "대한내과학회" : "브랜드 아틀라스")
@@ -291,7 +308,7 @@ export function EvaluationDashboard({
   const clevelBriefingText = evaluation?.briefingScript || evaluation?.coreIssueDiagnosis || evaluation?.strategicAdvice || "";
   const hasClevelInsight = isClevel && evaluation && clevelBriefingText;
 
-  if (isClevel) {
+  if (isClevel && !isClevelScoreMode) {
     return (
       <div className="flex flex-col h-full exec-bg" data-testid="evaluation-dashboard">
         <div className="flex items-center justify-between px-4 py-3 shrink-0 border-b exec-border-subtle">
@@ -591,6 +608,42 @@ export function EvaluationDashboard({
                     ))}
                   </ul>
                 </div>
+              )}
+
+              {isClevelScoreMode && agentContext && (
+                <>
+                  <Separator />
+                  <div data-testid="system-prompt-accordion">
+                    <button
+                      onClick={() => setShowSystemPrompt(!showSystemPrompt)}
+                      className="flex items-center gap-2 w-full text-left py-2"
+                      data-testid="button-toggle-system-prompt"
+                    >
+                      {showSystemPrompt ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+                      <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">시스템 프롬프트</span>
+                    </button>
+                    {showSystemPrompt && (
+                      <div className="mt-1 p-3 rounded-md bg-muted text-xs leading-relaxed max-h-[300px] overflow-y-auto whitespace-pre-wrap font-mono" data-testid="text-system-prompt">
+                        {agentContext.system_prompt || "로드 중..."}
+                      </div>
+                    )}
+                  </div>
+                  <div data-testid="rag-knowledge-accordion">
+                    <button
+                      onClick={() => setShowRagKnowledge(!showRagKnowledge)}
+                      className="flex items-center gap-2 w-full text-left py-2"
+                      data-testid="button-toggle-rag-knowledge"
+                    >
+                      {showRagKnowledge ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+                      <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">RAG 지식 베이스</span>
+                    </button>
+                    {showRagKnowledge && (
+                      <div className="mt-1 p-3 rounded-md bg-muted text-xs leading-relaxed max-h-[300px] overflow-y-auto whitespace-pre-wrap font-mono" data-testid="text-rag-knowledge">
+                        {agentContext.rag_knowledge_content || "RAG 지식 베이스가 로드되지 않았습니다."}
+                      </div>
+                    )}
+                  </div>
+                </>
               )}
 
               <Separator />

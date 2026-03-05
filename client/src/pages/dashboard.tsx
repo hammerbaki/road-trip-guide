@@ -712,6 +712,7 @@ export default function Dashboard() {
         mode,
         brand: mode === "brand" ? brand : "blackyak",
         personaId: personaId || "manual",
+        chatMode,
         conversationHistory: messages.map((m) => ({
           role: m.role,
           content: m.content,
@@ -726,7 +727,7 @@ export default function Dashboard() {
         apiRequest("PATCH", `/api/sessions/${sessionId}/evaluation`, data).catch(() => {});
       }
 
-      if (mode === "clevel" && data.briefingScript) {
+      if (mode === "clevel" && chatMode !== "auto" && data.briefingScript) {
         setTimeout(() => {
           if (modeRef.current === "clevel") {
             playTTS(data.briefingScript!, "analyst");
@@ -887,6 +888,7 @@ export default function Dashboard() {
           <EvaluationDashboard
             mode={mode}
             brand={brand}
+            chatMode={chatMode}
             evaluation={evaluation}
             isEvaluating={isEvaluating}
             hasMessages={messages.length > 0}

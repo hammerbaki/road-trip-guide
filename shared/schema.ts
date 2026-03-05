@@ -143,6 +143,7 @@ export const evaluateSessionSchema = z.object({
     .optional()
     .default("blackyak"),
   personaId: z.string().optional().default("manual"),
+  chatMode: z.enum(["auto", "manual", "demo"]).optional(),
   conversationHistory: z.array(
     z.object({
       role: z.enum(["client", "atlas"]),

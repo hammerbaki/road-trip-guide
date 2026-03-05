@@ -469,6 +469,24 @@
       "personaId": "clevel-2",
       "overallScore": 80,
       "insight": "리스크 분석을 추가하여 보다 균형 잡힌 의견을 제시하세요."
+    },
+    {
+      "timestamp": "2026-03-05T09:15:57.153Z",
+      "personaId": "clevel-2",
+      "overallScore": 0,
+      "insight": "생산 효율을 높여 손실을 최소화해야 한다."
+    },
+    {
+      "timestamp": "2026-03-05T09:19:49.459Z",
+      "personaId": "clevel-2",
+      "overallScore": 78,
+      "insight": "구체적인 데이터와 사례를 통해 신뢰성을 강화하세요."
+    },
+    {
+      "timestamp": "2026-03-05T09:20:30.421Z",
+      "personaId": "clevel-2",
+      "overallScore": 78,
+      "insight": "리스크 요인 추가 분석을 통해 균형 잡힌 보고 필요."
     }
   ]
 }

@@ -355,6 +355,18 @@
       "personaId": "clevel-2",
       "overallScore": 0,
       "insight": "프리미엄 제품에 대한 소비자 인식을 강화해야 합니다."
+    },
+    {
+      "timestamp": "2026-03-05T02:12:50.570Z",
+      "personaId": "manual",
+      "overallScore": 0,
+      "insight": "사회적 책임 메시지 활용 방안을 즉시 논의하세요"
+    },
+    {
+      "timestamp": "2026-03-05T02:16:54.791Z",
+      "personaId": "clevel-2",
+      "overallScore": 0,
+      "insight": "정부 정책을 반영한 마케팅 전략 즉시 마련할 것"
     }
   ]
 }

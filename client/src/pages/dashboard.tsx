@@ -51,7 +51,7 @@ export default function Dashboard() {
 
   const stopAudio = useCallback(() => {
     if (ttsAbortRef.current) {
-      try { ttsAbortRef.current.abort("user_stop"); } catch {}
+      try { ttsAbortRef.current.abort(new DOMException("user_stop", "AbortError")); } catch {}
       ttsAbortRef.current = null;
     }
     if (audioRef.current) {
@@ -238,7 +238,7 @@ export default function Dashboard() {
           if (controller.signal.aborted) { cleanup(); resolve(); return; }
           await playSequentially();
         } catch (err: any) {
-          if (err.name !== "AbortError") {
+          if (err.name !== "AbortError" && err?.message !== "user_stop" && !controller.signal.aborted) {
             console.warn("[TTS] Pipelined playback failed:", err.message);
           }
           cleanup();

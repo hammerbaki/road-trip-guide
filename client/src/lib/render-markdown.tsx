@@ -42,7 +42,7 @@ export function renderSimpleMarkdown(text: string): (string | JSX.Element)[] {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
 
-    const ulMatch = line.match(/^[-*+]\s+(.+)/);
+    const ulMatch = line.match(/^[-+]\s+(.+)/) || (line.startsWith("* ") && !line.startsWith("**") ? line.match(/^\*\s+(.+)/) : null);
     const olMatch = line.match(/^\d+\.\s+(.+)/);
 
     if (ulMatch) {

@@ -1,4 +1,8 @@
 export function formatPlainToMarkdown(text: string): string {
+  if (/\*\*[^*]+\*\*/.test(text) || /^[-+*]\s+/m.test(text) || /^#{1,6}\s/m.test(text)) {
+    return text;
+  }
+
   const lines = text.split("\n");
   const result: string[] = [];
 

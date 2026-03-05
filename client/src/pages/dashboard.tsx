@@ -419,12 +419,33 @@ export default function Dashboard() {
     setIsTyping(false);
   }, []);
 
+  const chainDelayRef = useRef(false);
   useEffect(() => {
     if (isTyping || typingMessageId) return;
     if (isAudioPlaying && voiceModeRef.current === "voice") return;
     if (pendingChainMsgs.length === 0) return;
+    if (chainDelayRef.current) return;
 
     const [next, ...rest] = pendingChainMsgs;
+    const isAtlasReply = next.role === "atlas";
+    const delay = isAtlasReply ? 1200 : 0;
+
+    if (delay > 0) {
+      chainDelayRef.current = true;
+      setIsLoading(true);
+      const timer = setTimeout(() => {
+        chainDelayRef.current = false;
+        setIsLoading(false);
+        const msg = { ...next, fadeIn: true };
+        setPendingChainMsgs(rest);
+        setMessages((prev) => [...prev, msg]);
+        if (voiceModeRef.current === "voice") {
+          maybePlayTTS(msg.content, resolveTTSRole(msg.role));
+        }
+      }, delay);
+      return () => { clearTimeout(timer); chainDelayRef.current = false; setIsLoading(false); };
+    }
+
     const msg = { ...next, fadeIn: true };
     setPendingChainMsgs(rest);
     setMessages((prev) => [...prev, msg]);

@@ -433,6 +433,12 @@
       "personaId": "manual",
       "overallScore": 0,
       "insight": "정치적 리스크 발생 시 대응 메시지를 사전 준비하라"
+    },
+    {
+      "timestamp": "2026-03-05T06:31:13.307Z",
+      "personaId": "manual",
+      "overallScore": 0,
+      "insight": "정치적 연결 고리를 피하고 사회적 책임을 강화하세요"
     }
   ]
 }

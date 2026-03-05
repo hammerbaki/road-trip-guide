@@ -407,9 +407,7 @@ export function ChatPanel({
                   : isClevelMode ? "exec-switcher-inactive opacity-60 hover:opacity-100" : "text-muted-foreground hover:text-foreground"
                 }
               `}
-            >
-              자동 시뮬레이션
-            </button>
+            >LLM AI</button>
             <button
               onClick={() => onChatModeChange("manual")}
               data-testid="button-chat-mode-manual"

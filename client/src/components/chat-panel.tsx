@@ -434,7 +434,7 @@ export function ChatPanel({
                     : "exec-switcher-inactive opacity-60 hover:opacity-100"
                   }
                 `}
-              >시뮬레이션 및 트레이닝</button>
+              >정무감각 AI</button>
             )}
           </div>
         </div>

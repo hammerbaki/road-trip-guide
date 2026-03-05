@@ -397,6 +397,19 @@ export function ChatPanel({
             data-testid="img-mode-logo"
           />
           <div className={`flex items-center gap-1 p-0.5 rounded-md ${isClevelMode ? "exec-switcher-bg" : "bg-muted"}`} data-testid="chat-mode-switcher">
+            {isClevelMode && (
+              <button
+                onClick={() => onChatModeChange("demo")}
+                data-testid="button-chat-mode-demo"
+                className={`
+                  px-3 py-1.5 rounded text-xs font-medium transition-all duration-200
+                  ${chatMode === "demo"
+                    ? "exec-switcher-active shadow-sm"
+                    : "exec-switcher-inactive opacity-60 hover:opacity-100"
+                  }
+                `}
+              >정무감각 AI</button>
+            )}
             <button
               onClick={() => onChatModeChange("auto")}
               data-testid="button-chat-mode-auto"
@@ -419,19 +432,6 @@ export function ChatPanel({
                 }
               `}
             >직접 질의</button>
-            {isClevelMode && (
-              <button
-                onClick={() => onChatModeChange("demo")}
-                data-testid="button-chat-mode-demo"
-                className={`
-                  px-3 py-1.5 rounded text-xs font-medium transition-all duration-200
-                  ${chatMode === "demo"
-                    ? "exec-switcher-active shadow-sm"
-                    : "exec-switcher-inactive opacity-60 hover:opacity-100"
-                  }
-                `}
-              >정무감각 AI</button>
-            )}
           </div>
         </div>
         <div className="flex items-center gap-1.5">

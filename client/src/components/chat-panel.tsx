@@ -300,7 +300,7 @@ export function ChatPanel({
                 onClick={handleMicClick}
                 disabled={(isLoading || isTyping) && !isListening}
                 data-testid="button-mic-record"
-                className="relative w-20 h-20 rounded-full flex items-center justify-center transition-all duration-300 text-white hover:bg-blue-700 shadow-lg shadow-blue-600/30 hover:scale-105 cursor-pointer bg-[#1d3558]"
+                className="relative w-20 h-20 rounded-full flex items-center justify-center transition-all duration-300 bg-blue-600 text-white hover:bg-blue-700 shadow-lg shadow-blue-600/30 hover:scale-105 cursor-pointer"
               >
                 {isListening ? (
                   <Send className="w-8 h-8" />

@@ -3,6 +3,8 @@ export function formatPlainToMarkdown(text: string): string {
     return text;
   }
 
+  text = splitInlineOrdinals(text);
+
   const lines = text.split("\n");
   const result: string[] = [];
 
@@ -66,6 +68,13 @@ export function formatPlainToMarkdown(text: string): string {
   }
 
   return result.join("\n");
+}
+
+function splitInlineOrdinals(text: string): string {
+  const ordinals = "첫째|둘째|셋째|넷째|다섯째|여섯째|일곱째|여덟째|아홉째|열째|첫 번째|두 번째|세 번째|네 번째|다섯 번째|여섯 번째";
+  const pattern = new RegExp(`(?<=.)[\\s,.]+(?=(${ordinals})[,.]?\\s)`, "g");
+  text = text.replace(pattern, "\n");
+  return text;
 }
 
 function isBulletLine(line: string): boolean {

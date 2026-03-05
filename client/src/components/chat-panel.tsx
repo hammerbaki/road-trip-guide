@@ -7,6 +7,7 @@ import { useTypewriter } from "@/hooks/use-typewriter";
 import { useSpeechRecognition } from "@/hooks/use-speech-recognition";
 import { cleanMarkdown } from "@/lib/text-cleaner";
 import { renderSimpleMarkdown } from "@/lib/render-markdown";
+import { formatPlainToMarkdown } from "@/lib/format-plain-to-markdown";
 import brandLogo from "@assets/blackyak_trimmed.png";
 import kleannaraLogo from "@assets/kleannara_logo_trimmed.png";
 import kaimLogo from "@assets/image_1771836807892.png";
@@ -258,10 +259,11 @@ export function ChatPanel({
     }
 
     const fadeClass = msg.fadeIn ? "animate-in fade-in duration-300" : "";
+    const displayContent = msg.role === "atlas" ? formatPlainToMarkdown(msg.content) : msg.content;
 
     return (
       <div className={`${bubbleClass} ${fadeClass}`}>
-        <div className="whitespace-pre-wrap break-words [word-break:keep-all]">{renderSimpleMarkdown(msg.content)}</div>
+        <div className="whitespace-pre-wrap break-words [word-break:keep-all]">{renderSimpleMarkdown(displayContent)}</div>
       </div>
     );
   };

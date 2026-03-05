@@ -420,7 +420,7 @@ export function ChatPanel({
                   : isClevelMode ? "exec-switcher-inactive opacity-60 hover:opacity-100" : "text-muted-foreground hover:text-foreground"
                 }
               `}
-            >LLM AI</button>
+            >AI 에이전트 훈련실</button>
             <button
               onClick={() => onChatModeChange("manual")}
               data-testid="button-chat-mode-manual"

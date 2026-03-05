@@ -310,7 +310,6 @@ export function EvaluationDashboard({
             {isEvaluating ? "분석 중..." : "전략 분석"}
           </button>
         </div>
-
         <ScrollArea className="flex-1 px-4 pb-4">
           {hasClevelInsight ? (
             <div className="space-y-4 pt-3" data-testid="clevel-insight-report" data-print-area>
@@ -322,9 +321,7 @@ export function EvaluationDashboard({
               </div>
 
               <div className="exec-briefing-hero" data-testid="section-briefing">
-                <div className="exec-section-label">
-                  전략 참모의 핵심 브리핑
-                </div>
+                <div className="exec-section-label">비서실의 핵심 브리핑</div>
                 <p className="exec-text-body text-[15px] leading-[1.85] break-words [word-break:keep-all]">
                   {clevelBriefingText}
                 </p>
@@ -477,7 +474,6 @@ export function EvaluationDashboard({
             </div>
           )}
         </ScrollArea>
-
       </div>
     );
   }

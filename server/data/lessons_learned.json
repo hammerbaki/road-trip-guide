@@ -403,6 +403,12 @@
       "personaId": "clevel-2",
       "overallScore": 0,
       "insight": "소비자 피드백을 적극 반영하여 신속한 개선이 필요합니다."
+    },
+    {
+      "timestamp": "2026-03-05T05:36:20.328Z",
+      "personaId": "manual",
+      "overallScore": 0,
+      "insight": "정치적 리스크 대응 메시지를 사전 준비하세요."
     }
   ]
 }

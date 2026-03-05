@@ -673,7 +673,7 @@ export function EvaluationDashboard({
 
               <div data-testid="deploy-section">
                 <Button
-                  className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold h-11 text-sm gap-2"
+                  className="w-full bg-[#1d3558] hover:bg-blue-700 text-white font-semibold h-11 text-sm gap-2"
                   onClick={openDeployModal}
                   data-testid="button-deploy"
                 >

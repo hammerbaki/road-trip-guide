@@ -220,8 +220,8 @@ export function ChatPanel({
   const getEmptyStateContent = () => {
     if (chatMode === "demo") {
       return {
-        title: "시연 모드",
-        description: "미리 준비된 대화 시나리오를 재생합니다. 아래 시연 시작 버튼을 클릭하세요.",
+        title: "시뮬레이션 및 트레이닝",
+        description: "대화 시나리오를 재생합니다. 아래 시작 버튼을 클릭하세요.",
       };
     }
     if (chatMode === "manual") {
@@ -564,7 +564,7 @@ export function ChatPanel({
                   ) : (
                     <Play className="w-3.5 h-3.5" />
                   )}
-                  시연 시작
+                  시작
                 </button>
               ) : !demoFinished ? (
                 <button
@@ -583,7 +583,7 @@ export function ChatPanel({
                   {isAgentSpeaking ? "재생 중" : "다음"}
                 </button>
               ) : (
-                <span className="text-[12px] exec-text-muted">시연 완료</span>
+                <span className="text-[12px] exec-text-muted">완료</span>
               )}
             </div>
           </div>

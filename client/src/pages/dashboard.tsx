@@ -75,6 +75,7 @@ export default function Dashboard() {
       audio.onloadedmetadata = null;
       audio.ondurationchange = null;
       audio.src = "";
+      audio.load();
     }
     revokeCurrentBlob();
     blobQueueRef.current.forEach(u => URL.revokeObjectURL(u));
@@ -138,6 +139,7 @@ export default function Dashboard() {
         audio.ondurationchange = null;
         audio.pause();
         audio.src = "";
+        audio.load();
         audioResolveRef.current = null;
         setIsAudioPlaying(false);
       };
@@ -300,6 +302,7 @@ export default function Dashboard() {
       audio.play().then(() => {
         audio.pause();
         audio.src = "";
+        audio.load();
         (audio as any)._unlocked = true;
       }).catch(() => {});
     }

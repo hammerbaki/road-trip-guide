@@ -233,6 +233,12 @@
       "personaId": "career-3",
       "overallScore": 78,
       "insight": "고객의 디지털 역량 향상을 위한 단계별 학습 계획을 논의하세요."
+    },
+    {
+      "timestamp": "2026-03-06T04:25:52.283Z",
+      "personaId": "career-4",
+      "overallScore": 78,
+      "insight": "저항에 대한 질문을 더 깊이 탐색해 보세요."
     }
   ],
   "clevel": [

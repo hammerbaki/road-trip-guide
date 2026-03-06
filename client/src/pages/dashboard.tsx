@@ -70,11 +70,10 @@ export default function Dashboard() {
     const audio = persistentAudioRef.current;
     if (audio) {
       audio.pause();
-      audio.currentTime = 0;
       audio.onended = null;
       audio.onerror = null;
-      audio.onloadedmetadata = null;
-      audio.ondurationchange = null;
+      audio.removeAttribute("src");
+      audio.load();
     }
     revokeCurrentBlob();
     blobQueueRef.current.forEach(u => URL.revokeObjectURL(u));
@@ -134,10 +133,6 @@ export default function Dashboard() {
         revokeCurrentBlob();
         audio.onended = null;
         audio.onerror = null;
-        audio.onloadedmetadata = null;
-        audio.ondurationchange = null;
-        audio.pause();
-        audio.currentTime = 0;
         audioResolveRef.current = null;
         setIsAudioPlaying(false);
       };
@@ -184,12 +179,10 @@ export default function Dashboard() {
 
           let settled = false;
           let safetyTimer: ReturnType<typeof setTimeout> | null = null;
-          let durationTimer: ReturnType<typeof setTimeout> | null = null;
           const settle = () => {
             if (settled) return;
             settled = true;
             if (safetyTimer) clearTimeout(safetyTimer);
-            if (durationTimer) clearTimeout(durationTimer);
             revokeCurrentBlob();
             resolvePlay();
           };
@@ -204,26 +197,6 @@ export default function Dashboard() {
           currentBlobUrlRef.current = blobUrl;
           audio.onended = settle;
           audio.onerror = settle;
-
-          const startDurationFallback = () => {
-            const dur = audio.duration;
-            if (dur && isFinite(dur) && dur > 0) {
-              const fallbackMs = (dur * 1000) + 500;
-              durationTimer = setTimeout(() => {
-                if (!settled) {
-                  console.warn("[TTS] iOS duration fallback — forcing settle after", fallbackMs, "ms");
-                  try { audio.pause(); } catch {}
-                  settle();
-                }
-              }, fallbackMs);
-            }
-          };
-
-          audio.onloadedmetadata = () => startDurationFallback();
-          audio.ondurationchange = () => {
-            if (!durationTimer) startDurationFallback();
-          };
-
           audio.src = blobUrl;
           audio.play().catch(() => settle());
         });
@@ -295,11 +268,15 @@ export default function Dashboard() {
 
   const unlockAudio = useCallback(() => {
     const audio = getPersistentAudio();
-    audio.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
-    audio.play().then(() => {
-      audio.pause();
-      audio.currentTime = 0;
-    }).catch(() => {});
+    if (!(audio as any)._unlocked) {
+      audio.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
+      audio.play().then(() => {
+        audio.pause();
+        audio.removeAttribute("src");
+        audio.load();
+        (audio as any)._unlocked = true;
+      }).catch(() => {});
+    }
   }, [getPersistentAudio]);
 
   const handleVoiceModeChange = useCallback((newMode: VoiceMode) => {
@@ -881,7 +858,6 @@ export default function Dashboard() {
               onTypingComplete={handleTypingComplete}
               onVoiceModeChange={handleVoiceModeChange}
               onStopAudio={stopAudio}
-              onUnlockAudio={unlockAudio}
               isAudioPaused={isAudioPaused}
               onPauseAudio={pauseAudio}
               onResumeAudio={resumeAudio}

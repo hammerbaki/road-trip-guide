@@ -100,7 +100,6 @@ interface ChatPanelProps {
   onTypingComplete: (messageId: string) => void;
   onVoiceModeChange: (mode: VoiceMode) => void;
   onStopAudio: () => void;
-  onUnlockAudio?: () => void;
   isAudioPaused?: boolean;
   onPauseAudio?: () => void;
   onResumeAudio?: () => void;
@@ -111,7 +110,7 @@ interface ChatPanelProps {
 
 export function ChatPanel({
   mode, brand, chatMode, persona, personaId, messages, isLoading, isTyping, isAudioPlaying, typingMessageId,
-  viewingSession, voiceMode, onChatModeChange, onPersonaChange, onStartSimulation, onNextTurn, onSendManualMessage, onReset, onTypingComplete, onVoiceModeChange, onStopAudio, onUnlockAudio,
+  viewingSession, voiceMode, onChatModeChange, onPersonaChange, onStartSimulation, onNextTurn, onSendManualMessage, onReset, onTypingComplete, onVoiceModeChange, onStopAudio,
   isAudioPaused, onPauseAudio, onResumeAudio,
   pendingPrompt, onPendingPromptConsumed, micDisabled,
 }: ChatPanelProps) {
@@ -204,7 +203,6 @@ export function ChatPanel({
     }
     if (micDisabled) return;
     if (isLoading || isTyping) return;
-    onUnlockAudio?.();
     if (isAudioPlaying) {
       onStopAudio();
     }

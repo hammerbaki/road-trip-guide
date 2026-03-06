@@ -72,8 +72,9 @@ export default function Dashboard() {
       audio.pause();
       audio.onended = null;
       audio.onerror = null;
-      audio.removeAttribute("src");
-      audio.load();
+      audio.onloadedmetadata = null;
+      audio.ondurationchange = null;
+      audio.src = "";
     }
     revokeCurrentBlob();
     blobQueueRef.current.forEach(u => URL.revokeObjectURL(u));
@@ -133,6 +134,10 @@ export default function Dashboard() {
         revokeCurrentBlob();
         audio.onended = null;
         audio.onerror = null;
+        audio.onloadedmetadata = null;
+        audio.ondurationchange = null;
+        audio.pause();
+        audio.src = "";
         audioResolveRef.current = null;
         setIsAudioPlaying(false);
       };
@@ -294,8 +299,7 @@ export default function Dashboard() {
       audio.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
       audio.play().then(() => {
         audio.pause();
-        audio.removeAttribute("src");
-        audio.load();
+        audio.src = "";
         (audio as any)._unlocked = true;
       }).catch(() => {});
     }

@@ -73,7 +73,7 @@ export function useSpeechRecognition(
     }
   }, [cleanup]);
 
-  const startListening = useCallback(() => {
+  const startListening = useCallback(async () => {
     if (!SpeechRecognition) {
       setError("이 브라우저에서 음성 인식을 지원하지 않습니다.");
       return;
@@ -95,6 +95,15 @@ export function useSpeechRecognition(
     sessionFinalsRef.current = "";
     interimRef.current = "";
     stoppedByUserRef.current = false;
+
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach(track => track.stop());
+      } catch (err) {
+        console.warn("[SpeechRecognition] 마이크 세션 전환 실패:", err);
+      }
+    }
 
     const recognition = new SpeechRecognition();
     recognition.lang = lang;

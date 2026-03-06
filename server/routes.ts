@@ -10,20 +10,44 @@ import { storage } from "./storage";
 import { synthesizeSpeech, synthesizeSpeechStream, getVoiceIdForRole } from "./tts/elevenlabs";
 import { getLatestLessons } from "./memory/lessons-store";
 
-function getAtlasGreeting(mode: AgentMode, brand: BrandType): string {
-  if (mode === "brand") {
-    if (brand === "kaim") {
-      return "안녕하세요. 대한내과학회 AI 건강 상담 도우미입니다. 건강 관련 궁금하신 점이 있으시면 편하게 말씀해 주세요. 다만 정확한 진단과 치료는 반드시 내과 전문의 진료를 통해 받으시길 권장드립니다.";
+async function generateDynamicGreeting(mode: AgentMode, brand: BrandType): Promise<string> {
+  const greetingInstruction = "첫 인사를 건네세요. 자신의 역할을 간단히 소개하고, 상대방이 어떤 도움을 받을 수 있는지 자연스럽게 안내해 주세요.";
+
+  try {
+    if (mode === "brand") {
+      return await getBrandAtlasResponse({
+        brand,
+        personaId: "greeting",
+        message: greetingInstruction,
+        conversationHistory: [],
+      });
+    } else if (mode === "clevel") {
+      return await getCLevelAtlasResponse({
+        personaId: "greeting",
+        message: greetingInstruction,
+        conversationHistory: [],
+      });
+    } else {
+      return await getCareerAtlasResponse({
+        personaId: "greeting",
+        message: greetingInstruction,
+        conversationHistory: [],
+      });
     }
-    if (brand === "kleannara") {
-      return "안녕하세요! 깨끗한나라 AI 상담사입니다. 고객님의 건강하고 깨끗한 일상을 위해 어떤 점을 도와드릴까요?";
+  } catch (error: any) {
+    console.warn("[Greeting] Dynamic greeting failed, using fallback:", error.message);
+    if (mode === "brand") {
+      return brand === "kaim"
+        ? "안녕하세요. AI 건강 상담 도우미입니다. 궁금하신 점이 있으시면 편하게 말씀해 주세요."
+        : brand === "kleannara"
+        ? "안녕하세요! 깨끗한나라 AI 상담사입니다. 어떤 점을 도와드릴까요?"
+        : "안녕하세요! 블랙야크 AI 브랜드 매니저입니다. 오늘 어떤 제품을 찾아오셨나요?";
     }
-    return "안녕하세요! 블랙야크 AI 브랜드 매니저입니다. 등산복 사이즈부터 단체복 문의까지, 오늘 어떤 제품을 찾아오셨나요?";
+    if (mode === "clevel") {
+      return "안녕하세요. AI 전략 참모입니다. 어떤 사안에 대해 보고드릴까요?";
+    }
+    return "안녕하세요. AI 커리어 상담사입니다. 커리어 고민에 대해 편하게 말씀해 주세요.";
   }
-  if (mode === "clevel") {
-    return "안녕하세요. 깨끗한나라 AI 전략 참모입니다. 정부 정책, 기업 경영 전략, AI 전환 등 어떤 사안에 대해 보고드릴까요?";
-  }
-  return "안녕하세요. 케이잡스 AI 커리어 상담사입니다. 현재 겪고 계신 커리어 고민이나 이직에 대해 편하게 말씀해 주세요.";
 }
 
 export async function registerRoutes(
@@ -44,8 +68,8 @@ export async function registerRoutes(
       console.log("[ChatTurn] Starting turn - mode:", mode, "brand:", effectiveBrand, "persona:", personaId, "history:", conversationHistory.length, "messages", "user_message:", user_message ? "present" : "none");
 
       if (conversationHistory.length === 0) {
-        const greeting = getAtlasGreeting(mode, effectiveBrand);
-        console.log("[ChatTurn] First turn - returning atlas greeting only:", greeting.substring(0, 80));
+        const greeting = await generateDynamicGreeting(mode, effectiveBrand);
+        console.log("[ChatTurn] First turn - returning dynamic greeting:", greeting.substring(0, 80));
         return res.json({
           client_message: null,
           atlas_message: greeting,

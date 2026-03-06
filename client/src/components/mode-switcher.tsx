@@ -29,7 +29,30 @@ export function ModeSwitcher({ mode, onModeChange }: ModeSwitcherProps) {
       className={`flex items-center gap-1 p-1 rounded-lg ${isClevelActive ? "exec-mode-bg" : "bg-muted"}`}
       data-testid="mode-switcher"
     >
-      {/* temporarily hidden: 커리어 아틀라스, 브랜드 아틀라스 */}
+      <button
+        onClick={() => onModeChange("brand")}
+        data-testid="button-mode-brand"
+        className={baseBtn("brand")}
+      >
+        <div className="flex flex-col items-start text-left min-w-0">
+          <span className="text-xs sm:text-sm font-bold leading-tight whitespace-nowrap">브랜드 아틀라스</span>
+          <span className={`text-[9px] sm:text-[10px] leading-tight mt-0.5 whitespace-nowrap ${isClevelActive ? "opacity-60" : mode === "brand" ? "text-muted-foreground" : "text-muted-foreground/70"}`}>
+            멀티 브랜드 AI 세일즈/CS
+          </span>
+        </div>
+      </button>
+      <button
+        onClick={() => onModeChange("career")}
+        data-testid="button-mode-career"
+        className={baseBtn("career")}
+      >
+        <div className="flex flex-col items-start text-left min-w-0">
+          <span className="text-xs sm:text-sm font-bold leading-tight whitespace-nowrap">커리어 아틀라스</span>
+          <span className={`text-[9px] sm:text-[10px] leading-tight mt-0.5 whitespace-nowrap ${isClevelActive ? "opacity-60" : mode === "career" ? "text-muted-foreground" : "text-muted-foreground/70"}`}>
+            AI 커리어/심리 상담사
+          </span>
+        </div>
+      </button>
       <button
         onClick={() => onModeChange("clevel")}
         data-testid="button-mode-clevel"

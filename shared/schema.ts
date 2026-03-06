@@ -49,7 +49,7 @@ export interface EvaluationResult {
   briefingScript?: string;
 }
 
-export type ChatMode = "auto" | "manual" | "demo";
+export type ChatMode = "auto" | "manual";
 
 export const sessions = pgTable("sessions", {
   id: serial("id").primaryKey(),
@@ -143,7 +143,7 @@ export const evaluateSessionSchema = z.object({
     .optional()
     .default("blackyak"),
   personaId: z.string().optional().default("manual"),
-  chatMode: z.enum(["auto", "manual", "demo"]).optional(),
+  chatMode: z.enum(["auto", "manual"]).optional(),
   conversationHistory: z.array(
     z.object({
       role: z.enum(["client", "atlas"]),

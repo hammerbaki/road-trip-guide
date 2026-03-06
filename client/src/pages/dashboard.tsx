@@ -9,12 +9,10 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { apiRequest } from "@/lib/queryClient";
 import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import demoScript from "@/data/demo-script.json";
-
 export default function Dashboard() {
   const [mode, setMode] = useState<AgentMode>("clevel");
   const [brand, setBrand] = useState<BrandType>("blackyak");
-  const [chatMode, setChatMode] = useState<ChatMode>("demo");
+  const [chatMode, setChatMode] = useState<ChatMode>("auto");
   const [personaId, setPersonaId] = useState<string | null>("clevel-2");
   const [messages, setMessages] = useState<SimMessage[]>([]);
   const [evaluation, setEvaluation] = useState<EvaluationResult | null>(null);
@@ -30,8 +28,6 @@ export default function Dashboard() {
   const { toast } = useToast();
 
   const [isEvaluationDone, setIsEvaluationDone] = useState(false);
-  const [demoIndex, setDemoIndex] = useState(0);
-  const [demoFinished, setDemoFinished] = useState(false);
 
   const [voiceMode, setVoiceMode] = useState<VoiceMode>(() => {
     try {
@@ -341,8 +337,6 @@ export default function Dashboard() {
     setPendingChainMsgs([]);
     setSessionId(null);
     setViewingSession(null);
-    setDemoIndex(0);
-    setDemoFinished(false);
     greetingFetchedRef.current = false;
   }, [stopAudio]);
 
@@ -694,76 +688,6 @@ export default function Dashboard() {
     }
   }, [mode, brand, messages, isLoading, isTyping, sessionId, personaId, saveSession, toast, stopAudio, maybePlayTTS, resolveTTSRole, unlockAudio]);
 
-  const handleStartDemo = useCallback(() => {
-    unlockAudio();
-    stopAudio();
-    setDemoIndex(0);
-    setDemoFinished(false);
-
-    const first = demoScript[0];
-    if (!first) return;
-
-    const now = Date.now();
-    const msg: SimMessage = {
-      id: `${now}-${first.role}`,
-      role: first.role as "atlas" | "client",
-      content: first.content,
-      timestamp: now,
-    };
-    setMessages([msg]);
-    setTypingMessageId(msg.id);
-    setIsTyping(true);
-
-    if (voiceModeRef.current === "voice") {
-      playTTS(first.content, resolveTTSRole(first.role as "atlas" | "client"));
-    }
-
-    setDemoIndex(1);
-  }, [stopAudio, playTTS, resolveTTSRole, unlockAudio]);
-
-  const handleNextDemoTurn = useCallback(() => {
-    if (demoIndex >= demoScript.length) {
-      setDemoFinished(true);
-      return;
-    }
-
-    unlockAudio();
-    stopAudio();
-
-    const entry = demoScript[demoIndex];
-    const nextEntry = demoScript[demoIndex + 1];
-
-    const now = Date.now();
-    const chainMsgs: SimMessage[] = [];
-
-    chainMsgs.push({
-      id: `${now}-${entry.role}-${demoIndex}`,
-      role: entry.role as "atlas" | "client",
-      content: entry.content,
-      timestamp: now,
-      fadeIn: true,
-    });
-
-    if (nextEntry && entry.role === "client" && nextEntry.role === "atlas") {
-      chainMsgs.push({
-        id: `${now + 1}-${nextEntry.role}-${demoIndex + 1}`,
-        role: nextEntry.role as "atlas" | "client",
-        content: nextEntry.content,
-        timestamp: now + 1,
-        fadeIn: true,
-      });
-      setDemoIndex(demoIndex + 2);
-    } else {
-      setDemoIndex(demoIndex + 1);
-    }
-
-    if (demoIndex + chainMsgs.length >= demoScript.length) {
-      setDemoFinished(true);
-    }
-
-    setPendingChainMsgs(chainMsgs);
-  }, [demoIndex, stopAudio, unlockAudio]);
-
   const handleEvaluate = useCallback(async () => {
     if (messages.length === 0) return;
 
@@ -812,7 +736,7 @@ export default function Dashboard() {
     setViewingSession(session);
     setMode(session.mode === "brand" || session.mode === "career" || session.mode === "clevel" ? session.mode : "career");
     if (session.brand === "blackyak" || session.brand === "kleannara") setBrand(session.brand);
-    setChatMode(session.chatMode === "auto" || session.chatMode === "manual" || session.chatMode === "demo" ? session.chatMode : "auto");
+    setChatMode(session.chatMode === "auto" || session.chatMode === "manual" ? session.chatMode : "auto");
     setPersonaId(session.personaId);
     setSessionId(session.id);
 
@@ -940,9 +864,6 @@ export default function Dashboard() {
               pendingPrompt={pendingPrompt}
               onPendingPromptConsumed={() => setPendingPrompt(null)}
               micDisabled={isEvaluationDone || isEvaluating}
-              onStartDemo={handleStartDemo}
-              onNextDemoTurn={handleNextDemoTurn}
-              demoFinished={demoFinished}
             />
           </div>
         </div>

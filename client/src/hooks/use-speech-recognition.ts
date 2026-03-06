@@ -57,6 +57,7 @@ export function useSpeechRecognition(
     setIsListening(false);
     setInterimTranscript("");
     if (text) {
+      console.log("[STT] 전송 완료 (수동 중지):", text);
       setFinalText(text);
       onResultRef.current?.(text);
     }
@@ -122,6 +123,7 @@ export function useSpeechRecognition(
       const text = resultRef.current.trim();
       resultRef.current = "";
       if (text) {
+        console.log("[STT] 전송 완료:", text);
         setFinalText(text);
         onResultRef.current?.(text);
       }

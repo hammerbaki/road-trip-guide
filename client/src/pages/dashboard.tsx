@@ -70,12 +70,11 @@ export default function Dashboard() {
     const audio = persistentAudioRef.current;
     if (audio) {
       audio.pause();
+      audio.currentTime = 0;
       audio.onended = null;
       audio.onerror = null;
       audio.onloadedmetadata = null;
       audio.ondurationchange = null;
-      audio.src = "";
-      audio.load();
     }
     revokeCurrentBlob();
     blobQueueRef.current.forEach(u => URL.revokeObjectURL(u));
@@ -138,8 +137,7 @@ export default function Dashboard() {
         audio.onloadedmetadata = null;
         audio.ondurationchange = null;
         audio.pause();
-        audio.src = "";
-        audio.load();
+        audio.currentTime = 0;
         audioResolveRef.current = null;
         setIsAudioPlaying(false);
       };
@@ -297,15 +295,11 @@ export default function Dashboard() {
 
   const unlockAudio = useCallback(() => {
     const audio = getPersistentAudio();
-    if (!(audio as any)._unlocked) {
-      audio.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
-      audio.play().then(() => {
-        audio.pause();
-        audio.src = "";
-        audio.load();
-        (audio as any)._unlocked = true;
-      }).catch(() => {});
-    }
+    audio.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
+    audio.play().then(() => {
+      audio.pause();
+      audio.currentTime = 0;
+    }).catch(() => {});
   }, [getPersistentAudio]);
 
   const handleVoiceModeChange = useCallback((newMode: VoiceMode) => {
@@ -887,6 +881,7 @@ export default function Dashboard() {
               onTypingComplete={handleTypingComplete}
               onVoiceModeChange={handleVoiceModeChange}
               onStopAudio={stopAudio}
+              onUnlockAudio={unlockAudio}
               isAudioPaused={isAudioPaused}
               onPauseAudio={pauseAudio}
               onResumeAudio={resumeAudio}

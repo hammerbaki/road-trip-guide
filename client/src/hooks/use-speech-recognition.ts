@@ -132,7 +132,13 @@ export function useSpeechRecognition(
     };
 
     recognition.onerror = (event: any) => {
-      if (event.error === "aborted" || event.error === "no-speech") {
+      console.warn("[SpeechRecognition] onerror:", event.error);
+      if (event.error === "no-speech") {
+        return;
+      }
+      if (event.error === "aborted") {
+        setIsListening(false);
+        if (recognitionRef.current === recognition) recognitionRef.current = null;
         return;
       }
       const errorMessages: Record<string, string> = {
@@ -142,6 +148,7 @@ export function useSpeechRecognition(
       };
       setError(errorMessages[event.error] || `음성 인식 오류: ${event.error}`);
       setIsListening(false);
+      if (recognitionRef.current === recognition) recognitionRef.current = null;
     };
 
     recognition.onend = () => {

@@ -179,10 +179,12 @@ export default function Dashboard() {
 
           let settled = false;
           let safetyTimer: ReturnType<typeof setTimeout> | null = null;
+          let durationTimer: ReturnType<typeof setTimeout> | null = null;
           const settle = () => {
             if (settled) return;
             settled = true;
             if (safetyTimer) clearTimeout(safetyTimer);
+            if (durationTimer) clearTimeout(durationTimer);
             revokeCurrentBlob();
             resolvePlay();
           };
@@ -197,6 +199,26 @@ export default function Dashboard() {
           currentBlobUrlRef.current = blobUrl;
           audio.onended = settle;
           audio.onerror = settle;
+
+          const startDurationFallback = () => {
+            const dur = audio.duration;
+            if (dur && isFinite(dur) && dur > 0) {
+              const fallbackMs = (dur * 1000) + 500;
+              durationTimer = setTimeout(() => {
+                if (!settled) {
+                  console.warn("[TTS] iOS duration fallback — forcing settle after", fallbackMs, "ms");
+                  try { audio.pause(); } catch {}
+                  settle();
+                }
+              }, fallbackMs);
+            }
+          };
+
+          audio.onloadedmetadata = () => startDurationFallback();
+          audio.ondurationchange = () => {
+            if (!durationTimer) startDurationFallback();
+          };
+
           audio.src = blobUrl;
           audio.play().catch(() => settle());
         });

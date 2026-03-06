@@ -205,8 +205,6 @@ export function ChatPanel({
     if (isLoading || isTyping) return;
     if (isAudioPlaying) {
       onStopAudio();
-      setTimeout(() => startListening(), 100);
-      return;
     }
     startListening();
   };

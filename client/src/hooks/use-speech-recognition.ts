@@ -11,17 +11,6 @@ interface UseSpeechRecognitionReturn {
   cancelListening: () => void;
 }
 
-function destroyRecognition(ref: { current: any }) {
-  if (ref.current) {
-    ref.current.onstart = null;
-    ref.current.onresult = null;
-    ref.current.onerror = null;
-    ref.current.onend = null;
-    try { ref.current.abort(); } catch {}
-    ref.current = null;
-  }
-}
-
 export function useSpeechRecognition(
   lang: string = "ko-KR",
   onResult?: (text: string) => void,
@@ -32,8 +21,7 @@ export function useSpeechRecognition(
   const [error, setError] = useState<string | null>(null);
   const recognitionRef = useRef<any>(null);
   const onResultRef = useRef(onResult);
-  const accumulatedRef = useRef("");
-  const stoppedByUserRef = useRef(false);
+  const resultRef = useRef("");
   onResultRef.current = onResult;
 
   const SpeechRecognition =
@@ -43,139 +31,121 @@ export function useSpeechRecognition(
 
   const isSupported = !!SpeechRecognition;
 
-  const cleanup = useCallback(() => {
-    destroyRecognition(recognitionRef);
-    setIsListening(false);
-    setInterimTranscript("");
+  const destroy = useCallback(() => {
+    if (recognitionRef.current) {
+      recognitionRef.current.onstart = null;
+      recognitionRef.current.onresult = null;
+      recognitionRef.current.onerror = null;
+      recognitionRef.current.onend = null;
+      try { recognitionRef.current.abort(); } catch {}
+      recognitionRef.current = null;
+    }
   }, []);
 
   const cancelListening = useCallback(() => {
-    stoppedByUserRef.current = true;
-    cleanup();
+    destroy();
+    resultRef.current = "";
+    setIsListening(false);
     setFinalText("");
-    accumulatedRef.current = "";
-  }, [cleanup]);
+    setInterimTranscript("");
+  }, [destroy]);
 
   const stopAndSend = useCallback(() => {
-    stoppedByUserRef.current = true;
-    const result = accumulatedRef.current.trim();
-    accumulatedRef.current = "";
-    cleanup();
-
-    if (result) {
-      setFinalText(result);
-      onResultRef.current?.(result);
+    destroy();
+    const text = resultRef.current.trim();
+    resultRef.current = "";
+    setIsListening(false);
+    setInterimTranscript("");
+    if (text) {
+      setFinalText(text);
+      onResultRef.current?.(text);
     }
-  }, [cleanup]);
+  }, [destroy]);
 
-  const startListening = useCallback(async () => {
+  const startListening = useCallback(() => {
     if (!SpeechRecognition) {
       setError("이 브라우저에서 음성 인식을 지원하지 않습니다.");
       return;
     }
 
-    destroyRecognition(recognitionRef);
+    destroy();
 
     setIsListening(false);
     setError(null);
     setFinalText("");
     setInterimTranscript("");
-    accumulatedRef.current = "";
-    stoppedByUserRef.current = false;
+    resultRef.current = "";
 
-    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        stream.getTracks().forEach(track => track.stop());
-      } catch (err) {
-        console.warn("[SpeechRecognition] 마이크 세션 전환 실패:", err);
+    const rec = new SpeechRecognition();
+    rec.lang = lang;
+    rec.continuous = false;
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+
+    rec.onstart = () => {
+      setIsListening(true);
+    };
+
+    rec.onresult = (event: any) => {
+      for (let i = 0; i < event.results.length; i++) {
+        if (event.results[i].isFinal) {
+          const text = event.results[i][0].transcript;
+          resultRef.current = resultRef.current
+            ? resultRef.current + " " + text
+            : text;
+          setFinalText(resultRef.current);
+        }
       }
-    }
+    };
 
-    function createAndStart() {
-      const rec = new SpeechRecognition();
-      rec.lang = lang;
-      rec.continuous = false;
-      rec.interimResults = false;
-      rec.maxAlternatives = 1;
-
-      rec.onstart = () => {
-        setIsListening(true);
-      };
-
-      rec.onresult = (event: any) => {
-        for (let i = 0; i < event.results.length; i++) {
-          const result = event.results[i];
-          if (result.isFinal) {
-            const text = result[0].transcript;
-            accumulatedRef.current = accumulatedRef.current
-              ? accumulatedRef.current + " " + text
-              : text;
-            setFinalText(accumulatedRef.current);
-          }
-        }
-      };
-
-      rec.onerror = (event: any) => {
-        console.warn("[SpeechRecognition] onerror:", event.error);
-        if (event.error === "no-speech") {
-          return;
-        }
-        if (event.error === "aborted") {
-          setIsListening(false);
-          if (recognitionRef.current === rec) recognitionRef.current = null;
-          return;
-        }
-        const errorMessages: Record<string, string> = {
-          "not-allowed": "마이크 접근이 거부되었습니다. 브라우저 설정에서 마이크를 허용해주세요.",
-          "audio-capture": "마이크를 찾을 수 없습니다.",
-          network: "네트워크 오류가 발생했습니다.",
-        };
-        setError(errorMessages[event.error] || `음성 인식 오류: ${event.error}`);
+    rec.onerror = (event: any) => {
+      console.warn("[SpeechRecognition] onerror:", event.error);
+      if (event.error === "no-speech" || event.error === "aborted") {
         setIsListening(false);
-        if (recognitionRef.current === rec) recognitionRef.current = null;
+        recognitionRef.current = null;
+        return;
+      }
+      const errorMessages: Record<string, string> = {
+        "not-allowed": "마이크 접근이 거부되었습니다. 브라우저 설정에서 마이크를 허용해주세요.",
+        "audio-capture": "마이크를 찾을 수 없습니다.",
+        network: "네트워크 오류가 발생했습니다.",
       };
+      setError(errorMessages[event.error] || `음성 인식 오류: ${event.error}`);
+      setIsListening(false);
+      recognitionRef.current = null;
+    };
 
-      rec.onend = () => {
-        if (!stoppedByUserRef.current && recognitionRef.current === rec) {
-          destroyRecognition(recognitionRef);
-          try {
-            createAndStart();
-          } catch {
-            setIsListening(false);
-            recognitionRef.current = null;
-          }
-        } else {
-          setIsListening(false);
-          if (recognitionRef.current === rec) recognitionRef.current = null;
-        }
-      };
+    rec.onend = () => {
+      recognitionRef.current = null;
+      setIsListening(false);
+      setInterimTranscript("");
+      const text = resultRef.current.trim();
+      resultRef.current = "";
+      if (text) {
+        setFinalText(text);
+        onResultRef.current?.(text);
+      }
+    };
 
-      recognitionRef.current = rec;
-      rec.start();
-    }
-
+    recognitionRef.current = rec;
     try {
-      createAndStart();
+      rec.start();
     } catch (err: any) {
       setError("음성 인식을 시작할 수 없습니다.");
       setIsListening(false);
       recognitionRef.current = null;
     }
-  }, [SpeechRecognition, lang]);
+  }, [SpeechRecognition, lang, destroy]);
 
   useEffect(() => {
     return () => {
-      stoppedByUserRef.current = true;
-      destroyRecognition(recognitionRef);
+      destroy();
     };
-  }, []);
-
-  const transcript = finalText;
+  }, [destroy]);
 
   return {
     isListening,
-    transcript,
+    transcript: finalText,
     interimTranscript,
     error,
     isSupported,

@@ -304,7 +304,7 @@ export function ChatPanel({
               <div className="w-full max-w-xs sm:max-w-sm rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 px-3 sm:px-4 py-2.5 sm:py-3" data-testid="status-recording">
                 <div className="flex items-center gap-2 justify-center">
                   <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-red-500 animate-pulse" />
-                  <span className="text-xs sm:text-sm text-red-600 dark:text-red-400 font-medium">🎤 학생의 이야기를 듣고 있습니다...</span>
+                  <span className="text-xs sm:text-sm text-red-600 dark:text-red-400 font-medium">🎤 이야기를 듣고 있습니다...</span>
                 </div>
                 <p className="text-[10px] sm:text-xs text-red-400 dark:text-red-500 text-center mt-1.5">버튼을 다시 누르면 전송됩니다</p>
               </div>

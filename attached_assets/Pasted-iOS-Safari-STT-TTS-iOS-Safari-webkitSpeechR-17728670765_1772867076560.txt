@@ -1,0 +1,57 @@
+iOS Safari 음성 대화(STT/TTS) 완전 수정 요청
+
+현재 iOS Safari에서 음성 대화 기능에 다음 문제들이 있어:
+
+브라우저 내장 webkitSpeechRecognition이 iOS에서 불안정하고 반복 호출 시 실패함
+첫 번째 음성 질의 후 두 번째부터 TTS가 재생되지 않거나 마이크가 무음으로 녹음됨
+녹음 중/변환 중 상태가 사용자에게 명확하게 표시되지 않음
+이 문제들을 해결하기 위해 아래 A, B, C 세 파트를 모두 적용해 줘.
+
+A. 서버 사이드 STT 아키텍처 전환
+브라우저 내장 webkitSpeechRecognition / SpeechRecognition을 완전히 폐기하고, 서버 사이드 STT로 전환해 줘.
+
+프론트엔드:
+
+webkitSpeechRecognition / SpeechRecognition 관련 코드를 모두 제거해.
+대신 MediaRecorder API를 사용하는 useAudioRecorder 훅을 만들어.
+navigator.mediaDevices.getUserMedia({ audio: true })로 마이크 스트림 획득
+MediaRecorder로 오디오 청크 수집 (MIME 타입: audio/webm;codecs=opus 우선, 미지원 시 audio/webm, audio/mp4 순으로 폴백)
+녹음 중지 시 Blob으로 합쳐서 FormData에 담아 /api/stt 엔드포인트로 POST 전송
+반환값: { isRecording, isTranscribing, isSupported, error, startRecording, stopAndSend, cancelRecording }
+백엔드:
+
+/api/stt POST 엔드포인트를 새로 만들어.
+multer로 오디오 파일 수신 (필드명: audio)
+MIME 타입 검증: audio/webm, audio/mp4, audio/mpeg, audio/wav, audio/ogg, audio/x-wav, application/octet-stream 허용
+OpenAI의 gpt-4o-mini-transcribe 모델(또는 사용 가능한 Whisper 모델)로 음성을 텍스트로 변환
+응답: { text: "변환된 텍스트" }
+파일 없음 → 400, 미지원 MIME → 400, 변환 실패 → 500 에러 처리
+B. iOS Safari 오디오 충돌 해결 (3가지)
+B-1. 안전한 오디오 해제 (Trust Token 유지)
+TTS 재생이 끝난 후 오디오 엘리먼트를 정리하는 모든 곳(stopAudio, TTS cleanup 함수, unlockAudio 등)에서 절대로 audio.removeAttribute("src"); audio.load();를 쓰지 마. audio.load()를 빈 소스로 호출하면 iOS Safari의 Autoplay Trust Token이 즉시 파기되어 이후 TTS가 강제 음소거돼.
+대신 audio.pause(); audio.currentTime = 0; 후, 무음 Base64 WAV("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=")를 src에 넣고 짧게 audio.play().then(() => audio.pause()).catch(() => {})로 세션을 안전하게 비워 줘. 이 방식은 stopAudio, TTS cleanup, unlockAudio 등 오디오를 다루는 모든 함수에 동일하게 적용해야 해.
+
+B-2. 마이크 스트림 Track 완전 해제
+녹음 중지(mediaRecorder.stop()) 직후에 반드시 stream.getTracks().forEach(track => track.stop());을 호출해서 iOS 하드웨어 마이크 점유를 OS에 완전 반환해. 이걸 안 하면 iOS가 스피커 출력을 차단해.
+
+B-3. 녹음 시작 전 오디오 하드웨어 전환 대기
+useAudioRecorder 훅의 startRecording 함수에서, getUserMedia() 호출 직전에 콜백(onBeforeStart)으로 stopAudio()를 먼저 실행하고, 150ms 딜레이(await new Promise(r => setTimeout(r, 150)))를 줘서 iOS가 "playback → play-and-record" 하드웨어 모드를 전환할 시간을 확보해. 만약 이 딜레이 때문에 User Gesture 유효 시간이 만료되어 getUserMedia가 NotAllowedError로 실패하면, 200ms 추가 대기 후 한 번 더 재시도하는 예외 처리를 넣어 줘.
+
+C. 녹음/변환 상태 UI 표시
+webkitSpeechRecognition에서 지원하던 실시간 텍스트 미리보기(interim transcript)가 사라졌으므로, 사용자가 시스템 상태를 명확히 인지할 수 있도록 음성 모드 UI를 다음과 같이 구성해 줘.
+
+레이아웃 순서: 마이크 버튼(위) → 상태 카드(아래)로 배치. 상태 카드를 버튼 위에 두면 모바일에서 화면 밖으로 밀려 안 보여.
+
+녹음 중 (isRecording === true):
+
+마이크 버튼: 빨간색으로 변경, 아이콘을 전송(Send) 아이콘으로 교체, 버튼 테두리에 ping/pulse 애니메이션
+버튼 아래 상태 카드: 연한 빨간 배경의 둥근 카드에 빨간 점멸 인디케이터 + "🎤 학생의 이야기를 듣고 있습니다..." 텍스트 + 하단에 작은 글씨로 "버튼을 다시 누르면 전송됩니다" 안내
+변환 중 (isTranscribing === true):
+
+마이크 버튼: 파란색으로 변경, 아이콘을 회전하는 로딩 아이콘으로 교체, cursor-wait
+버튼 아래 상태 카드: 연한 파란 배경의 둥근 카드에 회전 로딩 아이콘 + "⏳ 텍스트로 변환하고 있습니다..." 텍스트 + 하단에 "잠시만 기다려 주세요"
+대기 상태:
+
+마이크 버튼: 파란색, 마이크 아이콘
+버튼 아래: "🎤 마이크를 눌러서 말씀하세요" 텍스트
+모바일 반응형: 모든 텍스트와 버튼에 text-xs sm:text-sm, w-16 h-16 sm:w-20 sm:h-20 등 모바일/PC 분기 크기를 적용해서 모바일에서도 동일하게 잘 보이도록 해 줘.

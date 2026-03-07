@@ -4,7 +4,7 @@ import { PersonaSelector } from "@/components/persona-selector";
 import { Button } from "@/components/ui/button";
 import { Bot, User, Loader2, RotateCcw, Play, SkipForward, Send, MessageSquareText, Mic } from "lucide-react";
 import { useTypewriter } from "@/hooks/use-typewriter";
-import { useSpeechRecognition } from "@/hooks/use-speech-recognition";
+import { useAudioRecorder } from "@/hooks/use-audio-recorder";
 import { cleanMarkdown } from "@/lib/text-cleaner";
 import { renderSimpleMarkdown } from "@/lib/render-markdown";
 import { formatPlainToMarkdown } from "@/lib/format-plain-to-markdown";
@@ -132,22 +132,28 @@ export function ChatPanel({
     }
   }, [onSendManualMessage]);
 
+  const handleBeforeRecordingStart = useCallback(async () => {
+    onStopAudio();
+  }, [onStopAudio]);
+
   const {
-    isListening,
-    transcript,
-    interimTranscript,
+    isRecording,
+    isTranscribing,
     error: sttError,
     isSupported: isSttSupported,
-    startListening,
+    startRecording,
     stopAndSend,
-    cancelListening,
-  } = useSpeechRecognition("ko-KR", handleSttResult);
+    cancelRecording,
+  } = useAudioRecorder({
+    onBeforeStart: handleBeforeRecordingStart,
+    onResult: handleSttResult,
+  });
 
   useEffect(() => {
-    if (micDisabled && isListening) {
-      cancelListening();
+    if (micDisabled && isRecording) {
+      cancelRecording();
     }
-  }, [micDisabled, isListening, cancelListening]);
+  }, [micDisabled, isRecording, cancelRecording]);
 
   useEffect(() => {
     const container = messagesContainerRef.current;
@@ -197,16 +203,14 @@ export function ChatPanel({
   };
 
   const handleMicClick = () => {
-    if (isListening) {
+    if (isRecording) {
       stopAndSend();
       return;
     }
+    if (isTranscribing) return;
     if (micDisabled) return;
     if (isLoading || isTyping) return;
-    if (isAudioPlaying) {
-      onStopAudio();
-    }
-    startListening();
+    startRecording();
   };
 
   const getClientLabel = () => {
@@ -259,71 +263,77 @@ export function ChatPanel({
   const renderManualInput = () => {
     if (voiceMode === "voice" && chatMode === "manual") {
       return (
-        <div className="py-4 px-4">
-          <div className="flex flex-col items-center gap-3">
-            {isListening && transcript && (
-              <div
-                className="w-full max-w-md rounded-lg border bg-muted/50 px-4 py-3 text-sm leading-relaxed min-h-[2.5rem] max-h-[6rem] overflow-y-auto"
-                data-testid="stt-interim-text"
-              >
-                <p className="whitespace-pre-wrap">
-                  {(() => {
-                    const finalPart = interimTranscript && transcript.endsWith(interimTranscript)
-                      ? transcript.slice(0, transcript.length - interimTranscript.length).trim()
-                      : transcript;
-                    return (
-                      <>
-                        <span className="text-foreground">{finalPart}</span>
-                        {interimTranscript && (
-                          <span className="text-muted-foreground/70 italic"> {interimTranscript}</span>
-                        )}
-                      </>
-                    );
-                  })()}
-                  <span className="inline-block w-0.5 h-4 bg-red-500 animate-pulse ml-0.5 align-text-bottom" />
-                </p>
-              </div>
-            )}
+        <div className="py-3 sm:py-4 px-3 sm:px-4">
+          <div className="flex flex-col items-center gap-2 sm:gap-3">
             <div className="flex items-center gap-4">
               <button
                 onClick={handleMicClick}
-                disabled={isLoading && !isListening}
+                disabled={(isLoading && !isRecording) || isTranscribing}
                 data-testid="button-mic-record"
-                className="relative w-20 h-20 rounded-full flex items-center justify-center transition-all duration-300 bg-blue-600 text-white hover:bg-blue-700 shadow-lg shadow-blue-600/30 hover:scale-105 cursor-pointer"
+                className={`
+                  relative w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center transition-all duration-300
+                  shadow-lg hover:scale-105
+                  ${isRecording
+                    ? "bg-red-500 text-white hover:bg-red-600 shadow-red-500/30 cursor-pointer"
+                    : isTranscribing
+                    ? "bg-blue-500 text-white shadow-blue-500/30 cursor-wait"
+                    : "bg-blue-600 text-white hover:bg-blue-700 shadow-blue-600/30 cursor-pointer"
+                  }
+                `}
               >
-                {isListening ? (
-                  <Send className="w-8 h-8" />
+                {isRecording ? (
+                  <Send className="w-6 h-6 sm:w-8 sm:h-8" />
+                ) : isTranscribing ? (
+                  <Loader2 className="w-6 h-6 sm:w-8 sm:h-8 animate-spin" />
                 ) : (
-                  <Mic className="w-8 h-8" />
+                  <Mic className="w-6 h-6 sm:w-8 sm:h-8" />
                 )}
-                {isListening && (
+                {isRecording && (
                   <>
                     <span className="absolute inset-0 rounded-full border-2 border-red-400 animate-ping opacity-40" />
                     <span className="absolute inset-[-6px] rounded-full border-2 border-red-300 animate-pulse opacity-30" />
                   </>
                 )}
-                {isAgentSpeaking && !isListening && (
+                {isAgentSpeaking && !isRecording && !isTranscribing && (
                   <span className="absolute inset-[-4px] rounded-full border-2 border-amber-400 animate-pulse opacity-40" />
                 )}
               </button>
             </div>
-            <div className="text-center min-h-[1.5rem]">
-              {isListening ? (
-                <span className="text-sm text-red-500 font-medium" data-testid="stt-listening-indicator">
-                  녹음 중... (다시 누르면 전송)
-                </span>
-              ) : isAgentSpeaking ? (
-                <span className="text-sm text-amber-500 font-medium" data-testid="text-agent-speaking">
+
+            {isRecording ? (
+              <div className="w-full max-w-xs sm:max-w-sm rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 px-3 sm:px-4 py-2.5 sm:py-3" data-testid="status-recording">
+                <div className="flex items-center gap-2 justify-center">
+                  <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-red-500 animate-pulse" />
+                  <span className="text-xs sm:text-sm text-red-600 dark:text-red-400 font-medium">🎤 학생의 이야기를 듣고 있습니다...</span>
+                </div>
+                <p className="text-[10px] sm:text-xs text-red-400 dark:text-red-500 text-center mt-1.5">버튼을 다시 누르면 전송됩니다</p>
+              </div>
+            ) : isTranscribing ? (
+              <div className="w-full max-w-xs sm:max-w-sm rounded-xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 px-3 sm:px-4 py-2.5 sm:py-3" data-testid="status-transcribing">
+                <div className="flex items-center gap-2 justify-center">
+                  <Loader2 className="w-3 h-3 sm:w-4 sm:h-4 text-blue-500 animate-spin" />
+                  <span className="text-xs sm:text-sm text-blue-600 dark:text-blue-400 font-medium">⏳ 텍스트로 변환하고 있습니다...</span>
+                </div>
+                <p className="text-[10px] sm:text-xs text-blue-400 dark:text-blue-500 text-center mt-1.5">잠시만 기다려 주세요</p>
+              </div>
+            ) : isAgentSpeaking ? (
+              <div className="text-center">
+                <span className="text-xs sm:text-sm text-amber-500 font-medium" data-testid="text-agent-speaking">
                   상담사가 말하는 중... (눌러서 끊기)
                 </span>
-              ) : (isLoading || isTyping) ? (
-                <span className="text-sm text-muted-foreground">응답 대기 중...</span>
-              ) : (
-                <span className="text-sm text-muted-foreground">🎤 마이크를 눌러서 말씀하세요</span>
-              )}
-            </div>
+              </div>
+            ) : (isLoading || isTyping) ? (
+              <div className="text-center">
+                <span className="text-xs sm:text-sm text-muted-foreground">응답 대기 중...</span>
+              </div>
+            ) : (
+              <div className="text-center">
+                <span className="text-xs sm:text-sm text-muted-foreground">🎤 마이크를 눌러서 말씀하세요</span>
+              </div>
+            )}
+
             {sttError && (
-              <p className="text-xs text-destructive text-center max-w-[280px]" data-testid="text-stt-error">
+              <p className="text-[10px] sm:text-xs text-destructive text-center max-w-[280px]" data-testid="text-stt-error">
                 {sttError}
               </p>
             )}

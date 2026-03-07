@@ -1,5 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+import multer from "multer";
+import OpenAI from "openai";
 import { chatTurnSchema, evaluateSessionSchema, createSessionSchema, updateMessagesSchema, evaluationResultSchema, type AgentMode, type BrandType } from "../shared/schema";
 import { getClientAgentResponse } from "./agents/client-agent";
 import { getBrandAtlasResponse, getBrandAgentContext } from "./agents/brand-agent";
@@ -9,6 +11,16 @@ import { evaluateSession } from "./agents/evaluator";
 import { storage } from "./storage";
 import { synthesizeSpeech, synthesizeSpeechStream, getVoiceIdForRole } from "./tts/elevenlabs";
 import { getLatestLessons } from "./memory/lessons-store";
+
+const sttUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 25 * 1024 * 1024 } });
+const sttOpenai = new OpenAI({
+  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
+  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+});
+const ALLOWED_STT_MIMES = new Set([
+  "audio/webm", "audio/mp4", "audio/mpeg", "audio/wav",
+  "audio/ogg", "audio/x-wav", "application/octet-stream",
+]);
 
 async function generateDynamicGreeting(mode: AgentMode, brand: BrandType): Promise<string> {
   const greetingInstruction = "첫 인사를 건네세요. 자신의 역할을 간단히 소개하고, 상대방이 어떤 도움을 받을 수 있는지 자연스럽게 안내해 주세요.";
@@ -222,6 +234,51 @@ export async function registerRoutes(
         return res.status(500).json({ message: error.message || "TTS streaming failed" });
       }
       res.end();
+    }
+  });
+
+  app.post("/api/stt", sttUpload.single("audio"), async (req, res) => {
+    try {
+      const file = (req as any).file;
+      if (!file || !file.buffer || file.buffer.length === 0) {
+        return res.status(400).json({ message: "오디오 파일이 없습니다." });
+      }
+
+      const mime = (file.mimetype || "").split(";")[0].trim();
+      if (!ALLOWED_STT_MIMES.has(mime)) {
+        return res.status(400).json({ message: `지원하지 않는 오디오 형식입니다: ${mime}` });
+      }
+
+      const ext = mime.includes("mp4") ? "mp4" : mime.includes("wav") || mime.includes("x-wav") ? "wav" : mime.includes("ogg") ? "ogg" : mime.includes("mpeg") ? "mp3" : "webm";
+      const audioFile = new File([file.buffer], `recording.${ext}`, { type: mime });
+
+      const transcription = await sttOpenai.audio.transcriptions.create({
+        model: "gpt-4o-mini-transcribe",
+        file: audioFile,
+        language: "ko",
+      });
+
+      return res.json({ text: transcription.text || "" });
+    } catch (error: any) {
+      console.error("[STT] Error:", error.message || error);
+      if (error.message?.includes("model") || error.code === "model_not_found") {
+        try {
+          const file = (req as any).file;
+          const mime = (file.mimetype || "").split(";")[0].trim();
+          const ext = mime.includes("mp4") ? "mp4" : "webm";
+          const audioFile = new File([file.buffer], `recording.${ext}`, { type: mime });
+          const transcription = await sttOpenai.audio.transcriptions.create({
+            model: "whisper-1",
+            file: audioFile,
+            language: "ko",
+          });
+          return res.json({ text: transcription.text || "" });
+        } catch (fallbackErr: any) {
+          console.error("[STT] Whisper fallback error:", fallbackErr.message);
+          return res.status(500).json({ message: "음성 변환에 실패했습니다." });
+        }
+      }
+      return res.status(500).json({ message: error.message || "음성 변환에 실패했습니다." });
     }
   });
 

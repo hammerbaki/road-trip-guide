@@ -15,7 +15,7 @@ The Atlas Simulator utilizes a **React + Vite + TailwindCSS + Shadcn UI** fronte
 - **Database**: PostgreSQL (Neon-backed) with Drizzle ORM is used for persistent storage of conversation history and session data.
 - **UI/UX**:
     - **Animations**: Typewriter effect for initial greetings (8ms/3-char chunks, click-to-skip) and fade-in animations for subsequent messages enhance user engagement.
-    - **Voice Integration**: ElevenLabs TTS provides role-based voice separation (e.g., Atlas, Client, CEO) for an immersive audio experience. Browser-based Speech-to-Text (webkitSpeechRecognition) enables voice input, featuring a toggle-to-talk UX with interim text display and automatic restart for continuous listening.
+    - **Voice Integration**: ElevenLabs TTS provides role-based voice separation (e.g., Atlas, Client, CEO) for an immersive audio experience. Server-side STT via OpenAI `gpt-4o-mini-transcribe` (fallback: `whisper-1`) replaces browser-based webkitSpeechRecognition — frontend records via MediaRecorder API (`useAudioRecorder` hook in `client/src/hooks/use-audio-recorder.ts`), sends audio blob to `/api/stt` endpoint (`server/routes.ts`), which uses multer + OpenAI transcription. iOS Safari audio fixes: all audio cleanup uses `audio.pause(); audio.currentTime=0; audio.src=SILENT_WAV` pattern (never `removeAttribute("src"); audio.load()`) to preserve Autoplay Trust Token. Mic stream tracks are fully released after recording stops.
     - **Multi-Brand Support**: A brand selector dynamically adjusts agent personas and knowledge bases for Brand Atlas.
 - **Agent Design**:
     - **Brand Atlas**: Supports BlackYak and KleanNara with brand-specific knowledge bases.

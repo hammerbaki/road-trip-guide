@@ -62,6 +62,15 @@ export default function Dashboard() {
     }
   }, []);
 
+  const SILENT_WAV = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
+
+  const safeAudioReset = useCallback((audio: HTMLAudioElement) => {
+    audio.pause();
+    audio.currentTime = 0;
+    audio.src = SILENT_WAV;
+    audio.play().then(() => audio.pause()).catch(() => {});
+  }, []);
+
   const stopAudio = useCallback(() => {
     if (ttsAbortRef.current) {
       try { ttsAbortRef.current.abort(new DOMException("user_stop", "AbortError")); } catch {}
@@ -69,11 +78,9 @@ export default function Dashboard() {
     }
     const audio = persistentAudioRef.current;
     if (audio) {
-      audio.pause();
       audio.onended = null;
       audio.onerror = null;
-      audio.removeAttribute("src");
-      audio.load();
+      safeAudioReset(audio);
     }
     revokeCurrentBlob();
     blobQueueRef.current.forEach(u => URL.revokeObjectURL(u));
@@ -84,7 +91,7 @@ export default function Dashboard() {
     }
     setIsAudioPlaying(false);
     setIsAudioPaused(false);
-  }, [revokeCurrentBlob]);
+  }, [revokeCurrentBlob, safeAudioReset]);
 
   const pauseAudio = useCallback(() => {
     const audio = persistentAudioRef.current;
@@ -133,6 +140,10 @@ export default function Dashboard() {
         revokeCurrentBlob();
         audio.onended = null;
         audio.onerror = null;
+        audio.pause();
+        audio.currentTime = 0;
+        audio.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
+        audio.play().then(() => audio.pause()).catch(() => {});
         audioResolveRef.current = null;
         setIsAudioPlaying(false);
       };
@@ -269,11 +280,9 @@ export default function Dashboard() {
   const unlockAudio = useCallback(() => {
     const audio = getPersistentAudio();
     if (!(audio as any)._unlocked) {
-      audio.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
+      audio.src = SILENT_WAV;
       audio.play().then(() => {
         audio.pause();
-        audio.removeAttribute("src");
-        audio.load();
         (audio as any)._unlocked = true;
       }).catch(() => {});
     }

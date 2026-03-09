@@ -15,6 +15,11 @@ import careerLogo from "@assets/image_1771809784332.png";
 
 export type VoiceMode = "text" | "voice";
 
+export interface SuggestChipData {
+  label: string;
+  cardId: string;
+}
+
 export interface SimMessage {
   id: string;
   role: "client" | "atlas";
@@ -23,6 +28,7 @@ export interface SimMessage {
   fadeIn?: boolean;
   audioLoading?: boolean;
   audioReady?: boolean;
+  suggestChips?: SuggestChipData[];
 }
 
 function BouncingDots({ label }: { label: string }) {
@@ -107,13 +113,14 @@ interface ChatPanelProps {
   onPendingPromptConsumed?: () => void;
   micDisabled?: boolean;
   activeCard?: string;
+  onSelectCard?: (cardId: string) => void;
 }
 
 export function ChatPanel({
   mode, brand, chatMode, persona, personaId, messages, isLoading, isTyping, isAudioPlaying, typingMessageId,
   viewingSession, voiceMode, onChatModeChange, onPersonaChange, onStartSimulation, onNextTurn, onSendManualMessage, onReset, onTypingComplete, onVoiceModeChange, onStopAudio,
   isAudioPaused, onPauseAudio, onResumeAudio,
-  pendingPrompt, onPendingPromptConsumed, micDisabled, activeCard,
+  pendingPrompt, onPendingPromptConsumed, micDisabled, activeCard, onSelectCard,
 }: ChatPanelProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
@@ -238,7 +245,10 @@ export function ChatPanel({
   const emptyState = getEmptyStateContent();
 
   const stripCardTags = (text: string): string => {
-    return text.replace(/\[CARD:[^\]]+\]/g, "").trim();
+    return text
+      .replace(/\[CARD:[^\]]+\]/g, "")
+      .replace(/\[SUGGEST:.+?:\w+\]/g, "")
+      .trim();
   };
 
   const renderMessageContent = (msg: SimMessage) => {
@@ -263,9 +273,31 @@ export function ChatPanel({
     const displayContent = msg.role === "atlas" ? formatPlainToMarkdown(rawContent) : rawContent;
 
     return (
-      <div className={`${bubbleClass} ${fadeClass}`}>
-        <div className="whitespace-pre-wrap break-words [word-break:keep-all]">{renderSimpleMarkdown(displayContent)}</div>
-      </div>
+      <>
+        <div className={`${bubbleClass} ${fadeClass}`}>
+          <div className="whitespace-pre-wrap break-words [word-break:keep-all]">{renderSimpleMarkdown(displayContent)}</div>
+        </div>
+        {isConference && msg.role === "atlas" && msg.suggestChips && msg.suggestChips.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 mt-1.5" data-testid="suggest-chips">
+            {msg.suggestChips.map((chip) => (
+              <button
+                key={chip.cardId}
+                onClick={() => onSelectCard?.(chip.cardId)}
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-full border transition-all hover:scale-[1.02] active:scale-[0.98]"
+                style={{
+                  borderColor: "#2E9E5A",
+                  color: "#2E9E5A",
+                  background: "rgba(46,158,90,0.06)",
+                }}
+                data-testid={`suggest-chip-${chip.cardId}`}
+              >
+                <span className="text-[11px]">📄</span>
+                {chip.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </>
     );
   };
 

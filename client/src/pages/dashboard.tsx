@@ -12,7 +12,12 @@ import { apiRequest } from "@/lib/queryClient";
 import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
-function parseCardTag(text: string): { cleaned: string; cardId: string | null } {
+export interface SuggestChip {
+  label: string;
+  cardId: string;
+}
+
+function parseCardTag(text: string): { cleaned: string; cardId: string | null; suggestChips: SuggestChip[] } {
   const regex = /\[CARD:([^\]]+)\]/g;
   let cardId: string | null = null;
   const match = regex.exec(text);
@@ -20,8 +25,19 @@ function parseCardTag(text: string): { cleaned: string; cardId: string | null } 
     const raw = match[1];
     cardId = raw.includes(",") ? raw.split(",")[0].trim() : raw.trim();
   }
-  const cleaned = text.replace(/\[CARD:[^\]]+\]/g, "").trim();
-  return { cleaned, cardId };
+
+  const suggestChips: SuggestChip[] = [];
+  const suggestRegex = /\[SUGGEST:(.+?):(\w+)\]/g;
+  let sm;
+  while ((sm = suggestRegex.exec(text)) !== null) {
+    suggestChips.push({ label: sm[1], cardId: sm[2] });
+  }
+
+  const cleaned = text
+    .replace(/\[CARD:[^\]]+\]/g, "")
+    .replace(/\[SUGGEST:.+?:\w+\]/g, "")
+    .trim();
+  return { cleaned, cardId, suggestChips };
 }
 export default function Dashboard() {
   const [mode, setMode] = useState<AgentMode>("conference");
@@ -374,9 +390,14 @@ export default function Dashboard() {
       if (msg.role !== "atlas") continue;
       if (processedCardIdsRef.current.has(msg.id)) continue;
       processedCardIdsRef.current.add(msg.id);
-      const { cardId } = parseCardTag(msg.content);
+      const { cardId, suggestChips } = parseCardTag(msg.content);
       if (cardId) {
         setActiveCard(cardId);
+      }
+      if (suggestChips.length > 0 && !msg.suggestChips) {
+        setMessages(prev => prev.map(m =>
+          m.id === msg.id ? { ...m, suggestChips } : m
+        ));
       }
     }
   }, [messages, mode]);
@@ -438,7 +459,7 @@ export default function Dashboard() {
   const maybePlayTTS = useCallback(async (text: string, role: string = "atlas") => {
     if (voiceModeRef.current !== "voice") return;
     if (!text || text.length === 0) return;
-    const cleaned = modeRef.current === "conference" ? text.replace(/\[CARD:[^\]]+\]/g, "").trim() : text;
+    const cleaned = modeRef.current === "conference" ? text.replace(/\[CARD:[^\]]+\]/g, "").replace(/\[SUGGEST:.+?:\w+\]/g, "").trim() : text;
     if (!cleaned) return;
     await playTTS(cleaned, role);
   }, [playTTS]);
@@ -467,7 +488,7 @@ export default function Dashboard() {
         setIsTyping(true);
 
         if (voiceModeRef.current === "voice") {
-          const ttsText = modeRef.current === "conference" ? greetingText.replace(/\[CARD:[^\]]+\]/g, "").trim() : greetingText;
+          const ttsText = modeRef.current === "conference" ? greetingText.replace(/\[CARD:[^\]]+\]/g, "").replace(/\[SUGGEST:.+?:\w+\]/g, "").trim() : greetingText;
           if (ttsText) playTTS(ttsText, resolveTTSRole("atlas"));
         }
 
@@ -551,7 +572,7 @@ export default function Dashboard() {
       setIsTyping(true);
 
       if (voiceModeRef.current === "voice") {
-        const ttsGreeting = modeRef.current === "conference" ? greetingText.replace(/\[CARD:[^\]]+\]/g, "").trim() : greetingText;
+        const ttsGreeting = modeRef.current === "conference" ? greetingText.replace(/\[CARD:[^\]]+\]/g, "").replace(/\[SUGGEST:.+?:\w+\]/g, "").trim() : greetingText;
         if (ttsGreeting) playTTS(ttsGreeting, resolveTTSRole("atlas"));
       }
 
@@ -855,6 +876,7 @@ export default function Dashboard() {
       onPendingPromptConsumed={() => setPendingPrompt(null)}
       micDisabled={isEvaluationDone || isEvaluating}
       activeCard={activeCard}
+      onSelectCard={(cardId) => setActiveCard(cardId)}
     />
   );
 

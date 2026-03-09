@@ -393,7 +393,6 @@ export function ChatPanel({
             <div className="flex items-center gap-1 shrink-0 bg-[#2E9E5A] rounded-md px-2 py-0.5 sm:px-2.5 sm:py-1" data-testid="img-mode-logo">
               <span className="text-white font-black text-sm sm:text-lg leading-none tracking-tight">AI</span>
               <span className="text-white/90 font-bold text-[9px] sm:text-[11px] leading-none">리더십 과정</span>
-              <span className="bg-white text-[#2E9E5A] font-bold text-[8px] sm:text-[10px] rounded-full px-1.5 py-0.5 leading-none">제1기</span>
             </div>
           ) : (
             <img

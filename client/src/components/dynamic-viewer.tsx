@@ -29,29 +29,21 @@ export function DynamicViewer({ activeCard }: DynamicViewerProps) {
   if (activeCard === "init") {
     return (
       <div
-        className="w-full h-full relative flex items-center justify-center"
+        className="w-full h-full relative overflow-hidden"
         data-testid="dynamic-viewer-init"
       >
         <div
           className="absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: `url(${bgGreenfund})` }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/55 to-black/75" />
-        <div className="relative z-10 text-center px-6 animate-card-fade-in-up">
-          <p className="text-white/50 text-xs tracking-[0.3em] uppercase mb-4 font-medium">
-            환경재단 × 매일경제
-          </p>
-          <h1 className="text-white text-2xl sm:text-3xl md:text-4xl font-bold leading-snug tracking-tight">
-            제1기 AI 리더십 과정
-          </h1>
-          <p className="text-white/80 text-base sm:text-lg mt-2 font-light">
-            AI 비서
-          </p>
-          <div className="mt-10 flex flex-col items-center gap-2">
-            <span className="inline-block w-8 h-[1px] bg-white/30" />
-            <p className="text-white/45 text-xs sm:text-sm tracking-wide">
-              좌측 하단의 시작 버튼을 눌러 시뮬레이션을 시작하십시오.
+        <div className="absolute inset-0 bg-black/50" />
+
+        <div className="absolute bottom-8 right-8 z-10 animate-float" data-testid="init-guide-bubble">
+          <div className="relative bg-white/90 backdrop-blur-md rounded-2xl px-5 py-4 shadow-xl max-w-[280px]">
+            <p className="text-sm text-gray-800 leading-relaxed font-medium">
+              🎙️ 하단의 마이크 버튼을 눌러 AI 비서와의 대화를 시작해 보세요.
             </p>
+            <div className="absolute -bottom-2 right-6 w-4 h-4 bg-white/90 rotate-45 rounded-sm" />
           </div>
         </div>
       </div>

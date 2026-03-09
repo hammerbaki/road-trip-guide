@@ -783,6 +783,8 @@ export default function Dashboard() {
 
   const handleSelectSession = useCallback((session: Session) => {
     stopAudio();
+    setActiveCard("init");
+    processedCardIdsRef.current.clear();
     setViewingSession(session);
     setMode(session.mode === "brand" || session.mode === "career" || session.mode === "clevel" || session.mode === "conference" ? session.mode : "career");
     if (session.brand === "blackyak" || session.brand === "kleannara") setBrand(session.brand);

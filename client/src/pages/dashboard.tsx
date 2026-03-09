@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from "react";
+import { MessageCircle, ChevronDown } from "lucide-react";
 import { type AgentMode, type BrandType, type ChatMode, type EvaluationResult, type Persona, type Session, blackyakPersonas, kleannaraPersonas, kaimPersonas, careerPersonas, clevelPersonas, conferencePersonas } from "@shared/schema";
 import { ModeSwitcher } from "@/components/mode-switcher";
 import { BrandSelector } from "@/components/brand-selector";
@@ -42,6 +43,7 @@ export default function Dashboard() {
 
   const [isEvaluationDone, setIsEvaluationDone] = useState(false);
   const [activeCard, setActiveCard] = useState<string>("init");
+  const [isChatOpen, setIsChatOpen] = useState(false);
 
   const [voiceMode, setVoiceMode] = useState<VoiceMode>(() => {
     try {
@@ -910,8 +912,8 @@ export default function Dashboard() {
         )}
 
         {isConferenceMode ? (
-          <div className="flex-1 min-w-0 flex flex-col md:flex-row overflow-hidden">
-            <div className="flex-1 min-w-0 min-h-0 overflow-hidden bg-gradient-to-br from-slate-50 to-white dark:from-slate-950 dark:to-slate-900 hidden md:block" data-testid="conference-viewer-area">
+          <div className="flex-1 min-w-0 flex flex-col overflow-hidden relative">
+            <div className="flex-1 min-w-0 min-h-0 overflow-hidden bg-gradient-to-br from-slate-50 to-white dark:from-slate-950 dark:to-slate-900" data-testid="conference-viewer-area">
               {viewingSession && (
                 <div className="flex items-center justify-between px-4 py-2 border-b bg-muted/50">
                   <span className="text-xs text-muted-foreground">이전 상담 내역을 조회 중입니다.</span>
@@ -926,11 +928,43 @@ export default function Dashboard() {
               )}
               <DynamicViewer activeCard={activeCard} />
             </div>
-            <div className="w-full md:w-[380px] lg:w-[420px] shrink-0 border-l flex flex-col min-h-0 overflow-hidden" data-testid="conference-chat-area">
-              <div className="flex-1 min-h-0">
-                {chatPanelElement}
+
+            {!isChatOpen && (
+              <button
+                onClick={() => setIsChatOpen(true)}
+                className="fixed bottom-8 right-8 z-50 flex items-center gap-2 bg-[#2E9E5A] text-white pl-4 pr-5 py-3 rounded-full shadow-xl hover:bg-[#258A4E] transition-all duration-300 hover:scale-105 group"
+                data-testid="button-open-chat"
+              >
+                <span className="absolute inset-0 rounded-full bg-[#2E9E5A] animate-ping opacity-20" />
+                <span className="absolute inset-[-3px] rounded-full border-2 border-[#2E9E5A]/40 animate-pulse" />
+                <MessageCircle className="w-5 h-5 relative z-10" />
+                <span className="text-sm font-medium relative z-10">AI 비서</span>
+              </button>
+            )}
+
+            {isChatOpen && (
+              <div
+                className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 w-[calc(100vw-2rem)] max-w-[400px] h-[75vh] max-h-[680px] bg-background border rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-chat-popup"
+                data-testid="conference-chat-popup"
+              >
+                <div className="flex items-center justify-between px-4 py-2.5 border-b bg-[#2E9E5A] rounded-t-2xl">
+                  <div className="flex items-center gap-2">
+                    <MessageCircle className="w-4 h-4 text-white" />
+                    <span className="text-white font-semibold text-sm">AI 리더십 과정 비서</span>
+                  </div>
+                  <button
+                    onClick={() => { stopAudio(); setIsChatOpen(false); }}
+                    className="text-white/80 hover:text-white transition-colors p-1 rounded-md hover:bg-white/10"
+                    data-testid="button-close-chat"
+                  >
+                    <ChevronDown className="w-5 h-5" />
+                  </button>
+                </div>
+                <div className="flex-1 min-h-0 overflow-hidden">
+                  {chatPanelElement}
+                </div>
               </div>
-            </div>
+            )}
           </div>
         ) : (
           <>

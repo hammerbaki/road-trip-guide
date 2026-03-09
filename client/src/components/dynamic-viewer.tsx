@@ -37,15 +37,6 @@ export function DynamicViewer({ activeCard }: DynamicViewerProps) {
           style={{ backgroundImage: `url(${bgGreenfund})` }}
         />
         <div className="absolute inset-0 bg-black/50" />
-
-        <div className="absolute bottom-8 right-8 z-10 animate-float" data-testid="init-guide-bubble">
-          <div className="relative bg-white/90 backdrop-blur-md rounded-2xl px-5 py-4 shadow-xl max-w-[280px]">
-            <p className="text-sm text-gray-800 leading-relaxed font-medium">
-              🎙️ AI 비서와의 대화를 시작해 보세요.
-            </p>
-            <div className="absolute -bottom-2 right-6 w-4 h-4 bg-white/90 rotate-45 rounded-sm" />
-          </div>
-        </div>
       </div>
     );
   }
@@ -54,7 +45,7 @@ export function DynamicViewer({ activeCard }: DynamicViewerProps) {
 
   return (
     <div
-      className="w-full h-full overflow-y-auto flex items-start justify-center p-2 sm:p-4"
+      className="w-full h-full overflow-y-auto flex items-start justify-center p-4 sm:p-6 md:p-8"
       data-testid="dynamic-viewer"
     >
       <div

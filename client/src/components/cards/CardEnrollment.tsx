@@ -25,7 +25,7 @@ const steps = [
 /** 모집요강 요약 카드 */
 export default function CardEnrollment() {
   return (
-    <div className="w-full max-w-[720px] bg-white rounded-2xl overflow-hidden shadow-md mx-auto">
+    <div className="w-full h-full flex-1 bg-white rounded-lg overflow-hidden overflow-y-auto">
       {/* Header */}
       <div
         className="relative text-white"

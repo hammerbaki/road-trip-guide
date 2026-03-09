@@ -42,7 +42,7 @@ function dotStyle(status: WeekStatus): React.CSSProperties {
 /** 10주 커리큘럼 타임라인 카드 */
 export default function CardCurriculum() {
   return (
-    <div className="w-full max-w-[720px] bg-white rounded-2xl overflow-hidden shadow-md mx-auto">
+    <div className="w-full h-full flex-1 bg-white rounded-lg overflow-hidden overflow-y-auto">
       {/* Header */}
       <div
         className="relative text-white"

@@ -77,7 +77,7 @@ const legacyCourses = [
 /** 원우 네트워크 카드 */
 export default function CardNetwork() {
   return (
-    <div className="w-full max-w-[720px] bg-white rounded-2xl overflow-hidden shadow-md mx-auto">
+    <div className="w-full h-full flex-1 bg-white rounded-lg overflow-hidden overflow-y-auto">
       {/* Header */}
       <div
         className="relative text-white overflow-hidden"

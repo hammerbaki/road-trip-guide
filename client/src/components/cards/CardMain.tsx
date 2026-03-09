@@ -3,7 +3,7 @@ import React from "react";
 /** 메인 웰컴 카드 – 첫 진입 시 1회 표시 */
 export default function CardMain() {
   return (
-    <div className="w-full max-w-[720px] rounded-2xl overflow-hidden shadow-lg mx-auto">
+    <div className="w-full h-full flex-1 rounded-lg overflow-hidden overflow-y-auto">
       {/* Hero */}
       <div
         className="relative flex flex-col items-center justify-center text-center overflow-hidden"

@@ -45,12 +45,12 @@ export function DynamicViewer({ activeCard }: DynamicViewerProps) {
 
   return (
     <div
-      className="w-full h-full overflow-y-auto flex items-start justify-center p-4 sm:p-6 md:p-8"
+      className="w-full h-full flex flex-col overflow-hidden"
       data-testid="dynamic-viewer"
     >
       <div
         key={activeCard}
-        className="w-full max-w-[760px] animate-card-fade-in-up"
+        className="w-full h-full flex-1 min-h-0 animate-page-crossfade"
       >
         <CardComponent />
       </div>

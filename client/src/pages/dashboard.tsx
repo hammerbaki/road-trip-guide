@@ -852,6 +852,7 @@ export default function Dashboard() {
       pendingPrompt={pendingPrompt}
       onPendingPromptConsumed={() => setPendingPrompt(null)}
       micDisabled={isEvaluationDone || isEvaluating}
+      activeCard={activeCard}
     />
   );
 

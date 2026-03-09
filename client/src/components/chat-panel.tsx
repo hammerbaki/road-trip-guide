@@ -106,13 +106,14 @@ interface ChatPanelProps {
   pendingPrompt?: string | null;
   onPendingPromptConsumed?: () => void;
   micDisabled?: boolean;
+  activeCard?: string;
 }
 
 export function ChatPanel({
   mode, brand, chatMode, persona, personaId, messages, isLoading, isTyping, isAudioPlaying, typingMessageId,
   viewingSession, voiceMode, onChatModeChange, onPersonaChange, onStartSimulation, onNextTurn, onSendManualMessage, onReset, onTypingComplete, onVoiceModeChange, onStopAudio,
   isAudioPaused, onPauseAudio, onResumeAudio,
-  pendingPrompt, onPendingPromptConsumed, micDisabled,
+  pendingPrompt, onPendingPromptConsumed, micDisabled, activeCard,
 }: ChatPanelProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
@@ -274,6 +275,7 @@ export function ChatPanel({
         <div className="py-3 sm:py-4 px-3 sm:px-4">
           <div className="flex flex-col items-center gap-2 sm:gap-3">
             <div className="flex items-center gap-4">
+              {renderVoiceSwitcher()}
               <button
                 onClick={handleMicClick}
                 disabled={(isLoading && !isRecording) || isTranscribing}
@@ -304,6 +306,12 @@ export function ChatPanel({
                 )}
                 {isAgentSpeaking && !isRecording && !isTranscribing && (
                   <span className="absolute inset-[-4px] rounded-full border-2 border-amber-400 animate-pulse opacity-40" />
+                )}
+                {isInitState && !isRecording && !isTranscribing && !isAgentSpeaking && (
+                  <>
+                    <span className="absolute inset-0 rounded-full bg-blue-400 animate-ping opacity-20" />
+                    <span className="absolute inset-[-4px] rounded-full border-2 border-blue-300 animate-pulse opacity-40" />
+                  </>
                 )}
               </button>
             </div>
@@ -353,6 +361,7 @@ export function ChatPanel({
     return (
       <div className="p-2 sm:p-4">
         <div className="flex items-center gap-2">
+          {renderVoiceSwitcher()}
           <input
             ref={inputRef}
             type="text"
@@ -381,6 +390,39 @@ export function ChatPanel({
       </div>
     );
   };
+
+  const isInitState = activeCard === "init" && mode === "conference";
+
+  const renderVoiceSwitcher = () => (
+    <div className={`flex items-center gap-0.5 p-0.5 rounded-md shrink-0 ${mode === "clevel" ? "exec-switcher-bg" : "bg-muted"}`} data-testid="voice-mode-switcher">
+      <button
+        onClick={() => onVoiceModeChange("text")}
+        data-testid="button-voice-mode-text"
+        className={`
+          flex items-center gap-0.5 px-1.5 py-1 rounded text-[10px] font-medium transition-all duration-200 whitespace-nowrap
+          ${voiceMode === "text"
+            ? "bg-[#1d3558] text-white shadow-sm"
+            : "text-muted-foreground hover:text-foreground"
+          }
+        `}
+      >
+        <MessageSquareText className="w-3 h-3" />
+      </button>
+      <button
+        onClick={() => onVoiceModeChange("voice")}
+        data-testid="button-voice-mode-voice"
+        className={`
+          flex items-center gap-0.5 px-1.5 py-1 rounded text-[10px] font-medium transition-all duration-200 whitespace-nowrap
+          ${voiceMode === "voice"
+            ? "bg-[#1d3558] text-white shadow-sm"
+            : "text-muted-foreground hover:text-foreground"
+          }
+        `}
+      >
+        <Mic className="w-3 h-3" />
+      </button>
+    </div>
+  );
 
   const isClevelMode = mode === "clevel";
   const isConferenceMode = mode === "conference";
@@ -428,36 +470,6 @@ export function ChatPanel({
           </div>
         </div>
         <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-          <div className={`flex items-center gap-0.5 p-0.5 rounded-md ${isClevelMode ? "exec-switcher-bg" : "bg-muted"}`} data-testid="voice-mode-switcher">
-            <button
-              onClick={() => onVoiceModeChange("text")}
-              data-testid="button-voice-mode-text"
-              className={`
-                flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-1 rounded text-[10px] sm:text-[11px] font-medium transition-all duration-200 whitespace-nowrap
-                ${voiceMode === "text"
-                  ? "bg-[#1d3558] text-white shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-                }
-              `}
-            >
-              <MessageSquareText className="w-3 h-3" />
-              <span className="hidden sm:inline">텍스트</span>
-            </button>
-            <button
-              onClick={() => onVoiceModeChange("voice")}
-              data-testid="button-voice-mode-voice"
-              className={`
-                flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-1 rounded text-[10px] sm:text-[11px] font-medium transition-all duration-200 whitespace-nowrap
-                ${voiceMode === "voice"
-                  ? "bg-[#1d3558] text-white shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-                }
-              `}
-            >
-              <Mic className="w-3 h-3" />
-              <span className="hidden sm:inline">음성</span>
-            </button>
-          </div>
           <Button
             size="icon"
             variant="ghost"
@@ -522,6 +534,7 @@ export function ChatPanel({
         {chatMode === "auto" ? (
           mode === "clevel" || isConferenceMode ? (
             <div className={`flex flex-wrap items-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-2 sm:py-2.5 border-t ${isConferenceMode ? "border-[#2E9E5A]/20" : "exec-border-subtle"}`} data-testid="auto-control-bar">
+              {renderVoiceSwitcher()}
               {!viewingSession && (
                 <PersonaSelector
                   mode={mode}
@@ -586,6 +599,7 @@ export function ChatPanel({
             </div>
           ) : (
             <div className="flex items-center gap-3 px-4 py-3 bg-muted/40 border-b" data-testid="auto-control-bar">
+              {renderVoiceSwitcher()}
               {!viewingSession && (
                 <PersonaSelector
                   mode={mode}

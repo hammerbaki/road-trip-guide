@@ -12,7 +12,6 @@ import brandLogo from "@assets/blackyak_trimmed.png";
 import kleannaraLogo from "@assets/kleannara_logo_trimmed.png";
 import kaimLogo from "@assets/image_1771836807892.png";
 import careerLogo from "@assets/image_1771809784332.png";
-import conferenceLogo from "@assets/image_1773022828406.png";
 
 export type VoiceMode = "text" | "voice";
 
@@ -182,7 +181,6 @@ export function ChatPanel({
   const getLogo = () => {
     if (mode === "career") return careerLogo;
     if (mode === "clevel") return kleannaraLogo;
-    if (mode === "conference") return conferenceLogo;
     if (mode === "brand" && brand === "kleannara") return kleannaraLogo;
     if (mode === "brand" && brand === "kaim") return kaimLogo;
     return brandLogo;
@@ -383,12 +381,20 @@ export function ChatPanel({
     <div className={`flex flex-col h-full ${isClevelMode ? "exec-bg" : ""}`} data-testid="chat-panel">
       <div className={`flex items-center justify-between gap-1 sm:gap-2 px-2 sm:px-4 shrink-0 ${isClevelMode ? "h-auto min-h-[52px] sm:h-[60px] py-1.5 sm:py-0 exec-border-subtle border-b" : "h-auto min-h-[50px] sm:h-[57px] py-1.5 sm:py-0 border-b"}`}>
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 overflow-x-auto">
-          <img
-            src={getLogo()}
-            alt={modeLabel}
-            className={`h-7 sm:h-10 w-auto shrink-0 object-contain ${mode === "brand" && brand !== "kleannara" && brand !== "kaim" ? "dark:invert" : ""}`}
-            data-testid="img-mode-logo"
-          />
+          {mode === "conference" ? (
+            <div className="flex items-center gap-1 shrink-0 bg-[#2E9E5A] rounded-md px-2 py-0.5 sm:px-2.5 sm:py-1" data-testid="img-mode-logo">
+              <span className="text-white font-black text-sm sm:text-lg leading-none tracking-tight">AI</span>
+              <span className="text-white/90 font-bold text-[9px] sm:text-[11px] leading-none">리더십 과정</span>
+              <span className="bg-white text-[#2E9E5A] font-bold text-[8px] sm:text-[10px] rounded-full px-1.5 py-0.5 leading-none">제1기</span>
+            </div>
+          ) : (
+            <img
+              src={getLogo()}
+              alt={modeLabel}
+              className={`h-7 sm:h-10 w-auto shrink-0 object-contain ${mode === "brand" && brand !== "kleannara" && brand !== "kaim" ? "dark:invert" : ""}`}
+              data-testid="img-mode-logo"
+            />
+          )}
           <div className={`flex items-center gap-0.5 sm:gap-1 p-0.5 rounded-md shrink-0 ${isClevelMode ? "exec-switcher-bg" : "bg-muted"}`} data-testid="chat-mode-switcher">
             <button
               onClick={() => onChatModeChange("auto")}

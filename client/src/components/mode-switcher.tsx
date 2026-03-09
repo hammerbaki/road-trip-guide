@@ -73,7 +73,7 @@ export function ModeSwitcher({ mode, onModeChange }: ModeSwitcherProps) {
         <div className="flex flex-col items-start text-left min-w-0">
           <span className="text-xs sm:text-sm font-bold leading-tight whitespace-nowrap">컨퍼런스 아틀라스</span>
           <span className={`text-[9px] sm:text-[10px] leading-tight mt-0.5 whitespace-nowrap ${isClevelActive ? "opacity-60" : mode === "conference" ? "text-muted-foreground" : "text-muted-foreground/70"}`}>
-            AI 리더십 과정 안내 도우미
+            프리미엄 컨퍼런스 및 최고위 과정 AI 비서
           </span>
         </div>
       </button>

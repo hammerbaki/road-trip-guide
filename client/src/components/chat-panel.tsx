@@ -216,7 +216,7 @@ export function ChatPanel({
 
   const getClientLabel = () => {
     if (chatMode === "manual") return "나 (직접 상담)";
-    return mode === "clevel" ? "회장실" : "AI 고객";
+    return mode === "clevel" ? "회장실" : mode === "conference" ? "AI 리더" : "AI 고객";
   };
 
   const getEmptyStateContent = () => {

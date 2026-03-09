@@ -1,4 +1,3 @@
-import { useState, useEffect } from "react";
 import {
   CardMain,
   CardOverview,
@@ -26,21 +25,7 @@ interface DynamicViewerProps {
 }
 
 export function DynamicViewer({ activeCard }: DynamicViewerProps) {
-  const [fadeKey, setFadeKey] = useState(activeCard);
-  const [visible, setVisible] = useState(true);
-
-  useEffect(() => {
-    if (activeCard !== fadeKey) {
-      setVisible(false);
-      const timer = setTimeout(() => {
-        setFadeKey(activeCard);
-        setVisible(true);
-      }, 200);
-      return () => clearTimeout(timer);
-    }
-  }, [activeCard, fadeKey]);
-
-  const CardComponent = CARD_MAP[fadeKey] || CardMain;
+  const CardComponent = CARD_MAP[activeCard] || CardMain;
 
   return (
     <div
@@ -48,9 +33,8 @@ export function DynamicViewer({ activeCard }: DynamicViewerProps) {
       data-testid="dynamic-viewer"
     >
       <div
-        className={`w-full max-w-[760px] transition-opacity duration-300 ${
-          visible ? "opacity-100" : "opacity-0"
-        }`}
+        key={activeCard}
+        className="w-full max-w-[760px] animate-card-fade-in-up"
       >
         <CardComponent />
       </div>

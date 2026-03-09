@@ -41,7 +41,7 @@ export default function Dashboard() {
   const { toast } = useToast();
 
   const [isEvaluationDone, setIsEvaluationDone] = useState(false);
-  const [activeCard, setActiveCard] = useState<string>("card_main");
+  const [activeCard, setActiveCard] = useState<string>("init");
 
   const [voiceMode, setVoiceMode] = useState<VoiceMode>(() => {
     try {
@@ -360,7 +360,7 @@ export default function Dashboard() {
     setPendingChainMsgs([]);
     setSessionId(null);
     setViewingSession(null);
-    setActiveCard("card_main");
+    setActiveCard("init");
     greetingFetchedRef.current = false;
   }, [stopAudio]);
 

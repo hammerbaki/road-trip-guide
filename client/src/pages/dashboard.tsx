@@ -6,9 +6,22 @@ import { ChatPanel, type SimMessage, type VoiceMode } from "@/components/chat-pa
 import { EvaluationDashboard } from "@/components/evaluation-dashboard";
 import { HistorySidebar } from "@/components/history-sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { DynamicViewer } from "@/components/dynamic-viewer";
 import { apiRequest } from "@/lib/queryClient";
 import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+
+function parseCardTag(text: string): { cleaned: string; cardId: string | null } {
+  const regex = /\[CARD:([^\]]+)\]/g;
+  let cardId: string | null = null;
+  const match = regex.exec(text);
+  if (match) {
+    const raw = match[1];
+    cardId = raw.includes(",") ? raw.split(",")[0].trim() : raw.trim();
+  }
+  const cleaned = text.replace(/\[CARD:[^\]]+\]/g, "").trim();
+  return { cleaned, cardId };
+}
 export default function Dashboard() {
   const [mode, setMode] = useState<AgentMode>("conference");
   const [brand, setBrand] = useState<BrandType>("blackyak");
@@ -28,6 +41,7 @@ export default function Dashboard() {
   const { toast } = useToast();
 
   const [isEvaluationDone, setIsEvaluationDone] = useState(false);
+  const [activeCard, setActiveCard] = useState<string>("card_main");
 
   const [voiceMode, setVoiceMode] = useState<VoiceMode>(() => {
     try {
@@ -346,8 +360,28 @@ export default function Dashboard() {
     setPendingChainMsgs([]);
     setSessionId(null);
     setViewingSession(null);
+    setActiveCard("card_main");
     greetingFetchedRef.current = false;
   }, [stopAudio]);
+
+  const processedCardIdsRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    if (mode !== "conference") return;
+    for (const msg of messages) {
+      if (msg.role !== "atlas") continue;
+      if (processedCardIdsRef.current.has(msg.id)) continue;
+      processedCardIdsRef.current.add(msg.id);
+      const { cardId } = parseCardTag(msg.content);
+      if (cardId) {
+        setActiveCard(cardId);
+      }
+    }
+  }, [messages, mode]);
+
+  useEffect(() => {
+    processedCardIdsRef.current.clear();
+  }, [mode]);
 
   const handleModeChange = useCallback((newMode: AgentMode) => {
     setMode(newMode);
@@ -402,7 +436,9 @@ export default function Dashboard() {
   const maybePlayTTS = useCallback(async (text: string, role: string = "atlas") => {
     if (voiceModeRef.current !== "voice") return;
     if (!text || text.length === 0) return;
-    await playTTS(text, role);
+    const cleaned = modeRef.current === "conference" ? text.replace(/\[CARD:[^\]]+\]/g, "").trim() : text;
+    if (!cleaned) return;
+    await playTTS(cleaned, role);
   }, [playTTS]);
 
   useEffect(() => {
@@ -429,7 +465,8 @@ export default function Dashboard() {
         setIsTyping(true);
 
         if (voiceModeRef.current === "voice") {
-          playTTS(greetingText, resolveTTSRole("atlas"));
+          const ttsText = modeRef.current === "conference" ? greetingText.replace(/\[CARD:[^\]]+\]/g, "").trim() : greetingText;
+          if (ttsText) playTTS(ttsText, resolveTTSRole("atlas"));
         }
 
         const newId = await saveSession(
@@ -512,7 +549,8 @@ export default function Dashboard() {
       setIsTyping(true);
 
       if (voiceModeRef.current === "voice") {
-        playTTS(greetingText, resolveTTSRole("atlas"));
+        const ttsGreeting = modeRef.current === "conference" ? greetingText.replace(/\[CARD:[^\]]+\]/g, "").trim() : greetingText;
+        if (ttsGreeting) playTTS(ttsGreeting, resolveTTSRole("atlas"));
       }
 
       const newId = await saveSession(
@@ -781,6 +819,39 @@ export default function Dashboard() {
   }, [resetState]);
 
   const isClevelMode = mode === "clevel";
+  const isConferenceMode = mode === "conference";
+
+  const chatPanelElement = (
+    <ChatPanel
+      mode={mode}
+      brand={brand}
+      chatMode={chatMode}
+      persona={currentPersona}
+      personaId={personaId}
+      messages={messages}
+      isLoading={isLoading}
+      isTyping={isTyping}
+      isAudioPlaying={isAudioPlaying}
+      typingMessageId={typingMessageId}
+      viewingSession={!!viewingSession}
+      voiceMode={voiceMode}
+      onChatModeChange={handleChatModeChange}
+      onPersonaChange={handlePersonaChange}
+      onStartSimulation={handleStartSimulation}
+      onNextTurn={handleNextTurn}
+      onSendManualMessage={handleSendManualMessage}
+      onReset={handleNewSession}
+      onTypingComplete={handleTypingComplete}
+      onVoiceModeChange={handleVoiceModeChange}
+      onStopAudio={stopAudio}
+      isAudioPaused={isAudioPaused}
+      onPauseAudio={pauseAudio}
+      onResumeAudio={resumeAudio}
+      pendingPrompt={pendingPrompt}
+      onPendingPromptConsumed={() => setPendingPrompt(null)}
+      micDisabled={isEvaluationDone || isEvaluating}
+    />
+  );
 
   return (
     <div className={`flex flex-col h-screen ${isClevelMode ? "exec-theme exec-bg" : ""}`} data-testid="dashboard">
@@ -834,68 +905,68 @@ export default function Dashboard() {
             activeSessionId={sessionId}
           />
         )}
-        <div className="flex-1 min-w-0 flex flex-col">
-          {viewingSession && (
-            <div className={`flex items-center justify-between px-4 py-2 border-b ${isClevelMode ? "exec-surface" : "bg-muted/50"}`}>
-              <span className={`text-xs ${isClevelMode ? "exec-text-muted" : "text-muted-foreground"}`}>이전 상담 내역을 조회 중입니다.</span>
-              <button
-                onClick={handleNewSession}
-                className={`text-xs font-medium hover:underline ${isClevelMode ? "exec-gold-text" : "text-primary"}`}
-                data-testid="button-new-session"
-              >
-                새 상담 시작
-              </button>
+
+        {isConferenceMode ? (
+          <div className="flex-1 min-w-0 flex flex-col md:flex-row overflow-hidden">
+            <div className="flex-1 min-w-0 min-h-0 overflow-hidden bg-gradient-to-br from-slate-50 to-white dark:from-slate-950 dark:to-slate-900 hidden md:block" data-testid="conference-viewer-area">
+              {viewingSession && (
+                <div className="flex items-center justify-between px-4 py-2 border-b bg-muted/50">
+                  <span className="text-xs text-muted-foreground">이전 상담 내역을 조회 중입니다.</span>
+                  <button
+                    onClick={handleNewSession}
+                    className="text-xs font-medium hover:underline text-[#2E9E5A]"
+                    data-testid="button-new-session"
+                  >
+                    새 상담 시작
+                  </button>
+                </div>
+              )}
+              <DynamicViewer activeCard={activeCard} />
             </div>
-          )}
-          <div className="flex-1 min-h-0">
-            <ChatPanel
-              mode={mode}
-              brand={brand}
-              chatMode={chatMode}
-              persona={currentPersona}
-              personaId={personaId}
-              messages={messages}
-              isLoading={isLoading}
-              isTyping={isTyping}
-              isAudioPlaying={isAudioPlaying}
-              typingMessageId={typingMessageId}
-              viewingSession={!!viewingSession}
-              voiceMode={voiceMode}
-              onChatModeChange={handleChatModeChange}
-              onPersonaChange={handlePersonaChange}
-              onStartSimulation={handleStartSimulation}
-              onNextTurn={handleNextTurn}
-              onSendManualMessage={handleSendManualMessage}
-              onReset={handleNewSession}
-              onTypingComplete={handleTypingComplete}
-              onVoiceModeChange={handleVoiceModeChange}
-              onStopAudio={stopAudio}
-              isAudioPaused={isAudioPaused}
-              onPauseAudio={pauseAudio}
-              onResumeAudio={resumeAudio}
-              pendingPrompt={pendingPrompt}
-              onPendingPromptConsumed={() => setPendingPrompt(null)}
-              micDisabled={isEvaluationDone || isEvaluating}
-            />
+            <div className="w-full md:w-[380px] lg:w-[420px] shrink-0 border-l flex flex-col min-h-0 overflow-hidden" data-testid="conference-chat-area">
+              <div className="flex-1 min-h-0">
+                {chatPanelElement}
+              </div>
+            </div>
           </div>
-        </div>
-        <div className={`shrink-0 hidden md:block ${isClevelMode ? "w-[360px] border-l exec-border-subtle" : "w-[380px] border-l"}`}>
-          <EvaluationDashboard
-            mode={mode}
-            brand={brand}
-            chatMode={chatMode}
-            evaluation={evaluation}
-            isEvaluating={isEvaluating}
-            hasMessages={messages.length > 0}
-            messages={messages}
-            persona={currentPersona}
-            onEvaluate={handleEvaluate}
-            onPlayBriefing={isClevelMode ? (text: string) => playTTS(text, "analyst") : undefined}
-            isAudioPlaying={isClevelMode ? isAudioPlaying : false}
-            onStopAudio={isClevelMode ? stopAudio : undefined}
-            onReset={isEvaluationDone ? handleNewSession : undefined}
-          />
-        </div>
+        ) : (
+          <>
+            <div className="flex-1 min-w-0 flex flex-col">
+              {viewingSession && (
+                <div className={`flex items-center justify-between px-4 py-2 border-b ${isClevelMode ? "exec-surface" : "bg-muted/50"}`}>
+                  <span className={`text-xs ${isClevelMode ? "exec-text-muted" : "text-muted-foreground"}`}>이전 상담 내역을 조회 중입니다.</span>
+                  <button
+                    onClick={handleNewSession}
+                    className={`text-xs font-medium hover:underline ${isClevelMode ? "exec-gold-text" : "text-primary"}`}
+                    data-testid="button-new-session"
+                  >
+                    새 상담 시작
+                  </button>
+                </div>
+              )}
+              <div className="flex-1 min-h-0">
+                {chatPanelElement}
+              </div>
+            </div>
+            <div className={`shrink-0 hidden md:block ${isClevelMode ? "w-[360px] border-l exec-border-subtle" : "w-[380px] border-l"}`}>
+              <EvaluationDashboard
+                mode={mode}
+                brand={brand}
+                chatMode={chatMode}
+                evaluation={evaluation}
+                isEvaluating={isEvaluating}
+                hasMessages={messages.length > 0}
+                messages={messages}
+                persona={currentPersona}
+                onEvaluate={handleEvaluate}
+                onPlayBriefing={isClevelMode ? (text: string) => playTTS(text, "analyst") : undefined}
+                isAudioPlaying={isClevelMode ? isAudioPlaying : false}
+                onStopAudio={isClevelMode ? stopAudio : undefined}
+                onReset={isEvaluationDone ? handleNewSession : undefined}
+              />
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

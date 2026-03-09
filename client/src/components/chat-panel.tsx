@@ -236,15 +236,22 @@ export function ChatPanel({
 
   const emptyState = getEmptyStateContent();
 
+  const stripCardTags = (text: string): string => {
+    return text.replace(/\[CARD:[^\]]+\]/g, "").trim();
+  };
+
   const renderMessageContent = (msg: SimMessage) => {
+    const isConference = mode === "conference";
     const bubbleClass = `rounded-md px-3 py-2 text-sm leading-relaxed ${
-      msg.role === "client" ? "bg-muted" : "bg-[#749a2b] text-white"
+      msg.role === "client" ? "bg-muted" : isConference ? "bg-[#2E9E5A] text-white" : "bg-[#749a2b] text-white"
     }`;
+
+    const rawContent = isConference ? stripCardTags(msg.content) : msg.content;
 
     if (typingMessageId === msg.id) {
       return (
         <TypewriterBubble
-          text={cleanMarkdown(msg.content)}
+          text={cleanMarkdown(rawContent)}
           className={bubbleClass}
           onComplete={() => onTypingComplete(msg.id)}
         />
@@ -252,7 +259,7 @@ export function ChatPanel({
     }
 
     const fadeClass = msg.fadeIn ? "animate-in fade-in duration-300" : "";
-    const displayContent = msg.role === "atlas" ? formatPlainToMarkdown(msg.content) : msg.content;
+    const displayContent = msg.role === "atlas" ? formatPlainToMarkdown(rawContent) : rawContent;
 
     return (
       <div className={`${bubbleClass} ${fadeClass}`}>
@@ -376,6 +383,7 @@ export function ChatPanel({
   };
 
   const isClevelMode = mode === "clevel";
+  const isConferenceMode = mode === "conference";
 
   return (
     <div className={`flex flex-col h-full ${isClevelMode ? "exec-bg" : ""}`} data-testid="chat-panel">
@@ -511,10 +519,10 @@ export function ChatPanel({
           </div>
         )}
       </div>
-      <div className={mode === "clevel" ? "" : "border-t"}>
+      <div className={mode === "clevel" || isConferenceMode ? "" : "border-t"}>
         {chatMode === "auto" ? (
-          mode === "clevel" ? (
-            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-2 sm:py-2.5 border-t exec-border-subtle" data-testid="auto-control-bar">
+          mode === "clevel" || isConferenceMode ? (
+            <div className={`flex flex-wrap items-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-2 sm:py-2.5 border-t ${isConferenceMode ? "border-[#2E9E5A]/20" : "exec-border-subtle"}`} data-testid="auto-control-bar">
               {!viewingSession && (
                 <PersonaSelector
                   mode={mode}
@@ -527,8 +535,8 @@ export function ChatPanel({
                 {hasMessages && (isAudioPlaying || isAudioPaused) && (
                   <button
                     onClick={isAudioPaused ? onResumeAudio : onPauseAudio}
-                    className="text-[12px] px-3 py-1.5 rounded-md border transition-colors exec-border-subtle hover:bg-[hsl(var(--exec-surface))]"
-                    style={{ color: "hsl(var(--exec-text-primary))" }}
+                    className={`text-[12px] px-3 py-1.5 rounded-md border transition-colors ${isConferenceMode ? "border-[#2E9E5A]/30 hover:bg-[#2E9E5A]/10 text-foreground" : "exec-border-subtle hover:bg-[hsl(var(--exec-surface))]"}`}
+                    style={isConferenceMode ? undefined : { color: "hsl(var(--exec-text-primary))" }}
                     data-testid="button-pause-resume"
                   >
                     {isAudioPaused ? "계속 듣기" : "일시정지"}
@@ -537,8 +545,8 @@ export function ChatPanel({
                 {hasMessages && (
                   <button
                     onClick={onReset}
-                    className="text-[12px] px-3 py-1.5 rounded-md border transition-colors exec-border-subtle hover:bg-[hsl(var(--exec-surface))]"
-                    style={{ color: "hsl(var(--exec-text-muted))" }}
+                    className={`text-[12px] px-3 py-1.5 rounded-md border transition-colors ${isConferenceMode ? "border-[#2E9E5A]/30 hover:bg-[#2E9E5A]/10 text-muted-foreground" : "exec-border-subtle hover:bg-[hsl(var(--exec-surface))]"}`}
+                    style={isConferenceMode ? undefined : { color: "hsl(var(--exec-text-muted))" }}
                     data-testid="button-reset-simulation"
                   >
                     초기화
@@ -548,7 +556,7 @@ export function ChatPanel({
                   <button
                     onClick={onStartSimulation}
                     disabled={!persona || isBusy || isAgentSpeaking}
-                    className="exec-btn-primary flex items-center gap-1.5 text-[13px] px-4 py-2"
+                    className={`flex items-center gap-1.5 text-[13px] px-4 py-2 rounded-md font-medium transition-colors disabled:opacity-50 ${isConferenceMode ? "bg-[#2E9E5A] text-white hover:bg-[#258A4E]" : "exec-btn-primary"}`}
                     data-testid="button-start-simulation"
                   >
                     {isLoading ? (
@@ -562,7 +570,7 @@ export function ChatPanel({
                   <button
                     onClick={onNextTurn}
                     disabled={!persona || isBusy || isAgentSpeaking}
-                    className="exec-btn-primary flex items-center gap-1.5 text-[13px] px-4 py-2"
+                    className={`flex items-center gap-1.5 text-[13px] px-4 py-2 rounded-md font-medium transition-colors disabled:opacity-50 ${isConferenceMode ? "bg-[#2E9E5A] text-white hover:bg-[#258A4E]" : "exec-btn-primary"}`}
                     data-testid="button-next-turn"
                   >
                     {isLoading ? (

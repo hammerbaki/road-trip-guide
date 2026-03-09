@@ -27,7 +27,7 @@ async function generateDynamicGreeting(mode: AgentMode, brand: BrandType): Promi
   const greetingInstruction = "첫 인사를 건네세요. 자신의 역할을 간단히 소개하고, 상대방이 어떤 도움을 받을 수 있는지 자연스럽게 안내해 주세요.";
 
   if (mode === "conference") {
-    return "안녕하세요. 환경재단과 매일경제가 공동 주최하는 제1기 AI 리더십 과정 안내 도우미입니다. 과정 일정, 커리큘럼, 장소, 중국 현장 워크숍 등 궁금하신 사항을 편하게 말씀해 주십시오.";
+    return "안녕하세요. 환경재단과 매일경제가 공동 주최하는 제1기 AI 리더십 과정 안내 도우미입니다. 과정 일정, 커리큘럼, 장소, 중국 현장 워크숍 등 궁금하신 사항을 편하게 말씀해 주십시오. [CARD:card_main]";
   }
 
   try {

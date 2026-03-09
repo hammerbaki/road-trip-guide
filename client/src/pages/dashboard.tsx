@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from "react";
-import { type AgentMode, type BrandType, type ChatMode, type EvaluationResult, type Persona, type Session, blackyakPersonas, kleannaraPersonas, kaimPersonas, careerPersonas, clevelPersonas } from "@shared/schema";
+import { type AgentMode, type BrandType, type ChatMode, type EvaluationResult, type Persona, type Session, blackyakPersonas, kleannaraPersonas, kaimPersonas, careerPersonas, clevelPersonas, conferencePersonas } from "@shared/schema";
 import { ModeSwitcher } from "@/components/mode-switcher";
 import { BrandSelector } from "@/components/brand-selector";
 import { ChatPanel, type SimMessage, type VoiceMode } from "@/components/chat-panel";
@@ -300,7 +300,7 @@ export default function Dashboard() {
     } catch {}
   }, [stopAudio, unlockAudio]);
 
-  const allPersonas = [...blackyakPersonas, ...kleannaraPersonas, ...kaimPersonas, ...careerPersonas, ...clevelPersonas];
+  const allPersonas = [...blackyakPersonas, ...kleannaraPersonas, ...kaimPersonas, ...careerPersonas, ...clevelPersonas, ...conferencePersonas];
   const currentPersona: Persona | null = personaId
     ? allPersonas.find((p) => p.id === personaId) || null
     : null;
@@ -392,6 +392,9 @@ export default function Dashboard() {
   const resolveTTSRole = useCallback((messageRole: "atlas" | "client"): string => {
     if (modeRef.current === "clevel") {
       return messageRole === "atlas" ? "clevel-atlas" : "clevel-ceo";
+    }
+    if (modeRef.current === "conference") {
+      return messageRole === "atlas" ? "conference-atlas" : "conference-client";
     }
     return messageRole;
   }, []);
@@ -743,7 +746,7 @@ export default function Dashboard() {
   const handleSelectSession = useCallback((session: Session) => {
     stopAudio();
     setViewingSession(session);
-    setMode(session.mode === "brand" || session.mode === "career" || session.mode === "clevel" ? session.mode : "career");
+    setMode(session.mode === "brand" || session.mode === "career" || session.mode === "clevel" || session.mode === "conference" ? session.mode : "career");
     if (session.brand === "blackyak" || session.brand === "kleannara") setBrand(session.brand);
     setChatMode(session.chatMode === "auto" || session.chatMode === "manual" ? session.chatMode : "auto");
     setPersonaId(session.personaId);

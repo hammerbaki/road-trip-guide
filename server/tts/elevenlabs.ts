@@ -6,6 +6,8 @@ const CLIENT_VOICE_ID = "29vD33N1CtxCmqQRPOHJ";
 const CLEVEL_CEO_VOICE_ID = "uyVNoMrnUku1dZyVEXwD";
 const CLEVEL_ATLAS_VOICE_ID = "ZJCNdZEjYwkOElxugmW2";
 const ANALYST_VOICE_ID = "Xb7hH8MSUJpSbSDYk0k2";
+const CONFERENCE_ATLAS_VOICE_ID = "ZJCNdZEjYwkOElxugmW2";
+const CONFERENCE_CLIENT_VOICE_ID = "XB0fDUnXU5powFXDhCwa";
 const MODEL_ID = "eleven_multilingual_v2";
 
 export function getVoiceIdForRole(role?: string): string {
@@ -13,6 +15,8 @@ export function getVoiceIdForRole(role?: string): string {
   if (role === "clevel-ceo") return CLEVEL_CEO_VOICE_ID;
   if (role === "clevel-atlas") return CLEVEL_ATLAS_VOICE_ID;
   if (role === "analyst") return ANALYST_VOICE_ID;
+  if (role === "conference-atlas") return CONFERENCE_ATLAS_VOICE_ID;
+  if (role === "conference-client") return CONFERENCE_CLIENT_VOICE_ID;
   return ATLAS_VOICE_ID;
 }
 

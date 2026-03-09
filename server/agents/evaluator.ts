@@ -146,6 +146,32 @@ function buildCLevelEvalPrompt(_ctx: EvaluateContext): string {
 }`;
 }
 
+function buildConferenceEvalPrompt(_ctx: EvaluateContext): string {
+  return `당신은 AI 안내 도우미의 품질을 평가하는 전문가입니다. 아래 AI 리더십 과정 안내 도우미의 대화를 평가하세요.
+
+평가 기준 (각 10점 만점):
+1. 정보의 정확성: RAG 지식 체계에 근거한 정확한 팩트 안내 여부. 할루시네이션 없이 과정 일정, 강사, 장소, 참가비 등을 정확히 전달했는지 평가.
+2. 품격 있는 응답: CEO 대상에 적합한 격식체 존댓말, 과도한 아부 없이 신뢰감 있는 안내 톤을 유지했는지 평가.
+3. 과정 가치 전달: 과정의 차별점(맞춤형 AI 에이전트, 중국 현장 워크숍, 최고위급 네트워킹)을 질문 맥락에 맞게 자연스럽게 녹여 전달했는지 평가.
+
+추가로 반드시 포함:
+- actionable_insight: 다음 안내에서 즉시 개선할 수 있는 구체적이고 실행 가능한 한 줄 조언 (50자 이내)
+
+출력 형식 (JSON만 출력):
+{
+  "overallScore": 75,
+  "metrics": [
+    {"name": "정보의 정확성", "score": 7, "maxScore": 10, "description": "평가 설명"},
+    {"name": "품격 있는 응답", "score": 8, "maxScore": 10, "description": "평가 설명"},
+    {"name": "과정 가치 전달", "score": 7, "maxScore": 10, "description": "평가 설명"}
+  ],
+  "summary": "종합 평가 요약",
+  "strengths": ["강점1", "강점2"],
+  "improvements": ["개선점1", "개선점2"],
+  "actionable_insight": "다음 안내에서 바로 적용할 조언"
+}`;
+}
+
 function buildCareerEvalPrompt(_ctx: EvaluateContext): string {
   return `당신은 직업상담 품질 평가 전문가입니다. 아래 커리어 상담사 AI의 대화를 평가하세요.
 
@@ -229,6 +255,8 @@ export async function evaluateSession(ctx: EvaluateContext): Promise<EvaluationR
     ? (ctx.brand === "kaim" ? buildKaimEvalPrompt(ctx) : buildBrandEvalPrompt(ctx))
     : ctx.mode === "clevel"
     ? (useScoreEval ? buildCLevelScoreEvalPrompt(ctx) : buildCLevelEvalPrompt(ctx))
+    : ctx.mode === "conference"
+    ? buildConferenceEvalPrompt(ctx)
     : buildCareerEvalPrompt(ctx);
 
   try {
@@ -330,6 +358,21 @@ function getFallbackEvaluation(ctx: EvaluateContext): EvaluationResult {
       ],
       strategicAdvice: "",
       briefingScript: "회장님, 현재 분석에 일시적 오류가 발생하여 기본 보고서를 제공합니다. 안정적인 분석 환경 확보 후 재시도를 권고드립니다.",
+    };
+  }
+
+  if (ctx.mode === "conference") {
+    return {
+      mode: "conference",
+      overallScore: baseScore,
+      metrics: [
+        { name: "정보의 정확성", score: 7, maxScore: 10, description: "팩트 기반 안내" },
+        { name: "품격 있는 응답", score: 7, maxScore: 10, description: "격식체 톤 유지" },
+        { name: "과정 가치 전달", score: 6, maxScore: 10, description: "과정 가치 전달" },
+      ],
+      summary: "AI 평가에 일시적 오류가 발생하여 기본 평가를 제공합니다.",
+      strengths: ["기본적인 안내 진행"],
+      improvements: ["상세한 평가를 위해 다시 시도해주세요"],
     };
   }
 

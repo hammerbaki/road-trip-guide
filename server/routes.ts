@@ -7,6 +7,7 @@ import { getClientAgentResponse } from "./agents/client-agent";
 import { getBrandAtlasResponse, getBrandAgentContext } from "./agents/brand-agent";
 import { getCareerAtlasResponse, getCareerAgentContext } from "./agents/career-agent";
 import { getCLevelAtlasResponse, getCLevelAgentContext, saveCLevelFile } from "./agents/clevel-agent";
+import { getConferenceAtlasResponse, getConferenceAgentContext, saveConferenceFile } from "./agents/conference-agent";
 import { evaluateSession } from "./agents/evaluator";
 import { storage } from "./storage";
 import { synthesizeSpeech, synthesizeSpeechStream, getVoiceIdForRole } from "./tts/elevenlabs";
@@ -24,6 +25,10 @@ const ALLOWED_STT_MIMES = new Set([
 
 async function generateDynamicGreeting(mode: AgentMode, brand: BrandType): Promise<string> {
   const greetingInstruction = "첫 인사를 건네세요. 자신의 역할을 간단히 소개하고, 상대방이 어떤 도움을 받을 수 있는지 자연스럽게 안내해 주세요.";
+
+  if (mode === "conference") {
+    return "안녕하세요. 환경재단과 매일경제가 공동 주최하는 제1기 AI 리더십 과정 안내 도우미입니다. 과정 일정, 커리큘럼, 장소, 중국 현장 워크숍 등 궁금하신 사항을 편하게 말씀해 주십시오.";
+  }
 
   try {
     if (mode === "brand") {
@@ -118,6 +123,12 @@ export async function registerRoutes(
         });
       } else if (mode === "clevel") {
         atlasMessage = await getCLevelAtlasResponse({
+          personaId: personaId || "manual",
+          message: clientMessage,
+          conversationHistory: updatedHistory,
+        });
+      } else if (mode === "conference") {
+        atlasMessage = await getConferenceAtlasResponse({
           personaId: personaId || "manual",
           message: clientMessage,
           conversationHistory: updatedHistory,
@@ -386,6 +397,9 @@ export async function registerRoutes(
       } else if (mode === "clevel") {
         const ctx = getCLevelAgentContext();
         return res.json(ctx);
+      } else if (mode === "conference") {
+        const ctx = getConferenceAgentContext();
+        return res.json(ctx);
       } else {
         const ctx = getCareerAgentContext();
         return res.json(ctx);
@@ -399,8 +413,8 @@ export async function registerRoutes(
   app.put("/api/agent-context", (req, res) => {
     try {
       const { mode, type, content } = req.body;
-      if (mode !== "clevel") {
-        return res.status(400).json({ message: "Only clevel mode editing is supported" });
+      if (mode !== "clevel" && mode !== "conference") {
+        return res.status(400).json({ message: "Only clevel and conference mode editing is supported" });
       }
       if (type !== "system_prompt" && type !== "rag_knowledge") {
         return res.status(400).json({ message: "Invalid type. Must be system_prompt or rag_knowledge" });
@@ -411,7 +425,11 @@ export async function registerRoutes(
       if (content.length > 500000) {
         return res.status(400).json({ message: "Content too large (max 500KB)" });
       }
-      saveCLevelFile(type, content);
+      if (mode === "conference") {
+        saveConferenceFile(type, content);
+      } else {
+        saveCLevelFile(type, content);
+      }
       return res.json({ success: true });
     } catch (error: any) {
       console.error("[AgentContext] Save error:", error.message);

@@ -12,6 +12,7 @@ import brandLogo from "@assets/blackyak_trimmed.png";
 import kleannaraLogo from "@assets/kleannara_logo_trimmed.png";
 import kaimLogo from "@assets/image_1771836807892.png";
 import careerLogo from "@assets/image_1771809784332.png";
+import conferenceLogo from "@assets/image_1773022828406.png";
 
 export type VoiceMode = "text" | "voice";
 
@@ -166,6 +167,7 @@ export function ChatPanel({
 
   const getModeLabel = () => {
     if (mode === "career") return "커리어 아틀라스";
+    if (mode === "conference") return "컨퍼런스 아틀라스";
     return brand === "kaim" ? "대한내과학회 아틀라스" : brand === "kleannara" ? "깨끗한나라 아틀라스" : "브랜드 아틀라스";
   };
 
@@ -180,6 +182,7 @@ export function ChatPanel({
   const getLogo = () => {
     if (mode === "career") return careerLogo;
     if (mode === "clevel") return kleannaraLogo;
+    if (mode === "conference") return conferenceLogo;
     if (mode === "brand" && brand === "kleannara") return kleannaraLogo;
     if (mode === "brand" && brand === "kaim") return kaimLogo;
     return brandLogo;

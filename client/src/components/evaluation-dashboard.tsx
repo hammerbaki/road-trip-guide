@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from "react";
-import { type AgentMode, type BrandType, type EvaluationResult, brandMetrics, kaimMetrics, careerMetrics, clevelMetrics } from "@shared/schema";
+import { type AgentMode, type BrandType, type EvaluationResult, brandMetrics, kaimMetrics, careerMetrics, clevelMetrics, conferenceMetrics } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -28,6 +28,7 @@ const AGENT_OPTIONS = [
   { value: "brand-kleannara", label: "브랜드 아틀라스 — 깨끗한나라" },
   { value: "brand-kaim", label: "대한내과학회 에이전트" },
   { value: "clevel", label: "정무감각 아틀라스 — 깨끗한나라" },
+  { value: "conference", label: "컨퍼런스 아틀라스 — AI 리더십 과정" },
 ];
 
 type DeployMethod = "manual" | "auto" | null;
@@ -89,8 +90,8 @@ export function EvaluationDashboard({
   const timerRefs = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   useEffect(() => {
-    if (mode === "clevel" && chatMode === "auto" && !agentContext) {
-      fetch("/api/agent-context?mode=clevel")
+    if ((mode === "clevel" || mode === "conference") && chatMode === "auto" && !agentContext) {
+      fetch(`/api/agent-context?mode=${mode}`)
         .then(r => r.json())
         .then(data => setAgentContext(data))
         .catch(() => {});
@@ -102,11 +103,15 @@ export function EvaluationDashboard({
     ? (brand === "kaim" ? kaimMetrics : brandMetrics)
     : isClevelScoreMode
     ? clevelMetrics
+    : mode === "conference"
+    ? conferenceMetrics
     : careerMetrics;
   const modeLabel = mode === "brand"
     ? (brand === "kaim" ? "대한내과학회" : "브랜드 아틀라스")
     : mode === "clevel"
     ? "정무감각 아틀라스"
+    : mode === "conference"
+    ? "컨퍼런스 아틀라스"
     : "커리어 아틀라스";
 
   const getScoreColor = (score: number, max: number) => {
@@ -127,6 +132,8 @@ export function EvaluationDashboard({
     ? (brand === "kaim" ? "brand-kaim" : brand === "kleannara" ? "brand-kleannara" : "brand-blackyak")
     : mode === "clevel"
     ? "clevel"
+    : mode === "conference"
+    ? "conference"
     : "career";
 
   const openDeployModal = useCallback(() => {
@@ -154,6 +161,7 @@ export function EvaluationDashboard({
       return "브랜드 아틀라스 — 블랙야크";
     }
     if (mode === "clevel") return "정무감각 아틀라스 — 깨끗한나라";
+    if (mode === "conference") return "컨퍼런스 아틀라스 — AI 리더십 과정";
     return "커리어 아틀라스";
   }, [mode, brand]);
 
@@ -165,6 +173,7 @@ export function EvaluationDashboard({
       return "블랙야크";
     }
     if (mode === "clevel") return "깨끗한나라 C-Level";
+    if (mode === "conference") return "AI 리더십 과정";
     return "커리어 상담";
   }, [mode, brand, persona]);
 
@@ -711,10 +720,11 @@ export function EvaluationDashboard({
         phaseLabel={phaseLabel}
       />
 
-      {isClevelScoreMode && agentContext && (
+      {(isClevelScoreMode || mode === "conference") && agentContext && (
         <PromptEditorModal
           open={editorOpen}
           onClose={() => setEditorOpen(false)}
+          mode={mode}
           type={editorType}
           content={editorType === "system_prompt" ? agentContext.system_prompt : (agentContext.rag_knowledge_content || "")}
           onSaved={(newContent) => {
@@ -929,12 +939,14 @@ function parseIntoSections(content: string): PromptSection[] {
 function PromptEditorModal({
   open,
   onClose,
+  mode,
   type,
   content,
   onSaved,
 }: {
   open: boolean;
   onClose: () => void;
+  mode: AgentMode;
   type: "system_prompt" | "rag_knowledge";
   content: string;
   onSaved: (newContent: string) => void;
@@ -989,7 +1001,7 @@ function PromptEditorModal({
       const response = await fetch("/api/agent-context", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode: "clevel", type, content: fullContent }),
+        body: JSON.stringify({ mode, type, content: fullContent }),
       });
 
       if (!response.ok) {

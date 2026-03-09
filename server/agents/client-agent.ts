@@ -1,5 +1,5 @@
 import OpenAI from "openai";
-import { blackyakPersonas, kleannaraPersonas, kaimPersonas, careerPersonas, clevelPersonas, type AgentMode, type BrandType } from "../../shared/schema";
+import { blackyakPersonas, kleannaraPersonas, kaimPersonas, careerPersonas, clevelPersonas, conferencePersonas, type AgentMode, type BrandType } from "../../shared/schema";
 import { retrieveSimilarCases, type CaseDocument } from "../rag/retriever";
 
 const openai = new OpenAI({
@@ -26,6 +26,8 @@ function getPersonaSystemPrompt(mode: AgentMode, brand: BrandType, personaId: st
     ? (brand === "kaim" ? kaimPersonas : brand === "kleannara" ? kleannaraPersonas : blackyakPersonas)
     : mode === "clevel"
     ? clevelPersonas
+    : mode === "conference"
+    ? conferencePersonas
     : careerPersonas;
   const persona = allPersonas.find((p) => p.id === personaId);
 
@@ -491,6 +493,20 @@ ${CLEVEL_VARIATION_RULES}`,
 - 전략 참모에게 경영 현황에 대한 보고를 요구하세요.
 - 한국어로 대화하세요.
 - 상담사의 인사말에 자연스럽게 반응하며 대화를 이어가세요.`;
+  }
+
+  if (mode === "conference") {
+    return `${VOICE_RULES}당신은 AI 리더십 과정에 관심이 있는 수강 예정자 또는 외부 문의자 역할을 하는 AI입니다.
+
+페르소나: ${persona.name}
+상세 설명: ${persona.description}
+
+지침:
+- CEO 또는 고위 경영진으로서 격식 있는 존댓말을 사용하세요.
+- 과정 일정, 커리큘럼, 강사진, 참가비, 중국 워크숍 등 구체적인 정보를 요구하세요.
+- 안내 도우미의 답변이 모호하면 "좀 더 구체적으로 알려주실 수 있을까요?"로 명확한 정보를 요구하세요.
+- 한국어로 대화하세요.
+- 안내 도우미의 인사말에 자연스럽게 반응하며 궁금한 사항을 질문하세요.`;
   }
 
   if (mode === "career") {

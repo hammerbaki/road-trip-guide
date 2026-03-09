@@ -9,7 +9,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 
-export type AgentMode = "brand" | "career" | "clevel";
+export type AgentMode = "brand" | "career" | "clevel" | "conference";
 export type BrandType = "blackyak" | "kleannara" | "kaim";
 
 export interface ChatMessage {
@@ -77,7 +77,7 @@ export type InsertSession = z.infer<typeof insertSessionSchema>;
 export type Session = typeof sessions.$inferSelect;
 
 export const createSessionSchema = z.object({
-  mode: z.enum(["brand", "career", "clevel"]),
+  mode: z.enum(["brand", "career", "clevel", "conference"]),
   brand: z.string().nullable().optional(),
   chatMode: z.enum(["auto", "manual"]),
   personaId: z.string().nullable().optional(),
@@ -91,7 +91,7 @@ export const updateMessagesSchema = z.object({
 });
 
 export const evaluationResultSchema = z.object({
-  mode: z.enum(["brand", "career", "clevel"]),
+  mode: z.enum(["brand", "career", "clevel", "conference"]),
   overallScore: z.number(),
   metrics: z.array(
     z.object({
@@ -119,7 +119,7 @@ export const evaluationResultSchema = z.object({
 });
 
 export const chatTurnSchema = z.object({
-  mode: z.enum(["brand", "career", "clevel"]),
+  mode: z.enum(["brand", "career", "clevel", "conference"]),
   brand: z
     .enum(["blackyak", "kleannara", "kaim"])
     .optional()
@@ -137,7 +137,7 @@ export const chatTurnSchema = z.object({
 export type ChatTurnRequest = z.infer<typeof chatTurnSchema>;
 
 export const evaluateSessionSchema = z.object({
-  mode: z.enum(["brand", "career", "clevel"]),
+  mode: z.enum(["brand", "career", "clevel", "conference"]),
   brand: z
     .enum(["blackyak", "kleannara", "kaim"])
     .optional()
@@ -423,6 +423,60 @@ export const clevelMetrics = [
     key: "clevelTone",
     name: "C-Level 톤앤매너",
     description: "CEO 보고에 적합한 간결하고 격식 있는 보고 톤",
+  },
+];
+
+export const conferencePersonas: Persona[] = [
+  {
+    id: "conference-1",
+    name: "커리큘럼과 일정이 궁금한 수강생",
+    description:
+      "AI 리더십 과정의 주차별 강의 내용, 강사진, 수업 시간 등을 구체적으로 확인하고 싶은 현직 CEO",
+    mode: "conference",
+    prompts: [
+      "다음 주 강의는 어떤 내용인가요?",
+      "커리큘럼 전체 일정을 알려주세요.",
+    ],
+  },
+  {
+    id: "conference-2",
+    name: "중국 항저우 워크숍에 관심 있는 수강생",
+    description:
+      "항저우 인사이트 투어의 방문 기업, 일정, 참가비, 포함 사항 등을 자세히 알고 싶은 참가 예정자",
+    mode: "conference",
+    prompts: [
+      "중국 워크숍 일정과 방문 기업을 알려주세요.",
+      "항저우 인사이트 투어 참가비와 포함 사항이 궁금합니다.",
+    ],
+  },
+  {
+    id: "conference-3",
+    name: "과정 가치와 신청 방법을 묻는 외부 문의자",
+    description:
+      "AI 리더십 과정의 차별점, 참가 자격, 신청 절차, 참가비 등을 알아보는 잠재 수강생",
+    mode: "conference",
+    prompts: [
+      "이 과정의 차별점은 무엇인가요?",
+      "참가 자격과 신청 방법을 알려주세요.",
+    ],
+  },
+];
+
+export const conferenceMetrics = [
+  {
+    key: "informationAccuracy",
+    name: "정보의 정확성",
+    description: "RAG 지식 체계에 근거한 정확한 팩트 안내와 할루시네이션 방지",
+  },
+  {
+    key: "dignifiedResponse",
+    name: "품격 있는 응답",
+    description: "CEO 대상에 적합한 격식체 존댓말과 신뢰감 있는 안내 톤",
+  },
+  {
+    key: "courseValueDelivery",
+    name: "과정 가치 전달",
+    description: "과정의 차별점과 핵심 가치를 자연스럽게 녹여 전달하는 능력",
   },
 ];
 

@@ -1,4 +1,5 @@
 import React from "react";
+import type { CardProps } from "@/components/dynamic-viewer";
 
 type WeekStatus = "past" | "current" | "future" | "workshop" | "final";
 
@@ -39,93 +40,90 @@ function dotStyle(status: WeekStatus): React.CSSProperties {
   }
 }
 
-/** 10주 커리큘럼 타임라인 카드 */
-export default function CardCurriculum() {
+export default function CardCurriculum({ isChatOpen }: CardProps) {
   return (
     <div className="w-full h-full flex-1 bg-white rounded-lg overflow-hidden overflow-y-auto">
-      {/* Header */}
       <div
-        className="relative text-white"
-        style={{ background: "linear-gradient(135deg,#2d8c4e 0%,#1a6b38 100%)", padding: "24px 24px 28px" }}
+        className="transition-[padding] duration-700 ease-in-out"
+        style={{ paddingRight: isChatOpen ? 420 : 0 }}
       >
-        <div className="absolute left-0 right-0" style={{ bottom: -16, height: 32, background: "#fff", borderRadius: "16px 16px 0 0" }} />
-        <span className="inline-block text-xs font-medium mb-2 rounded-full" style={{ background: "rgba(255,255,255,.2)", padding: "3px 12px" }}>
-          2026 환경재단 · 매일경제
-        </span>
-        <h1 className="text-xl font-bold leading-snug">
-          제1기 AI 리더십 과정
-          <br />
-          10주 커리큘럼
-        </h1>
-        <p className="text-xs mt-1" style={{ opacity: 0.85 }}>
-          매주 목요일 오후 6시~9시 · 반얀트리 클럽 앤 스파 서울
-        </p>
-      </div>
+        <div
+          className="relative text-white"
+          style={{ background: "linear-gradient(135deg,#2d8c4e 0%,#1a6b38 100%)", padding: "24px 24px 28px" }}
+        >
+          <div className="absolute left-0 right-0" style={{ bottom: -16, height: 32, background: "#fff", borderRadius: "16px 16px 0 0" }} />
+          <span className="inline-block text-xs font-medium mb-2 rounded-full" style={{ background: "rgba(255,255,255,.2)", padding: "3px 12px" }}>
+            2026 환경재단 · 매일경제
+          </span>
+          <h1 className="text-xl font-bold leading-snug">
+            제1기 AI 리더십 과정
+            <br />
+            10주 커리큘럼
+          </h1>
+          <p className="text-xs mt-1" style={{ opacity: 0.85 }}>
+            매주 목요일 오후 6시~9시 · 반얀트리 클럽 앤 스파 서울
+          </p>
+        </div>
 
-      {/* Timeline */}
-      <div className="px-6 pt-2.5 pb-4 sm:grid sm:grid-cols-2 sm:gap-x-6 max-sm:px-4 max-sm:pt-2 max-sm:pb-3.5">
-        {weeks.map((w, i) => {
-          const isLast = i === weeks.length - 1;
-          const isPast = w.status === "past";
-          const isWorkshop = w.status === "workshop";
-          const numColor = isPast ? "#999" : isWorkshop ? "#e8a838" : "#2d8c4e";
+        <div className="px-6 pt-2.5 pb-4 sm:grid sm:grid-cols-2 sm:gap-x-6 max-sm:px-4 max-sm:pt-2 max-sm:pb-3.5">
+          {weeks.map((w, i) => {
+            const isLast = i === weeks.length - 1;
+            const isPast = w.status === "past";
+            const isWorkshop = w.status === "workshop";
+            const numColor = isPast ? "#999" : isWorkshop ? "#e8a838" : "#2d8c4e";
 
-          const content = (
-            <div className="flex gap-3.5 relative" key={w.num}>
-              {/* dot column */}
-              <div className="flex flex-col items-center shrink-0" style={{ width: 16 }}>
-                <div style={dotStyle(w.status)} />
-                {!isLast && <div className="flex-grow" style={{ width: 2, background: "#e0e0e0", minHeight: 6 }} />}
-              </div>
-
-              {/* content */}
-              <div className="flex-1 pb-3.5">
-                <div className="flex items-center gap-2 mb-0.5">
-                  <span className="text-xs font-bold" style={{ color: numColor }}>
-                    {w.num}
-                  </span>
-                  <span className="text-xs text-gray-400">{w.date}</span>
+            return (
+              <div className="flex gap-3.5 relative" key={w.num}>
+                <div className="flex flex-col items-center shrink-0" style={{ width: 16 }}>
+                  <div style={dotStyle(w.status)} />
+                  {!isLast && <div className="flex-grow" style={{ width: 2, background: "#e0e0e0", minHeight: 6 }} />}
                 </div>
 
-                {isWorkshop ? (
-                  <div className="rounded-lg p-2.5 mb-0.5" style={{ background: "linear-gradient(135deg,#fef9ee,#fdf2dc)", border: "1px solid #f0d68a" }}>
-                    {w.lectures.map((l) => (
-                      <div key={l} className="text-xs text-gray-700 leading-relaxed flex items-start gap-1">
-                        <span className="font-bold" style={{ color: "#e8a838" }}>
+                <div className="flex-1 pb-3.5">
+                  <div className="flex items-center gap-2 mb-0.5">
+                    <span className="text-xs font-bold" style={{ color: numColor }}>
+                      {w.num}
+                    </span>
+                    <span className="text-xs text-gray-400">{w.date}</span>
+                  </div>
+
+                  {isWorkshop ? (
+                    <div className="rounded-lg p-2.5 mb-0.5" style={{ background: "linear-gradient(135deg,#fef9ee,#fdf2dc)", border: "1px solid #f0d68a" }}>
+                      {w.lectures.map((l) => (
+                        <div key={l} className="text-xs text-gray-700 leading-relaxed flex items-start gap-1">
+                          <span className="font-bold" style={{ color: "#e8a838" }}>
+                            ·
+                          </span>
+                          {l}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    w.lectures.map((l) => (
+                      <div key={l} className={`text-xs leading-relaxed flex items-start gap-1 ${isPast ? "text-gray-400" : "text-gray-700"}`}>
+                        <span className="font-bold" style={{ color: "#2d8c4e" }}>
                           ·
                         </span>
                         {l}
                       </div>
-                    ))}
-                  </div>
-                ) : (
-                  w.lectures.map((l) => (
-                    <div key={l} className={`text-xs leading-relaxed flex items-start gap-1 ${isPast ? "text-gray-400" : "text-gray-700"}`}>
-                      <span className="font-bold" style={{ color: "#2d8c4e" }}>
-                        ·
-                      </span>
-                      {l}
-                    </div>
-                  ))
-                )}
+                    ))
+                  )}
+                </div>
               </div>
-            </div>
-          );
+            );
+          })}
+        </div>
 
-          return content;
-        })}
-      </div>
-
-      {/* Footer */}
-      <div className="bg-gray-50 border-t border-gray-100 py-3.5 px-6 text-center max-sm:px-4 max-sm:py-3">
-        <p className="text-xs text-gray-400 leading-relaxed">
-          매주 김문수 주임교수의 <strong className="text-gray-600">AI 최신 기술 브리핑</strong> 포함
-          <br />
-          <span className="font-semibold" style={{ color: "#2d8c4e" }}>
-            환경재단 × 매일경제
-          </span>{" "}
-          공동기획
-        </p>
+        <div className="bg-gray-50 border-t border-gray-100 py-3.5 px-6 text-center max-sm:px-4 max-sm:py-3">
+          <p className="text-xs text-gray-400 leading-relaxed">
+            매주 김문수 주임교수의 <strong className="text-gray-600">AI 최신 기술 브리핑</strong> 포함
+            <br />
+            <span className="font-semibold" style={{ color: "#2d8c4e" }}>
+              환경재단 × 매일경제
+            </span>{" "}
+            공동기획
+          </p>
+        </div>
       </div>
     </div>
   );

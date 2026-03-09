@@ -1,4 +1,4 @@
-import React from "react";
+import type { CardProps } from "@/components/dynamic-viewer";
 
 const companiesList = [
   { name: "BNZ파트너스", title: "대표이사" },
@@ -74,129 +74,124 @@ const legacyCourses = [
   { year: "2026", name: "AI 리더십 과정" },
 ];
 
-/** 원우 네트워크 카드 */
-export default function CardNetwork() {
+export default function CardNetwork({ isChatOpen }: CardProps) {
   return (
     <div className="w-full h-full flex-1 bg-white rounded-lg overflow-hidden overflow-y-auto">
-      {/* Header */}
       <div
-        className="relative text-white overflow-hidden"
-        style={{ background: "linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#2d8c4e 100%)", padding: "24px 24px 28px" }}
+        className="transition-[padding] duration-700 ease-in-out"
+        style={{ paddingRight: isChatOpen ? 420 : 0 }}
       >
         <div
-          className="absolute rounded-full pointer-events-none"
-          style={{ top: -20, right: -20, width: 120, height: 120, border: "1px solid rgba(255,255,255,.05)" }}
-        />
-        <div className="absolute left-0 right-0" style={{ bottom: -16, height: 32, background: "#fff", borderRadius: "16px 16px 0 0" }} />
-        <span className="inline-block text-xs font-medium mb-2 rounded-full" style={{ background: "rgba(255,255,255,.15)", padding: "3px 12px" }}>
-          EXECUTIVE NETWORK 2026
-        </span>
-        <h1 className="text-xl font-bold">원우 네트워크</h1>
-        <p className="text-xs mt-1" style={{ opacity: 0.8 }}>
-          각계 최고위 경영자들이 함께하는 프리미엄 네트워크
-        </p>
-      </div>
+          className="relative text-white overflow-hidden"
+          style={{ background: "linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#2d8c4e 100%)", padding: "24px 24px 28px" }}
+        >
+          <div
+            className="absolute rounded-full pointer-events-none"
+            style={{ top: -20, right: -20, width: 120, height: 120, border: "1px solid rgba(255,255,255,.05)" }}
+          />
+          <div className="absolute left-0 right-0" style={{ bottom: -16, height: 32, background: "#fff", borderRadius: "16px 16px 0 0" }} />
+          <span className="inline-block text-xs font-medium mb-2 rounded-full" style={{ background: "rgba(255,255,255,.15)", padding: "3px 12px" }}>
+            EXECUTIVE NETWORK 2026
+          </span>
+          <h1 className="text-xl font-bold">원우 네트워크</h1>
+          <p className="text-xs mt-1" style={{ opacity: 0.8 }}>
+            각계 최고위 경영자들이 함께하는 프리미엄 네트워크
+          </p>
+        </div>
 
-      {/* Stat bar */}
-      <div className="flex justify-around py-2 px-6 border-b border-gray-100 sm:px-12 sm:py-2.5 max-sm:px-4 max-sm:py-1.5">
-        {[
-          { num: "51", label: "참여 원우" },
-          { num: "12+", label: "산업 분야" },
-          { num: "CEO급", label: "참여자 직급" },
-        ].map((s) => (
-          <div key={s.label} className="text-center">
-            <div className="text-[22px] font-bold max-sm:text-lg" style={{ color: "#2d8c4e" }}>
-              {s.num}
+        <div className="flex justify-around py-2 px-6 border-b border-gray-100 sm:px-12 sm:py-2.5 max-sm:px-4 max-sm:py-1.5">
+          {[
+            { num: "51", label: "참여 원우" },
+            { num: "12+", label: "산업 분야" },
+            { num: "CEO급", label: "참여자 직급" },
+          ].map((s) => (
+            <div key={s.label} className="text-center">
+              <div className="text-[22px] font-bold max-sm:text-lg" style={{ color: "#2d8c4e" }}>
+                {s.num}
+              </div>
+              <div className="text-[10px] text-gray-400 mt-px">{s.label}</div>
             </div>
-            <div className="text-[10px] text-gray-400 mt-px">{s.label}</div>
-          </div>
-        ))}
-      </div>
-
-      {/* Companies */}
-      <div className="text-xs font-bold text-gray-400 tracking-wider px-6 pt-2.5 pb-1 max-sm:px-4">참여 기업 · 직급 (가나다순)</div>
-      <div className="flex flex-wrap gap-1.5 px-6 pb-3 max-sm:px-4">
-        {companiesList.map((c) => (
-          <div key={c.name} className="inline-flex items-center gap-1 bg-gray-50 border border-gray-100 rounded-lg px-3 py-1.5">
-            <div className="flex flex-col">
-              <span className="text-xs font-semibold text-gray-800">{c.name}</span>
-              <span className="text-[10px] text-gray-400">{c.title}</span>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Divider */}
-      <div className="h-px bg-gray-100 mx-6 max-sm:mx-4" />
-
-      {/* Industries */}
-      <div className="text-xs font-bold text-gray-400 tracking-wider px-6 pt-2.5 pb-1 max-sm:px-4">참여 산업 분야</div>
-      <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5 px-6 pb-3 max-sm:px-4">
-        {industries.map((ind) => (
-          <div key={ind.name} className="text-center bg-gray-50 rounded-lg py-2 px-1">
-            <div className="text-lg mb-0.5">{ind.icon}</div>
-            <div className="text-[10px] text-gray-500 font-medium">{ind.name}</div>
-          </div>
-        ))}
-      </div>
-
-      {/* Divider */}
-      <div className="h-px bg-gray-100 mx-6 max-sm:mx-4" />
-
-      {/* Benefits */}
-      <div className="text-xs font-bold text-gray-400 tracking-wider px-6 pt-2 pb-1 max-sm:px-4">수료 후 혜택</div>
-      <div className="grid grid-cols-2 max-sm:grid-cols-1 gap-2 px-6 pb-3.5 max-sm:px-4">
-        <div className="bg-gray-50 rounded-lg p-3.5">
-          <div className="flex items-center gap-1.5 mb-1">
-            <span className="text-lg">🏛️</span>
-            <span className="text-[13px] font-bold text-gray-800">총원우회 가입</span>
-          </div>
-          <div className="text-xs text-gray-500 leading-relaxed">
-            수료 즉시 자동 가입. 역대 리더십 과정 수료생들과의 <span className="font-semibold" style={{ color: "#2d8c4e" }}>확대 네트워크</span> 연결
-          </div>
-        </div>
-        <div className="bg-gray-50 rounded-lg p-3.5">
-          <div className="flex items-center gap-1.5 mb-1">
-            <span className="text-lg">🎤</span>
-            <span className="text-[13px] font-bold text-gray-800">AI포럼 연 5회</span>
-          </div>
-          <div className="text-xs text-gray-500 leading-relaxed">
-            최신 AI 동향, 산업 적용 사례, 정책 변화를 <span className="font-semibold" style={{ color: "#2d8c4e" }}>지속적으로 업데이트</span>. 포럼비 참가비 포함
-          </div>
-        </div>
-      </div>
-
-      {/* Legacy */}
-      <div
-        className="mx-6 mb-3.5 rounded-lg p-3 max-sm:mx-4"
-        style={{ background: "linear-gradient(135deg,#f8fffe,#f0faf5)", border: "1px solid #d4edda" }}
-      >
-        <div className="text-xs font-bold mb-1.5" style={{ color: "#2d8c4e" }}>
-          환경재단 역대 리더십 과정
-        </div>
-        <div className="flex flex-wrap gap-1.5">
-          {legacyCourses.map((lc) => (
-            <span
-              key={lc.year}
-              className="text-[10.5px] text-gray-600 bg-white rounded px-2.5 py-0.5"
-              style={{ border: "1px solid #d4edda" }}
-            >
-              <strong style={{ color: "#1a6b38" }}>{lc.year}</strong> {lc.name}
-            </span>
           ))}
         </div>
-      </div>
 
-      {/* Footer */}
-      <div className="bg-gray-50 border-t border-gray-100 py-3 px-6 text-center max-sm:px-4 max-sm:py-2.5">
-        <p className="text-xs text-gray-400 leading-relaxed">
-          정부 · 기업 · 시민사회 · 학계 · 예술 · 전문분야 리더 교류
-          <br />
-          <span className="font-semibold" style={{ color: "#2d8c4e" }}>
-            환경재단 × 매일경제
-          </span>{" "}
-          공동기획
-        </p>
+        <div className="text-xs font-bold text-gray-400 tracking-wider px-6 pt-2.5 pb-1 max-sm:px-4">참여 기업 · 직급 (가나다순)</div>
+        <div className="flex flex-wrap gap-1.5 px-6 pb-3 max-sm:px-4">
+          {companiesList.map((c) => (
+            <div key={c.name} className="inline-flex items-center gap-1 bg-gray-50 border border-gray-100 rounded-lg px-3 py-1.5">
+              <div className="flex flex-col">
+                <span className="text-xs font-semibold text-gray-800">{c.name}</span>
+                <span className="text-[10px] text-gray-400">{c.title}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="h-px bg-gray-100 mx-6 max-sm:mx-4" />
+
+        <div className="text-xs font-bold text-gray-400 tracking-wider px-6 pt-2.5 pb-1 max-sm:px-4">참여 산업 분야</div>
+        <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5 px-6 pb-3 max-sm:px-4">
+          {industries.map((ind) => (
+            <div key={ind.name} className="text-center bg-gray-50 rounded-lg py-2 px-1">
+              <div className="text-lg mb-0.5">{ind.icon}</div>
+              <div className="text-[10px] text-gray-500 font-medium">{ind.name}</div>
+            </div>
+          ))}
+        </div>
+
+        <div className="h-px bg-gray-100 mx-6 max-sm:mx-4" />
+
+        <div className="text-xs font-bold text-gray-400 tracking-wider px-6 pt-2 pb-1 max-sm:px-4">수료 후 혜택</div>
+        <div className="grid grid-cols-2 max-sm:grid-cols-1 gap-2 px-6 pb-3.5 max-sm:px-4">
+          <div className="bg-gray-50 rounded-lg p-3.5">
+            <div className="flex items-center gap-1.5 mb-1">
+              <span className="text-lg">🏛️</span>
+              <span className="text-[13px] font-bold text-gray-800">총원우회 가입</span>
+            </div>
+            <div className="text-xs text-gray-500 leading-relaxed">
+              수료 즉시 자동 가입. 역대 리더십 과정 수료생들과의 <span className="font-semibold" style={{ color: "#2d8c4e" }}>확대 네트워크</span> 연결
+            </div>
+          </div>
+          <div className="bg-gray-50 rounded-lg p-3.5">
+            <div className="flex items-center gap-1.5 mb-1">
+              <span className="text-lg">🎤</span>
+              <span className="text-[13px] font-bold text-gray-800">AI포럼 연 5회</span>
+            </div>
+            <div className="text-xs text-gray-500 leading-relaxed">
+              최신 AI 동향, 산업 적용 사례, 정책 변화를 <span className="font-semibold" style={{ color: "#2d8c4e" }}>지속적으로 업데이트</span>. 포럼비 참가비 포함
+            </div>
+          </div>
+        </div>
+
+        <div
+          className="mx-6 mb-3.5 rounded-lg p-3 max-sm:mx-4"
+          style={{ background: "linear-gradient(135deg,#f8fffe,#f0faf5)", border: "1px solid #d4edda" }}
+        >
+          <div className="text-xs font-bold mb-1.5" style={{ color: "#2d8c4e" }}>
+            환경재단 역대 리더십 과정
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {legacyCourses.map((lc) => (
+              <span
+                key={lc.year}
+                className="text-[10.5px] text-gray-600 bg-white rounded px-2.5 py-0.5"
+                style={{ border: "1px solid #d4edda" }}
+              >
+                <strong style={{ color: "#1a6b38" }}>{lc.year}</strong> {lc.name}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="bg-gray-50 border-t border-gray-100 py-3 px-6 text-center max-sm:px-4 max-sm:py-2.5">
+          <p className="text-xs text-gray-400 leading-relaxed">
+            정부 · 기업 · 시민사회 · 학계 · 예술 · 전문분야 리더 교류
+            <br />
+            <span className="font-semibold" style={{ color: "#2d8c4e" }}>
+              환경재단 × 매일경제
+            </span>{" "}
+            공동기획
+          </p>
+        </div>
       </div>
     </div>
   );

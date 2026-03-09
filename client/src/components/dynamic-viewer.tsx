@@ -10,7 +10,11 @@ import {
   CardVenue,
 } from "@/components/cards";
 
-const CARD_MAP: Record<string, React.ComponentType> = {
+export interface CardProps {
+  isChatOpen?: boolean;
+}
+
+const CARD_MAP: Record<string, React.ComponentType<CardProps>> = {
   card_main: CardMain,
   card_overview: CardOverview,
   card_curriculum: CardCurriculum,
@@ -23,9 +27,10 @@ const CARD_MAP: Record<string, React.ComponentType> = {
 
 interface DynamicViewerProps {
   activeCard: string;
+  isChatOpen?: boolean;
 }
 
-export function DynamicViewer({ activeCard }: DynamicViewerProps) {
+export function DynamicViewer({ activeCard, isChatOpen }: DynamicViewerProps) {
   if (activeCard === "init") {
     return (
       <div
@@ -52,7 +57,7 @@ export function DynamicViewer({ activeCard }: DynamicViewerProps) {
         key={activeCard}
         className="w-full h-full flex-1 min-h-0 animate-page-crossfade"
       >
-        <CardComponent />
+        <CardComponent isChatOpen={isChatOpen} />
       </div>
     </div>
   );

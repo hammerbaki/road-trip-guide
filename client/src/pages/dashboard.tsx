@@ -926,7 +926,7 @@ export default function Dashboard() {
                   </button>
                 </div>
               )}
-              <DynamicViewer activeCard={activeCard} />
+              <DynamicViewer activeCard={activeCard} isChatOpen={isChatOpen} />
             </div>
 
             {!isChatOpen && (

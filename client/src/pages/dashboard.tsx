@@ -10,10 +10,10 @@ import { apiRequest } from "@/lib/queryClient";
 import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 export default function Dashboard() {
-  const [mode, setMode] = useState<AgentMode>("clevel");
+  const [mode, setMode] = useState<AgentMode>("conference");
   const [brand, setBrand] = useState<BrandType>("blackyak");
   const [chatMode, setChatMode] = useState<ChatMode>("auto");
-  const [personaId, setPersonaId] = useState<string | null>("clevel-2");
+  const [personaId, setPersonaId] = useState<string | null>("conference-1");
   const [messages, setMessages] = useState<SimMessage[]>([]);
   const [evaluation, setEvaluation] = useState<EvaluationResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);

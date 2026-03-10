@@ -1,0 +1,306 @@
+# v2.0 보충 — Phase 0: 환경재단 → AI 리더십 과정 진입 연출
+
+> 작성일: 2026-03-10
+> 본 문서는 v2.0_아키텍처_전환가이드.md의 보충 자료입니다.
+> 함께 전달하는 파일: kgreen_background.png (환경재단 메인 화면 캡처)
+
+---
+
+## 1. 사용자 경험 흐름 (3단계)
+
+```
+┌─ STEP 1: 환경재단 화면 (초기 상태) ─────────────────────────────┐
+│                                                                 │
+│  ┌──────────────────────────────────────────────────────────┐   │
+│  │  K-GREEN FOUNDATION  함께하기  프로그램  지구하다  ...    │   │
+│  │                                                          │   │
+│  │          제19차 ESG 포럼 (단체사진 배경)                   │   │
+│  │                                                          │   │
+│  │       "배움을 넘어 사회변화로                              │   │
+│  │        지속가능한 미래는                                   │   │
+│  │        당신의 리더십에서 시작됩니다"                        │   │
+│  │                                                          │   │
+│  │          [ AI 리더십 1기 START ∨ ]                        │   │
+│  │                                                          │   │
+│  └──────────────────────────────────────────────────────────┘   │
+│                                                                 │
+│                                          ┌──────────────────┐   │
+│                                          │ 💬 AI 리더십     │   │
+│                                          │    원우회 AI 비서 │   │
+│                                          └──────────────────┘   │
+└─────────────────────────────────────────────────────────────────┘
+
+  사용자 행동: "AI 리더십 1기 START" 또는 우측 하단 버튼 클릭
+                          │
+                          ▼
+
+┌─ STEP 2: 크로스페이드 전환 (0.6초) ─────────────────────────────┐
+│                                                                 │
+│  환경재단 화면 → opacity: 1 → 0 (페이드아웃)                     │
+│  AI 리더십 과정 → opacity: 0 → 1 (페이드인)                      │
+│  동시에 챗봇 팝업 자동 오픈                                       │
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
+
+                          │
+                          ▼
+
+┌─ STEP 3: AI 리더십 과정 풀페이지 + 챗봇 (활성 상태) ────────────┐
+│                                                                 │
+│  ┌──────────────────────────────────────────────────────────┐   │
+│  │  [AI] AI 리더십 과정  과정소개 커리큘럼 교수진 장소 ...   │   │
+│  │                                                          │   │
+│  │              환경재단 × 매일경제                           │   │
+│  │           AI 리더십 과정 (hero 섹션)                       │   │
+│  │                                                          │   │
+│  └──────────────────────────────────────────────────────────┘   │
+│                                                                 │
+│                         ┌───────────────────────────────────┐   │
+│                         │ AI 리더십 과정 비서                │   │
+│                         │                                   │   │
+│                         │ 안녕하세요. 환경재단과 매일경제가   │   │
+│                         │ 공동 주최하는 제1기 AI 리더십      │   │
+│                         │ 과정 안내 도우미입니다...           │   │
+│                         │                                   │   │
+│                         │ 🎤  |  💬 메시지 입력...          │   │
+│                         └───────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 2. 구현 명세
+
+### 2-1. 레이어 구조
+
+```jsx
+function App() {
+  const [entered, setEntered] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
+
+  function handleEnter() {
+    setEntered(true);
+    // 전환 완료 후 챗봇 자동 오픈
+    setTimeout(() => setChatOpen(true), 800);
+  }
+
+  return (
+    <div className="app">
+      {/* 레이어 1: 환경재단 배경 (초기 화면) */}
+      <div className={`landing-layer ${entered ? 'fade-out' : ''}`}>
+        <LandingScreen onEnter={handleEnter} />
+      </div>
+
+      {/* 레이어 2: AI 리더십 과정 풀페이지 */}
+      <div className={`main-layer ${entered ? 'fade-in' : ''}`}>
+        <MainView />
+      </div>
+
+      {/* 챗봇 (두 레이어 모두 위에 떠있음) */}
+      {!entered && (
+        <button className="chat-entry-btn" onClick={handleEnter}>
+          💬 AI 리더십 원우회 AI 비서
+        </button>
+      )}
+      {entered && (
+        <ChatPopup isOpen={chatOpen} onToggle={() => setChatOpen(!chatOpen)} />
+      )}
+    </div>
+  );
+}
+```
+
+### 2-2. 환경재단 초기 화면 (LandingScreen)
+
+```jsx
+function LandingScreen({ onEnter }) {
+  return (
+    <div className="landing-screen">
+      {/* 배경: 환경재단 화면 이미지 */}
+      <img
+        src="/assets/kgreen_background.png"
+        alt="K-GREEN FOUNDATION"
+        className="landing-bg"
+      />
+
+      {/* 진입 버튼: 화면 중앙 하단 */}
+      <button className="landing-enter-btn" onClick={onEnter}>
+        AI 리더십 1기 START ∨
+      </button>
+    </div>
+  );
+}
+```
+
+**중요**: 환경재단 화면은 **실제 웹사이트를 iframe으로 임베딩하는 것이 아닙니다.** 캡처 이미지(kgreen_background.png)를 배경으로 사용합니다. 이유는 두 가지입니다. 환경재단 서버에 의존하지 않아 시연 안정성이 보장되고, CORS/보안 이슈가 없습니다.
+
+### 2-3. 크로스페이드 CSS
+
+```css
+/* 환경재단 초기 화면 */
+.landing-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  transition: opacity 0.6s ease-in-out;
+}
+
+.landing-layer.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.landing-screen {
+  width: 100%;
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+
+.landing-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.landing-enter-btn {
+  position: absolute;
+  bottom: 38%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 14px 36px;
+  border-radius: 100px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1e7a40;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid #c2e0cc;
+  cursor: pointer;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+  transition: all 0.3s;
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+.landing-enter-btn:hover {
+  background: #fff;
+  transform: translateX(-50%) translateY(-2px);
+  box-shadow: 0 6px 28px rgba(30, 122, 64, 0.25);
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12); }
+  50%      { box-shadow: 0 4px 28px rgba(30, 122, 64, 0.3); }
+}
+
+/* AI 리더십 과정 메인 뷰 */
+.main-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  opacity: 0;
+  transition: opacity 0.6s ease-in-out;
+}
+
+.main-layer.fade-in {
+  opacity: 1;
+  z-index: 15;
+}
+
+/* 초기 진입 버튼 (우측 하단) */
+.chat-entry-btn {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 20;
+  padding: 12px 24px;
+  border-radius: 100px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #1e7a40, #145c2e);
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 20px rgba(30, 122, 64, 0.35);
+  transition: all 0.3s;
+}
+
+.chat-entry-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(30, 122, 64, 0.4);
+}
+```
+
+### 2-4. 진입 경로 (2가지)
+
+사용자가 AI 리더십 과정에 진입하는 방법은 두 가지입니다.
+
+```
+경로 A: 중앙 버튼 "AI 리더십 1기 START" 클릭
+  → 크로스페이드 → hero 섹션 + 챗봇 자동 오픈
+
+경로 B: 우측 하단 "AI 리더십 원우회 AI 비서" 클릭
+  → 크로스페이드 → hero 섹션 + 챗봇 자동 오픈
+
+두 경로 모두 동일한 handleEnter() 함수를 호출합니다.
+```
+
+---
+
+## 3. "AI 리더십 1기 START" 버튼 위치
+
+첨부한 kgreen_background.png를 참고하여, 환경재단 화면의 단체사진 아래쪽 중앙에 "AI 리더십 1기 START ∨" 버튼을 배치합니다. 이 버튼의 정확한 위치는 아래와 같습니다.
+
+```
+수평: 화면 중앙 (left: 50%, transform: translateX(-50%))
+수직: 화면 하단에서 약 38% 위 (bottom: 38%)
+```
+
+이 위치는 환경재단 화면 캡처에서 단체사진과 "시대와 함께 걸어온 환경재단의 리더십 여정" 텍스트 사이의 여백에 해당합니다. 배경 이미지 위에 오버레이되는 버튼이므로, 정확한 위치는 이미지 비율에 따라 미세 조정이 필요할 수 있습니다.
+
+---
+
+## 4. 시연 시나리오
+
+```
+1. 화면에 환경재단 메인이 표시됨 (배경 이미지)
+2. 시연자: "AI 리더십 과정 사이트를 보여드리겠습니다"
+3. "AI 리더십 1기 START" 버튼 클릭
+4. 화면이 크로스페이드되며 AI 리더십 과정 hero 섹션이 전체 화면에 표시
+5. 동시에 우측 하단에 챗봇 팝업이 열리며 첫 인사 멘트 출력
+6. 시연자: 챗봇에 "커리큘럼 알려줘" 입력 (음성 또는 텍스트)
+7. 화면이 curriculum 섹션으로 크로스페이드 전환
+8. 챗봇이 커리큘럼 요약 텍스트 + TTS 음성 출력
+```
+
+---
+
+## 5. 구현 우선순위
+
+이 Phase 0는 **Phase 1(메인 뷰 구축)이 완료된 후**에 구현합니다.
+Phase 1 없이 Phase 0만 있으면 전환할 대상이 없기 때문입니다.
+
+```
+구현 순서:
+  Phase 1 (메인 뷰 풀페이지 섹션 전환) → 최우선
+  Phase 2 (챗봇 팝업 연동)             → 두 번째
+  Phase 0 (환경재단 진입 연출)          → 마지막 (폴리싱)
+  Phase 3 (기존 코드 정리)              → Phase 0 이후
+```
+
+Phase 0 없이도 시연은 가능합니다 (AI 리더십 과정 페이지에서 바로 시작). Phase 0는 연출의 완성도를 높이는 보너스입니다. 시간이 부족하면 Phase 0는 생략하고 Phase 1+2에 집중하십시오.
+
+---
+
+## 6. 전달 파일 목록 (1차 전달 보충)
+
+| # | 파일 | 용도 |
+|---|------|------|
+| 1 | v2.0_아키텍처_전환가이드.md | 메인 가이드 (이미 전달됨) |
+| 2 | ai-leadership-site.html | HTML 원본 소스 (이미 전달됨) |
+| 3 | **v2.0_보충_Phase0_진입연출.md** | 본 문서 (환경재단 진입 연출) |
+| 4 | **kgreen_background.png** | 환경재단 메인 화면 캡처 이미지 |
+
+---
+
+*End of Phase 0 보충 가이드*
+*작성일: 2026-03-10*

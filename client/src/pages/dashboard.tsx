@@ -8,6 +8,7 @@ import { EvaluationDashboard } from "@/components/evaluation-dashboard";
 import { HistorySidebar } from "@/components/history-sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { MainView, CARD_TO_SECTION } from "@/components/main-view";
+import { LandingScreen } from "@/components/landing-screen";
 import { apiRequest } from "@/lib/queryClient";
 import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -60,6 +61,19 @@ export default function Dashboard() {
   const [isEvaluationDone, setIsEvaluationDone] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("hero");
   const [isChatOpen, setIsChatOpen] = useState(false);
+  const [entered, setEntered] = useState(false);
+  const enterTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleEnter = useCallback(() => {
+    setEntered(true);
+    if (enterTimerRef.current) clearTimeout(enterTimerRef.current);
+    enterTimerRef.current = setTimeout(() => {
+      enterTimerRef.current = null;
+      setVoiceMode("voice");
+      localStorage.setItem("atlas_voice_mode", "voice");
+      setIsChatOpen(true);
+    }, 800);
+  }, []);
 
   const [voiceMode, setVoiceMode] = useState<VoiceMode>(() => {
     try {
@@ -379,6 +393,9 @@ export default function Dashboard() {
     setSessionId(null);
     setViewingSession(null);
     setActiveSection("hero");
+    if (enterTimerRef.current) { clearTimeout(enterTimerRef.current); enterTimerRef.current = null; }
+    setEntered(false);
+    setIsChatOpen(false);
     greetingFetchedRef.current = false;
   }, [stopAudio]);
 
@@ -938,23 +955,42 @@ export default function Dashboard() {
 
         {isConferenceMode ? (
           <div className="flex-1 min-w-0 flex flex-col overflow-hidden relative" style={{ opacity: 1 }}>
-            <div className="flex-1 min-w-0 min-h-0 overflow-hidden" style={{ opacity: 1 }} data-testid="conference-viewer-area">
-              {viewingSession && (
-                <div className="flex items-center justify-between px-4 py-2 border-b bg-muted/50">
-                  <span className="text-xs text-muted-foreground">이전 상담 내역을 조회 중입니다.</span>
-                  <button
-                    onClick={handleNewSession}
-                    className="text-xs font-medium hover:underline text-[#2E9E5A]"
-                    data-testid="button-new-session"
-                  >
-                    새 상담 시작
-                  </button>
-                </div>
-              )}
-              <MainView activeSection={activeSection} onNavigate={(sectionId) => setActiveSection(sectionId)} />
+            <div className={`landing-layer ${entered ? "fade-out" : ""}`}>
+              <LandingScreen onEnter={handleEnter} />
             </div>
 
-            {!isChatOpen && (
+            {!entered && (
+              <button
+                className="landing-chat-btn"
+                onClick={handleEnter}
+                data-testid="btn-landing-chat"
+              >
+                <MessageCircle className="w-5 h-5" />
+                <span>AI 리더십 원우회 AI 비서</span>
+              </button>
+            )}
+
+            <div className={`main-layer ${entered ? "fade-in" : ""}`}>
+              <div className="w-full h-full flex flex-col" data-testid="conference-viewer-area">
+                {viewingSession && (
+                  <div className="flex items-center justify-between px-4 py-2 border-b bg-muted/50 relative z-20">
+                    <span className="text-xs text-muted-foreground">이전 상담 내역을 조회 중입니다.</span>
+                    <button
+                      onClick={handleNewSession}
+                      className="text-xs font-medium hover:underline text-[#2E9E5A]"
+                      data-testid="button-new-session"
+                    >
+                      새 상담 시작
+                    </button>
+                  </div>
+                )}
+                <div className="flex-1 min-h-0 overflow-hidden">
+                  <MainView activeSection={activeSection} onNavigate={(sectionId) => setActiveSection(sectionId)} />
+                </div>
+              </div>
+            </div>
+
+            {entered && !isChatOpen && (
               <button
                 onClick={() => { setVoiceMode("voice"); localStorage.setItem("atlas_voice_mode", "voice"); setIsChatOpen(true); }}
                 className="fixed bottom-8 right-8 z-50 flex items-center gap-2 bg-[#2E9E5A] text-white pl-4 pr-5 py-3 rounded-full shadow-xl hover:bg-[#258A4E] transition-all duration-300 hover:scale-105 group"
@@ -967,7 +1003,7 @@ export default function Dashboard() {
               </button>
             )}
 
-            {isChatOpen && (
+            {entered && isChatOpen && (
               <div
                 className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 w-[calc(100vw-2rem)] max-w-[400px] h-[75vh] max-h-[680px] bg-white border border-gray-200 rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-chat-popup text-gray-900"
                 data-testid="conference-chat-popup"

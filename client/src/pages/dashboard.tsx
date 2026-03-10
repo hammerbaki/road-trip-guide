@@ -63,9 +63,9 @@ export default function Dashboard() {
 
   const [voiceMode, setVoiceMode] = useState<VoiceMode>(() => {
     try {
-      return (localStorage.getItem("atlas_voice_mode") as VoiceMode) || "text";
+      return (localStorage.getItem("atlas_voice_mode") as VoiceMode) || "voice";
     } catch {
-      return "text";
+      return "voice";
     }
   });
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);

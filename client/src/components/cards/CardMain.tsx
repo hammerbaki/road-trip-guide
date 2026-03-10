@@ -10,28 +10,19 @@ const highlights = [
 ];
 
 const textShadow = "0 2px 12px rgba(0,0,0,.7), 0 1px 4px rgba(0,0,0,.5)";
+const titleShadow = "0 3px 16px rgba(0,0,0,.6), 0 1px 6px rgba(0,0,0,.4)";
 
 export default function CardMain({}: CardProps) {
   return (
-    <div className="relative w-full h-full flex-1 rounded-lg overflow-hidden overflow-y-auto">
+    <div className="relative w-full h-full flex-1 overflow-hidden overflow-y-auto">
       <div
-        className="absolute inset-0"
-        style={{
-          backgroundImage: `url(${heroBg})`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundRepeat: "no-repeat",
-        }}
-      >
-        <div
-          className="absolute inset-0"
-          style={{
-            background: "linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.35) 40%, rgba(0,0,0,0.55) 100%)",
-          }}
-        />
-      </div>
+        className="absolute inset-0 w-full h-full bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: `url(${heroBg})` }}
+      />
 
-      <div className="relative z-[1] flex flex-col justify-between w-full min-h-full px-8">
+      <div className="absolute inset-0 w-full h-full bg-black/40" />
+
+      <div className="relative z-10 flex flex-col justify-between w-full min-h-full px-8 bg-transparent">
         <div className="flex flex-col items-center justify-center flex-1 text-center py-16">
           <div className="flex items-center gap-3 mb-8">
             <span
@@ -57,7 +48,7 @@ export default function CardMain({}: CardProps) {
             <div className="text-xs font-bold mb-2" style={{ color: "#7ec89a", letterSpacing: 3, textShadow }}>
               THE 1ST COHORT
             </div>
-            <div className="text-4xl sm:text-5xl font-black text-white leading-tight" style={{ letterSpacing: -0.5, textShadow: "0 3px 16px rgba(0,0,0,.6), 0 1px 6px rgba(0,0,0,.4)" }}>
+            <div className="text-4xl sm:text-5xl font-black text-white leading-tight" style={{ letterSpacing: -0.5, textShadow: titleShadow }}>
               <span style={{ color: "#7ec89a" }}>AI</span> 리더십 과정
             </div>
           </div>
@@ -85,11 +76,7 @@ export default function CardMain({}: CardProps) {
               <span
                 key={p.text}
                 className="inline-flex items-center gap-1.5"
-                style={{
-                  fontSize: 12,
-                  color: "rgba(255,255,255,.85)",
-                  textShadow,
-                }}
+                style={{ fontSize: 12, color: "rgba(255,255,255,.85)", textShadow }}
               >
                 <span style={{ fontSize: 14 }}>{p.icon}</span>
                 {p.text}

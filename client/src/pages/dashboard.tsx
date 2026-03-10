@@ -960,7 +960,7 @@ export default function Dashboard() {
                 <span className="absolute inset-0 rounded-full bg-[#2E9E5A] animate-ping opacity-20" />
                 <span className="absolute inset-[-3px] rounded-full border-2 border-[#2E9E5A]/40 animate-pulse" />
                 <MessageCircle className="w-5 h-5 relative z-10" />
-                <span className="text-sm font-medium relative z-10">AI 비서</span>
+                <span className="text-sm font-medium relative z-10">AI 리더십 원우회 AI 비서</span>
               </button>
             )}
 

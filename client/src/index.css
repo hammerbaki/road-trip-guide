@@ -384,11 +384,44 @@
   box-shadow: 0 4px 20px rgba(30, 122, 64, 0.35);
   transition: all 0.3s;
   font-family: 'Noto Sans KR', sans-serif;
+  overflow: visible;
 }
 
 .landing-chat-btn:hover {
   transform: translateY(-2px);
   box-shadow: 0 6px 24px rgba(30, 122, 64, 0.4);
+}
+
+.sound-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 100px;
+  border: 2px solid rgba(30, 122, 64, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  animation: sound-wave 3s ease-out infinite;
+}
+
+.sound-ring-1 { animation-delay: 0s; }
+.sound-ring-2 { animation-delay: 0.75s; }
+.sound-ring-3 { animation-delay: 1.5s; }
+.sound-ring-4 { animation-delay: 2.25s; }
+
+@keyframes sound-wave {
+  0% {
+    inset: -2px;
+    opacity: 0.6;
+    border-color: rgba(30, 122, 64, 0.55);
+  }
+  40% {
+    opacity: 0.3;
+    border-color: rgba(46, 158, 90, 0.35);
+  }
+  100% {
+    inset: -22px;
+    opacity: 0;
+    border-color: rgba(46, 158, 90, 0);
+  }
 }
 
 /* ===== AI LEADERSHIP SITE SECTIONS ===== */

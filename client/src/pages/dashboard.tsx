@@ -965,8 +965,12 @@ export default function Dashboard() {
                 onClick={handleEnter}
                 data-testid="btn-landing-chat"
               >
-                <MessageCircle className="w-5 h-5" />
-                <span>AI 리더십 원우회 AI 비서</span>
+                <span className="sound-ring sound-ring-1" />
+                <span className="sound-ring sound-ring-2" />
+                <span className="sound-ring sound-ring-3" />
+                <span className="sound-ring sound-ring-4" />
+                <MessageCircle className="w-5 h-5 relative z-10" />
+                <span className="relative z-10">AI 리더십 원우회 AI 비서</span>
               </button>
             )}
 

@@ -12,13 +12,6 @@ export function LandingScreen({ onEnter }: LandingScreenProps) {
         alt="K-GREEN FOUNDATION"
         className="landing-bg"
       />
-      <button
-        className="landing-enter-btn"
-        onClick={onEnter}
-        data-testid="btn-landing-enter"
-      >
-        AI 리더십 1기 START ∨
-      </button>
     </div>
   );
 }

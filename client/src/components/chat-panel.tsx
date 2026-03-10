@@ -113,7 +113,7 @@ interface ChatPanelProps {
   onPendingPromptConsumed?: () => void;
   micDisabled?: boolean;
   activeCard?: string;
-  onSelectCard?: (cardId: string) => void;
+  onSelectCard?: (sectionId: string) => void;
 }
 
 export function ChatPanel({
@@ -423,7 +423,7 @@ export function ChatPanel({
     );
   };
 
-  const isInitState = activeCard === "init" && mode === "conference";
+  const isInitState = activeCard === "hero" && mode === "conference";
 
   const renderVoiceSwitcher = () => (
     <div className={`flex items-center gap-0.5 p-0.5 rounded-md shrink-0 ${mode === "clevel" ? "exec-switcher-bg" : "bg-muted"}`} data-testid="voice-mode-switcher">

@@ -7,7 +7,7 @@ import { ChatPanel, type SimMessage, type VoiceMode } from "@/components/chat-pa
 import { EvaluationDashboard } from "@/components/evaluation-dashboard";
 import { HistorySidebar } from "@/components/history-sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { DynamicViewer } from "@/components/dynamic-viewer";
+import { MainView, CARD_TO_SECTION } from "@/components/main-view";
 import { apiRequest } from "@/lib/queryClient";
 import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -58,7 +58,7 @@ export default function Dashboard() {
   const { toast } = useToast();
 
   const [isEvaluationDone, setIsEvaluationDone] = useState(false);
-  const [activeCard, setActiveCard] = useState<string>("init");
+  const [activeSection, setActiveSection] = useState<string>("hero");
   const [isChatOpen, setIsChatOpen] = useState(false);
 
   const [voiceMode, setVoiceMode] = useState<VoiceMode>(() => {
@@ -378,7 +378,7 @@ export default function Dashboard() {
     setPendingChainMsgs([]);
     setSessionId(null);
     setViewingSession(null);
-    setActiveCard("init");
+    setActiveSection("hero");
     greetingFetchedRef.current = false;
   }, [stopAudio]);
 
@@ -392,7 +392,8 @@ export default function Dashboard() {
       processedCardIdsRef.current.add(msg.id);
       const { cardId, suggestChips } = parseCardTag(msg.content);
       if (cardId) {
-        setActiveCard(cardId);
+        const sectionId = CARD_TO_SECTION[cardId] || cardId;
+        setActiveSection(sectionId);
       }
       if (suggestChips.length > 0 && !msg.suggestChips) {
         setMessages(prev => prev.map(m =>
@@ -808,7 +809,7 @@ export default function Dashboard() {
 
   const handleSelectSession = useCallback((session: Session) => {
     stopAudio();
-    setActiveCard("init");
+    setActiveSection("hero");
     processedCardIdsRef.current.clear();
     setViewingSession(session);
     setMode(session.mode === "brand" || session.mode === "career" || session.mode === "clevel" || session.mode === "conference" ? session.mode : "career");
@@ -877,8 +878,8 @@ export default function Dashboard() {
       pendingPrompt={pendingPrompt}
       onPendingPromptConsumed={() => setPendingPrompt(null)}
       micDisabled={isEvaluationDone || isEvaluating}
-      activeCard={activeCard}
-      onSelectCard={(cardId) => setActiveCard(cardId)}
+      activeCard={activeSection}
+      onSelectCard={(cardId) => setActiveSection(CARD_TO_SECTION[cardId] || cardId)}
     />
   );
 
@@ -950,7 +951,7 @@ export default function Dashboard() {
                   </button>
                 </div>
               )}
-              <DynamicViewer activeCard={activeCard} isChatOpen={isChatOpen} />
+              <MainView activeSection={activeSection} onNavigate={(sectionId) => setActiveSection(sectionId)} />
             </div>
 
             {!isChatOpen && (

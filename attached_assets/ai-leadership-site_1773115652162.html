@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>제1기 AI 리더십 과정 | 환경재단 × 매일경제</title>
+<meta name="description" content="AI 혁신 리더십 구축과 지속가능한 대한민국을 위한 여정. 환경재단 × 매일경제 공동기획 제1기 AI 리더십 과정." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Noto Sans KR', sans-serif;
+  background: #f8f9fb;
+  color: #1a1f2e;
+  line-height: 1.6;
+}
+h1,h2,h3,h4 { font-family: 'Space Grotesk', 'Noto Sans KR', sans-serif; }
+a { text-decoration: none; color: inherit; }
+img { max-width: 100%; }
+
+/* ===== VARIABLES ===== */
+:root {
+  --green: #1e7a40;
+  --green-light: #2d9e55;
+  --green-pale: #e8f5ee;
+  --green-mid: #c2e0cc;
+  --navy: #1a2744;
+  --navy-mid: #2c3e6b;
+  --gold: #b8860b;
+  --gold-pale: #fdf6e3;
+  --red: #c0392b;
+  --red-pale: #fdf0ee;
+  --blue: #1a6fa8;
+  --blue-pale: #eaf4fb;
+  --gray-50: #f8f9fb;
+  --gray-100: #f0f2f5;
+  --gray-200: #e2e6ed;
+  --gray-300: #c8cfd9;
+  --gray-500: #6b7a99;
+  --gray-700: #3d4a63;
+  --gray-900: #1a1f2e;
+  --shadow-sm: 0 1px 4px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.10);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 16px;
+}
+
+/* ===== LAYOUT ===== */
+.container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+.section { padding: 80px 0; }
+.section-alt { background: #fff; }
+.section-header { margin-bottom: 48px; }
+.section-label {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+}
+.section-label::before {
+  content: ''; display: block; width: 28px; height: 2px;
+  background: linear-gradient(90deg, var(--green), transparent);
+}
+.section-label span {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.25em;
+  text-transform: uppercase; color: var(--green);
+}
+.section-title {
+  font-size: clamp(26px, 4vw, 36px); font-weight: 700;
+  color: var(--navy); margin-bottom: 10px;
+}
+.section-sub { font-size: 14px; color: var(--gray-500); }
+
+/* ===== NAVBAR ===== */
+#navbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  height: 60px; display: flex; align-items: center;
+  transition: all 0.3s;
+}
+#navbar.scrolled {
+  background: rgba(255,255,255,0.96);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 1px 0 var(--gray-200);
+}
+.nav-inner {
+  max-width: 1100px; margin: 0 auto; padding: 0 24px;
+  width: 100%; display: flex; align-items: center; justify-content: space-between;
+}
+.nav-logo {
+  display: flex; align-items: center; gap: 10px; cursor: pointer;
+}
+.nav-logo-badge {
+  width: 30px; height: 30px; border-radius: 8px;
+  background: linear-gradient(135deg, var(--green), #145c2e);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 800; color: #fff;
+}
+.nav-logo-text { font-size: 14px; font-weight: 600; color: var(--navy); }
+.nav-links { display: flex; align-items: center; gap: 2px; }
+.nav-link {
+  padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 500;
+  color: var(--gray-500); cursor: pointer; transition: all 0.2s; border: none;
+  background: transparent;
+}
+.nav-link:hover { color: var(--navy); background: var(--gray-100); }
+.nav-link.active { color: var(--green); background: var(--green-pale); }
+.nav-cta {
+  padding: 8px 18px; border-radius: 8px; font-size: 13px; font-weight: 700;
+  color: #fff; cursor: pointer; border: none;
+  background: linear-gradient(135deg, var(--green), #145c2e);
+  box-shadow: 0 2px 12px rgba(30,122,64,0.3);
+  transition: all 0.2s;
+}
+.nav-cta:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(30,122,64,0.35); }
+.nav-mobile-btn {
+  display: none; flex-direction: column; gap: 4px; padding: 8px;
+  background: none; border: none; cursor: pointer;
+}
+.nav-mobile-btn span { display: block; width: 20px; height: 2px; background: var(--navy); border-radius: 2px; transition: all 0.3s; }
+.nav-mobile-menu {
+  display: none; position: fixed; top: 60px; left: 0; right: 0; z-index: 99;
+  background: rgba(255,255,255,0.98); backdrop-filter: blur(12px);
+  border-top: 1px solid var(--gray-200); padding: 12px 24px 16px;
+  box-shadow: var(--shadow-lg);
+}
+.nav-mobile-menu.open { display: block; }
+.nav-mobile-link {
+  display: block; width: 100%; text-align: left; padding: 10px 12px;
+  border-radius: 8px; font-size: 14px; color: var(--gray-700);
+  cursor: pointer; background: none; border: none; transition: all 0.2s;
+}
+.nav-mobile-link:hover { background: var(--gray-100); color: var(--navy); }
+
+/* ===== HERO ===== */
+#hero {
+  min-height: 100vh; display: flex; flex-direction: column;
+  justify-content: center; align-items: center; text-align: center;
+  padding: 100px 24px 60px;
+  background: linear-gradient(160deg, #eaf5ef 0%, #f0f7ff 50%, #fdfaf2 100%);
+  position: relative; overflow: hidden;
+}
+#hero::before {
+  content: ''; position: absolute; inset: 0;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(30,122,64,0.06) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(26,111,168,0.05) 0%, transparent 50%);
+}
+.hero-orgs {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 24px;
+  justify-content: center; position: relative;
+}
+.hero-org-badge {
+  padding: 6px 16px; border-radius: 6px; font-size: 12px; font-weight: 700;
+  letter-spacing: 0.05em; color: var(--navy-mid);
+  background: rgba(255,255,255,0.8); border: 1px solid var(--gray-200);
+  box-shadow: var(--shadow-sm);
+}
+.hero-org-x { color: var(--gray-300); font-size: 14px; }
+.hero-label {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.3em;
+  color: var(--green); margin-bottom: 16px; position: relative;
+}
+.hero-title {
+  font-size: clamp(40px, 8vw, 72px); font-weight: 800; line-height: 1.1;
+  color: var(--navy); margin-bottom: 20px; position: relative;
+}
+.hero-title .accent {
+  background: linear-gradient(135deg, var(--green), #0f5c2e);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-sub {
+  font-size: clamp(15px, 2.5vw, 18px); color: var(--gray-500);
+  font-weight: 400; margin-bottom: 36px; position: relative;
+}
+.hero-divider {
+  width: 40px; height: 2px; margin: 0 auto 36px;
+  background: linear-gradient(90deg, transparent, var(--green), transparent);
+}
+.hero-pills {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+  margin-bottom: 40px; position: relative;
+}
+.hero-pill {
+  display: flex; align-items: center; gap: 8px; padding: 8px 16px;
+  border-radius: 100px; font-size: 13px; color: var(--gray-700);
+  background: rgba(255,255,255,0.85); border: 1px solid var(--gray-200);
+  box-shadow: var(--shadow-sm);
+}
+.hero-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; position: relative; }
+.btn-primary {
+  padding: 14px 32px; border-radius: 10px; font-size: 14px; font-weight: 700;
+  color: #fff; border: none; cursor: pointer;
+  background: linear-gradient(135deg, var(--green), #145c2e);
+  box-shadow: 0 4px 20px rgba(30,122,64,0.3);
+  transition: all 0.25s;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(30,122,64,0.35); }
+.btn-secondary {
+  padding: 14px 32px; border-radius: 10px; font-size: 14px; font-weight: 600;
+  color: var(--navy); border: 1.5px solid var(--gray-300);
+  background: rgba(255,255,255,0.8); cursor: pointer; transition: all 0.25s;
+}
+.btn-secondary:hover { background: #fff; border-color: var(--green); color: var(--green); }
+.hero-status {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 12px 24px; display: flex; align-items: center; justify-content: space-between;
+  background: rgba(255,255,255,0.7); backdrop-filter: blur(8px);
+  border-top: 1px solid var(--gray-200); font-size: 12px; color: var(--gray-500);
+}
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+.hero-scroll { position: absolute; bottom: 52px; left: 50%; transform: translateX(-50%); }
+.hero-scroll-line { width: 1px; height: 32px; background: linear-gradient(180deg, var(--green), transparent); margin: 0 auto; animation: scrollAnim 1.5s ease-in-out infinite; }
+@keyframes scrollAnim { 0%{opacity:0;transform:scaleY(0);transform-origin:top} 50%{opacity:1;transform:scaleY(1)} 100%{opacity:0;transform:scaleY(1);transform-origin:bottom} }
+
+/* ===== OVERVIEW ===== */
+.feature-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 24px; }
+.feature-card {
+  border-radius: var(--radius); padding: 24px; border: 1px solid;
+  border-left-width: 3px; transition: all 0.3s;
+}
+.feature-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.feature-icon {
+  width: 44px; height: 44px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; font-size: 20px;
+  margin-bottom: 16px;
+}
+.feature-title { font-size: 15px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+.feature-desc { font-size: 13px; color: var(--gray-500); line-height: 1.65; margin-bottom: 14px; }
+.feature-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 100px; }
+.goal-box {
+  border-radius: var(--radius); padding: 20px 24px;
+  background: var(--green-pale); border: 1px solid var(--green-mid);
+}
+.goal-label { font-size: 10px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: var(--green); margin-bottom: 8px; }
+.goal-text { font-size: 13px; color: var(--gray-700); line-height: 1.7; }
+
+/* ===== CURRICULUM ===== */
+.curriculum-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
+.week-item { display: flex; gap: 14px; }
+.week-dot-col { display: flex; flex-direction: column; align-items: center; width: 16px; flex-shrink: 0; padding-top: 4px; }
+.week-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; z-index: 1; }
+.week-line { width: 1px; flex: 1; min-height: 20px; margin-top: 4px; background: var(--gray-200); }
+.week-content { flex: 1; padding-bottom: 20px; }
+.week-header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.week-label { font-size: 11px; font-weight: 800; }
+.week-date { font-size: 11px; color: var(--gray-400); }
+.week-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 100px; }
+.week-lectures { list-style: none; }
+.week-lectures li { font-size: 12px; color: var(--gray-600); display: flex; align-items: flex-start; gap: 6px; margin-bottom: 3px; line-height: 1.5; }
+.week-lectures li::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--gray-300); flex-shrink: 0; margin-top: 6px; }
+.workshop-card { border-radius: var(--radius-sm); padding: 14px 16px; margin-bottom: 20px; border: 1px solid; }
+.curriculum-footer {
+  margin-top: 24px; padding: 14px 20px; border-radius: var(--radius-sm);
+  background: var(--green-pale); border: 1px solid var(--green-mid);
+  text-align: center; font-size: 12px; color: var(--gray-600);
+}
+
+/* ===== FACULTY ===== */
+.faculty-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.faculty-card {
+  border-radius: var(--radius); padding: 20px; border: 1px solid var(--gray-200);
+  background: #fff; transition: all 0.3s; cursor: default;
+}
+.faculty-card:hover { border-color: var(--green-mid); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.faculty-avatar {
+  width: 52px; height: 52px; border-radius: 50%; display: flex;
+  align-items: center; justify-content: center; font-size: 20px; font-weight: 800;
+  color: #fff; margin-bottom: 14px;
+}
+.faculty-name { font-size: 15px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+.faculty-title { font-size: 12px; color: var(--gray-500); line-height: 1.4; margin-bottom: 4px; }
+.faculty-org { font-size: 12px; font-weight: 700; margin-bottom: 10px; }
+.faculty-role-box { padding-top: 10px; border-top: 1px solid var(--gray-100); }
+.faculty-role { font-size: 11px; color: var(--gray-400); }
+
+/* ===== VENUE ===== */
+.venue-card { border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--gray-200); background: #fff; box-shadow: var(--shadow-md); }
+.venue-hero { position: relative; height: 200px; background: linear-gradient(135deg, #1a2744, #2c3e6b); display: flex; align-items: flex-end; padding: 24px; }
+.venue-hero-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.7), transparent); }
+.venue-hero-badge {
+  position: relative; z-index: 1; display: inline-block; padding: 4px 12px;
+  border-radius: 6px; font-size: 11px; font-weight: 700; margin-bottom: 8px;
+  background: rgba(212,175,55,0.25); border: 1px solid rgba(212,175,55,0.5); color: #f0d68a;
+}
+.venue-hero-title { position: relative; z-index: 1; font-size: 20px; font-weight: 800; color: #fff; }
+.venue-hero-sub { position: relative; z-index: 1; font-size: 13px; color: rgba(255,255,255,0.65); }
+.venue-hero-content { position: relative; z-index: 1; }
+.venue-body { padding: 24px; }
+.venue-website-link {
+  display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+  border-radius: var(--radius-sm); border: 1px solid var(--blue-pale);
+  background: var(--blue-pale); margin-bottom: 20px; transition: opacity 0.2s;
+}
+.venue-website-link:hover { opacity: 0.8; }
+.venue-section-label { font-size: 10px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gray-400); margin-bottom: 12px; }
+.transport-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.transport-pill {
+  display: flex; align-items: center; gap: 6px; padding: 6px 12px;
+  border-radius: 8px; font-size: 12px; border: 1px solid var(--gray-200);
+  background: var(--gray-50); color: var(--gray-600);
+}
+.facilities-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+.facility-item { padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--gray-100); background: var(--gray-50); }
+.facility-name { font-size: 12px; font-weight: 700; color: var(--navy); margin-bottom: 2px; }
+.facility-detail { font-size: 11px; color: var(--gray-400); margin-bottom: 2px; }
+.facility-hours { font-size: 11px; font-weight: 600; color: var(--green); }
+.dining-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+.dining-tag { padding: 6px 12px; border-radius: 8px; font-size: 12px; background: var(--gold-pale); border: 1px solid #e8d5a0; color: var(--gold); }
+.venue-class-info { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--radius-sm); background: var(--green-pale); border: 1px solid var(--green-mid); }
+.contact-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; }
+.contact-item { text-align: center; padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--gray-200); background: #fff; }
+.contact-label { font-size: 11px; color: var(--gray-400); margin-bottom: 4px; }
+.contact-value { font-size: 13px; font-weight: 700; color: var(--green); }
+
+/* ===== HANGZHOU ===== */
+.hangzhou-hero { border-radius: var(--radius-lg); overflow: hidden; height: 180px; background: linear-gradient(135deg, #7b1a1a, #c0392b, #e74c3c); position: relative; margin-bottom: 24px; display: flex; align-items: flex-end; padding: 24px; }
+.hangzhou-hero-overlay { position: absolute; inset: 0; background: linear-gradient(to right, rgba(0,0,0,0.5), transparent); }
+.hangzhou-hero-content { position: relative; z-index: 1; }
+.company-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+.company-pill { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--gray-200); background: #fff; }
+.company-tag { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; color: #fff; }
+.company-name { font-size: 13px; color: var(--gray-700); font-weight: 500; }
+.days-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.day-card { border-radius: var(--radius-sm); padding: 16px; border: 1px solid; border-left-width: 3px; }
+.day-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.day-num { font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 6px; color: #fff; }
+.day-title { font-size: 13px; font-weight: 700; color: var(--navy); flex: 1; }
+.day-date { font-size: 11px; color: var(--gray-400); }
+.day-items { list-style: none; }
+.day-items li { font-size: 12px; color: var(--gray-600); display: flex; align-items: flex-start; gap: 6px; margin-bottom: 4px; }
+.hangzhou-info { border-radius: var(--radius-sm); padding: 16px 20px; background: var(--gold-pale); border: 1px solid #e8d5a0; }
+.hangzhou-info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.hangzhou-info-label { font-size: 10px; font-weight: 800; color: var(--gold); margin-bottom: 4px; }
+.hangzhou-info-value { font-size: 12px; color: var(--gray-600); }
+
+/* ===== NETWORK ===== */
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; }
+.stat-card { text-align: center; padding: 20px; border-radius: var(--radius); border: 1px solid var(--gray-200); background: #fff; }
+.stat-num { font-size: 32px; font-weight: 800; color: var(--green); margin-bottom: 4px; }
+.stat-label { font-size: 12px; color: var(--gray-400); }
+.companies-wrap { margin-bottom: 24px; }
+.companies-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.company-item { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--gray-200); background: #fff; transition: border-color 0.2s; }
+.company-item:hover { border-color: var(--green-mid); }
+.company-item-name { font-size: 12px; font-weight: 600; color: var(--navy); }
+.company-item-title { font-size: 11px; color: var(--gray-400); }
+.show-more-btn {
+  margin-top: 12px; width: 100%; padding: 10px; border-radius: 8px;
+  font-size: 12px; font-weight: 600; border: 1px solid var(--gray-200);
+  background: #fff; color: var(--gray-500); cursor: pointer; transition: all 0.2s;
+}
+.show-more-btn:hover { border-color: var(--green); color: var(--green); }
+.industries-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 24px; }
+.industry-item { text-align: center; padding: 10px 8px; border-radius: var(--radius-sm); border: 1px solid var(--gray-200); background: #fff; }
+.industry-icon { font-size: 18px; margin-bottom: 4px; }
+.industry-name { font-size: 11px; color: var(--gray-500); }
+.benefits-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 24px; }
+.benefit-card { padding: 18px; border-radius: var(--radius-sm); border: 1px solid var(--gray-200); background: #fff; }
+.benefit-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.benefit-icon { font-size: 20px; }
+.benefit-title { font-size: 14px; font-weight: 700; color: var(--navy); }
+.benefit-desc { font-size: 12px; color: var(--gray-500); line-height: 1.6; }
+.legacy-box { border-radius: var(--radius-sm); padding: 16px 20px; background: var(--green-pale); border: 1px solid var(--green-mid); }
+.legacy-label { font-size: 10px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: var(--green); margin-bottom: 12px; }
+.legacy-items { display: flex; flex-wrap: wrap; gap: 8px; }
+.legacy-item { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 8px; border: 1px solid; }
+
+/* ===== ENROLLMENT ===== */
+.info-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 28px; }
+.info-card { padding: 16px; border-radius: var(--radius-sm); border: 1px solid; }
+.info-icon { font-size: 20px; margin-bottom: 10px; }
+.info-label { font-size: 10px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gray-400); margin-bottom: 4px; }
+.info-value { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+.info-sub { font-size: 11px; color: var(--gray-400); }
+.enroll-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-bottom: 24px; }
+.qual-label, .steps-label { font-size: 10px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gray-400); margin-bottom: 14px; }
+.qual-list { list-style: none; }
+.qual-list li { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--gray-600); margin-bottom: 10px; line-height: 1.5; }
+.qual-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); flex-shrink: 0; margin-top: 6px; }
+.steps-row { display: flex; align-items: center; justify-content: space-between; }
+.step-item { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.step-icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; background: var(--green-pale); border: 1px solid var(--green-mid); }
+.step-label { font-size: 11px; color: var(--gray-500); font-weight: 600; }
+.step-arrow { color: var(--gray-300); font-size: 14px; margin-bottom: 16px; }
+.cta-row { display: flex; gap: 12px; margin-bottom: 20px; }
+.cta-primary {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 16px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 700;
+  color: #fff; border: none; cursor: pointer;
+  background: linear-gradient(135deg, var(--green), #145c2e);
+  box-shadow: 0 4px 16px rgba(30,122,64,0.25); transition: all 0.25s;
+}
+.cta-primary:hover { transform: translateY(-2px); }
+.cta-secondary {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 16px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600;
+  color: var(--gray-600); border: 1.5px solid var(--gray-300); background: #fff;
+  cursor: pointer; transition: all 0.25s;
+}
+.cta-secondary:hover { border-color: var(--navy); color: var(--navy); }
+.contact-box { padding: 16px 20px; border-radius: var(--radius-sm); border: 1px solid var(--gray-200); background: var(--gray-50); }
+.contact-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; font-size: 13px; color: var(--gray-500); }
+.contact-row a { color: var(--green); font-weight: 600; }
+.contact-bank { text-align: center; margin-top: 8px; font-size: 12px; color: var(--gray-400); }
+
+/* ===== FOOTER ===== */
+footer {
+  padding: 48px 0 32px; border-top: 1px solid var(--gray-200);
+  background: #fff;
+}
+.footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 24px; }
+.footer-logo { display: flex; align-items: center; gap: 10px; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--gray-400); }
+.footer-links a:hover { color: var(--green); }
+.footer-copy { font-size: 12px; color: var(--gray-300); }
+.footer-bottom { padding-top: 20px; border-top: 1px solid var(--gray-100); text-align: center; font-size: 12px; color: var(--gray-300); }
+
+/* ===== ANIMATIONS ===== */
+.fade-in { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.fade-in.visible { opacity: 1; transform: translateY(0); }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 900px) {
+  .feature-cards { grid-template-columns: 1fr; }
+  .curriculum-grid { grid-template-columns: 1fr; }
+  .faculty-grid { grid-template-columns: repeat(2, 1fr); }
+  .facilities-grid { grid-template-columns: repeat(2, 1fr); }
+  .days-grid { grid-template-columns: 1fr; }
+  .hangzhou-info-grid { grid-template-columns: 1fr; }
+  .industries-grid { grid-template-columns: repeat(4, 1fr); }
+  .info-grid { grid-template-columns: repeat(2, 1fr); }
+  .enroll-two-col { grid-template-columns: 1fr; }
+  .contact-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .nav-links, .nav-cta { display: none; }
+  .nav-mobile-btn { display: flex; }
+  .faculty-grid { grid-template-columns: repeat(2, 1fr); }
+  .stats-grid { grid-template-columns: 1fr; }
+  .benefits-grid { grid-template-columns: 1fr; }
+  .cta-row { flex-direction: column; }
+  .industries-grid { grid-template-columns: repeat(3, 1fr); }
+  .info-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <div class="nav-logo" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+      <div class="nav-logo-badge">AI</div>
+      <span class="nav-logo-text">AI 리더십 과정</span>
+    </div>
+    <div class="nav-links">
+      <button class="nav-link" onclick="scrollToSection('overview')">과정 소개</button>
+      <button class="nav-link" onclick="scrollToSection('curriculum')">커리큘럼</button>
+      <button class="nav-link" onclick="scrollToSection('faculty')">교수진</button>
+      <button class="nav-link" onclick="scrollToSection('venue')">장소</button>
+      <button class="nav-link" onclick="scrollToSection('hangzhou')">항저우 투어</button>
+      <button class="nav-link" onclick="scrollToSection('network')">네트워크</button>
+      <button class="nav-link" onclick="scrollToSection('enrollment')">모집요강</button>
+    </div>
+    <button class="nav-cta" onclick="scrollToSection('enrollment')">수강 신청</button>
+    <button class="nav-mobile-btn" id="mobileMenuBtn" onclick="toggleMobileMenu()">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+<div class="nav-mobile-menu" id="mobileMenu">
+  <button class="nav-mobile-link" onclick="scrollToSection('overview')">과정 소개</button>
+  <button class="nav-mobile-link" onclick="scrollToSection('curriculum')">커리큘럼</button>
+  <button class="nav-mobile-link" onclick="scrollToSection('faculty')">교수진</button>
+  <button class="nav-mobile-link" onclick="scrollToSection('venue')">장소</button>
+  <button class="nav-mobile-link" onclick="scrollToSection('hangzhou')">항저우 투어</button>
+  <button class="nav-mobile-link" onclick="scrollToSection('network')">네트워크</button>
+  <button class="nav-mobile-link" onclick="scrollToSection('enrollment')">모집요강</button>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-orgs">
+    <span class="hero-org-badge">환경재단</span>
+    <span class="hero-org-x">×</span>
+    <span class="hero-org-badge">매일경제</span>
+  </div>
+  <p class="hero-label">EXECUTIVE PROGRAM 2026 · THE 1ST COHORT</p>
+  <h1 class="hero-title"><span class="accent">AI</span> 리더십 과정</h1>
+  <p class="hero-sub">AI 혁신 리더십 구축과 지속가능한 대한민국을 위한 여정</p>
+  <div class="hero-divider"></div>
+  <div class="hero-pills">
+    <div class="hero-pill">📅 2026.2.26 ~ 5.7</div>
+    <div class="hero-pill">📍 반얀트리 호텔 서울</div>
+    <div class="hero-pill">🕕 매주 목요일 오후 6~9시</div>
+    <div class="hero-pill">🎓 10주 과정 + 항저우 워크숍</div>
+  </div>
+  <div class="hero-btns">
+    <button class="btn-primary" onclick="scrollToSection('enrollment')">수강 신청 문의</button>
+    <button class="btn-secondary" onclick="scrollToSection('overview')">과정 소개 보기</button>
+  </div>
+  <div class="hero-scroll"><div class="hero-scroll-line"></div></div>
+  <div class="hero-status">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div class="status-dot"></div>
+      <span><strong style="color:var(--green)">제1기 과정 진행 중</strong> · AI 안내 도우미가 대기하고 있습니다</span>
+    </div>
+    <span style="display:none;" id="heroStatusRight">환경재단 × 매일경제 공동기획</span>
+  </div>
+</section>
+
+<!-- OVERVIEW -->
+<section id="overview" class="section section-alt">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-label"><span>Program Overview</span></div>
+      <h2 class="section-title">제1기 AI 리더십 과정</h2>
+      <p style="font-size:14px;color:var(--gray-600);max-width:680px;line-height:1.75;">
+        글로벌 AI 혁명이 산업과 사회 전반의 질서를 재편하는 지금, 경영자에게 필요한 것은
+        <strong>기술의 이해를 넘은 전략적 설계 역량</strong>입니다.
+        본 과정은 AI와 지속가능성을 통합적으로 다루는 국내 유일의 최고위 경영자 프로그램입니다.
+      </p>
+    </div>
+    <div class="feature-cards fade-in">
+      <div class="feature-card" style="background:#eaf5ee;border-color:#c2e0cc;border-left-color:#1e7a40;">
+        <div class="feature-icon" style="background:rgba(30,122,64,0.12);">🤝</div>
+        <div class="feature-title">최고위급 네트워크</div>
+        <div class="feature-desc">정부·기업·시민사회·학계·예술 분야 리더들과의 교류. 수료 후 총원우회 가입 및 연 5회 AI포럼으로 지속 연결</div>
+        <div class="feature-tags">
+          <span class="tag" style="background:rgba(30,122,64,0.12);color:#1e7a40;">CEO 네트워크</span>
+          <span class="tag" style="background:rgba(30,122,64,0.12);color:#1e7a40;">총원우회</span>
+          <span class="tag" style="background:rgba(30,122,64,0.12);color:#1e7a40;">AI포럼</span>
+        </div>
+      </div>
+      <div class="feature-card" style="background:#eaf4fb;border-color:#b8d8f0;border-left-color:#1a6fa8;">
+        <div class="feature-icon" style="background:rgba(26,111,168,0.12);">🤖</div>
+        <div class="feature-title">맞춤형 AI 에이전트</div>
+        <div class="feature-desc">수강생 전원에게 각자의 산업·기업 환경에 맞춘 AI 에이전트를 직접 설계·개발하여 제공. 조직에 즉시 이식 가능</div>
+        <div class="feature-tags">
+          <span class="tag" style="background:rgba(26,111,168,0.12);color:#1a6fa8;">실전 설계</span>
+          <span class="tag" style="background:rgba(26,111,168,0.12);color:#1a6fa8;">기업 맞춤형</span>
+          <span class="tag" style="background:rgba(26,111,168,0.12);color:#1a6fa8;">즉시 적용</span>
+        </div>
+      </div>
+      <div class="feature-card" style="background:#fdf6e3;border-color:#e8d5a0;border-left-color:#b8860b;">
+        <div class="feature-icon" style="background:rgba(184,134,11,0.12);">🌏</div>
+        <div class="feature-title">항저우 현장 워크숍</div>
+        <div class="feature-desc">5일 4박 중국 AI 첨단기업 심층 방문. 알리바바·Brain.co·Rokid·지리자동차·Unitree 등 항저우 6소룡 현장 체감</div>
+        <div class="feature-tags">
+          <span class="tag" style="background:rgba(184,134,11,0.12);color:#b8860b;">5일 4박</span>
+          <span class="tag" style="background:rgba(184,134,11,0.12);color:#b8860b;">6개 기업 방문</span>
+          <span class="tag" style="background:rgba(184,134,11,0.12);color:#b8860b;">항저우 6소룡</span>
+        </div>
+      </div>
+    </div>
+    <div class="goal-box fade-in">
+      <div class="goal-label">과정 목표</div>
+      <div class="goal-text">
+        <strong>AI 비즈니스 모델 수립</strong>, 기술혁신과 지속가능성을 연결하는 <strong>통합적 리더십</strong>,
+        글로벌 AI 경쟁 속 한국의 전략적 역할 탐색, 정부·기업·시민사회가 함께 만드는 <strong>책임 기반 AI 리더십</strong> 모델 구축
+      </div>
+    </div>
+    <p style="text-align:center;font-size:12px;color:var(--gray-400);margin-top:20px;">
+      매주 목요일 오후 6~9시 · 반얀트리 클럽 앤 스파 서울 · 10주 과정 · <strong style="color:var(--green)">환경재단 × 매일경제</strong> 공동기획
+    </p>
+  </div>
+</section>
+
+<!-- CURRICULUM -->
+<section id="curriculum" class="section">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-label"><span>10-Week Curriculum</span></div>
+      <h2 class="section-title">10주 커리큘럼</h2>
+      <p class="section-sub">매주 목요일 오후 6시~9시 · 반얀트리 클럽 앤 스파 서울</p>
+    </div>
+    <div class="curriculum-grid fade-in">
+      <!-- Left column -->
+      <div>
+        <div class="week-item">
+          <div class="week-dot-col"><div class="week-dot" style="background:#aaa;border:2px solid #ccc;"></div><div class="week-line"></div></div>
+          <div class="week-content">
+            <div class="week-header"><span class="week-label" style="color:#999;">1주</span><span class="week-date">2/26</span></div>
+            <ul class="week-lectures"><li>개강식</li><li>AI 대전환 시대 — 정부·기업·시민사회의 역할</li></ul>
+          </div>
+        </div>
+        <div class="week-item">
+          <div class="week-dot-col"><div class="week-dot" style="background:#aaa;border:2px solid #ccc;"></div><div class="week-line"></div></div>
+          <div class="week-content">
+            <div class="week-header"><span class="week-label" style="color:#999;">2주</span><span class="week-date">3/5</span></div>
+            <ul class="week-lectures"><li>미중 AI 패권 경쟁과 대한민국의 전략</li><li>재생에너지 확대와 전력수요 대응</li></ul>
+          </div>
+        </div>
+        <div class="week-item">
+          <div class="week-dot-col"><div class="week-dot" style="background:var(--green);border:2px solid var(--green);box-shadow:0 0 8px rgba(30,122,64,0.4);"></div><div class="week-line"></div></div>
+          <div class="week-content">
+            <div class="week-header">
+              <span class="week-label" style="color:var(--green);">3주</span>
+              <span class="week-date">3/12</span>
+              <span class="week-badge" style="background:var(--green-pale);color:var(--green);">진행 중</span>
+            </div>
+            <ul class="week-lectures"><li>기후위기, 담대한 전환으로</li><li>생성 AI 시대의 알고리즘 공정성</li></ul>
+          </div>
+        </div>
+        <div class="week-item">
+          <div class="week-dot-col"><div class="week-dot" style="background:transparent;border:2px solid var(--green);"></div><div class="week-line"></div></div>
+          <div class="week-content">
+            <div class="week-header"><span class="week-label" style="color:var(--green);">4주</span><span class="week-date">3/19</span></div>
+            <ul class="week-lectures"><li>AI 업무 지능 높이기 — 바이브코딩</li><li>AI로 진화하는 산업 생태계</li></ul>
+          </div>
+        </div>
+        <div class="week-item">
+          <div class="week-dot-col"><div class="week-dot" style="background:transparent;border:2px solid var(--green);"></div><div class="week-line"></div></div>
+          <div class="week-content">
+            <div class="week-header"><span class="week-label" style="color:var(--green);">5주</span><span class="week-date">3/26</span></div>
+            <ul class="week-lectures"><li>반도체 패권 경쟁과 삼성전자 AI 전략</li><li>AI 경제와 비즈니스 기회</li></ul>
+          </div>
+        </div>
+        <div class="week-item">
+          <div class="week-dot-col"><div class="week-dot" style="background:transparent;border:2px solid var(--green);"></div><div class="week-line"></div></div>
+          <div class="week-content">
+            <div class="week-header"><span class="week-label" style="color:var(--green);">6주</span><span class="week-date">4/2</span></div>
+            <ul class="week-lectures"><li>로봇과 AI 시대의 생존전략</li><li>음성인식 현재와 미래</li></ul>
+          </div>
+        </div>
+      </div>
+      <!-- Right column -->
+      <div>
+        <div class="week-item">
+          <div class="week-dot-col"><div class="week-dot" style="background:transparent;border:2px solid var(--green);"></div><div class="week-line"></div></div>
+          <div class="week-content">
+            <div class="week-header"><span class="week-label" style="color:var(--green);">7주</span><span class="week-date">4/16</span></div>
+            <ul class="week-lectures"><li>AI와 바이오테크놀로지</li><li>뉴럴링크 — 뇌공학이 바꾸는 미래</li></ul>
+          </div>
+        </div>
+        <div class="week-item">
+          <div class="week-dot-col"><div class="week-dot" style="background:#e8a838;border:2px solid #e8a838;"></div><div class="week-line"></div></div>
+          <div class="week-content">
+            <div class="workshop-card" style="background:#fdf6e3;border-color:#e8d5a0;border-left-color:#e8a838;">
+              <div class="week-header"><span class="week-label" style="color:#b8860b;">워크숍</span><span class="week-date">4/19~23 · 5일</span></div>
+              <ul class="week-lectures"><li>항저우 인사이트 투어</li><li>알리바바·Brain.co·Rokid·지리자동차·Unitree</li></ul>
+            </div>
+          </div>
+        </div>
+        <div class="week-item">
+          <div class="week-dot-col"><div class="week-dot" style="background:transparent;border:2px solid var(--green);"></div><div class="week-line"></div></div>
+          <div class="week-content">
+            <div class="week-header"><span class="week-label" style="color:var(--green);">8주</span><span class="week-date">4/23</span></div>
+            <ul class="week-lectures"><li>뇌과학으로 인간을 성찰하다</li><li>AI 시대, 법과 윤리</li></ul>
+          </div>
+        </div>
+        <div class="week-item">
+          <div class="week-dot-col"><div class="week-dot" style="background:transparent;border:2px solid var(--green);"></div><div class="week-line"></div></div>
+          <div class="week-content">
+            <div class="week-header"><span class="week-label" style="color:var(--green);">9주</span><span class="week-date">4/30</span></div>
+            <ul class="week-lectures"><li>AI 산업 동향과 거버넌스</li><li>AI 시대, 경량문명의 탄생</li></ul>
+          </div>
+        </div>
+        <div class="week-item">
+          <div class="week-dot-col"><div class="week-dot" style="background:transparent;border:2px solid var(--green);"></div></div>
+          <div class="week-content">
+            <div class="week-header"><span class="week-label" style="color:var(--green);">10주</span><span class="week-date">5/7</span></div>
+            <ul class="week-lectures"><li>인류의 미래와 인공지능의 위험</li><li>수료식</li></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="curriculum-footer fade-in">
+      매주 <strong>김문수 주임교수</strong>의 AI 최신 기술 브리핑 포함 · <strong style="color:var(--green)">환경재단 × 매일경제</strong> 공동기획
+    </div>
+  </div>
+</section>
+
+<!-- FACULTY -->
+<section id="faculty" class="section section-alt">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-label"><span>Faculty</span></div>
+      <h2 class="section-title">교수진</h2>
+      <p class="section-sub">각 분야 최고 전문가 8인</p>
+    </div>
+    <div class="faculty-grid fade-in">
+      <div class="faculty-card">
+        <div class="faculty-avatar" style="background:linear-gradient(135deg,#1e7a40,#0f5c2e);">김</div>
+        <div class="faculty-name">김문수</div>
+        <div class="faculty-title">주임교수</div>
+        <div class="faculty-org" style="color:var(--green);">AI고용학회 회장</div>
+        <div class="faculty-role-box"><div class="faculty-role">AI 업무 지능·바이브코딩</div></div>
+      </div>
+      <div class="faculty-card">
+        <div class="faculty-avatar" style="background:linear-gradient(135deg,#1a6fa8,#0d4f7c);">최</div>
+        <div class="faculty-name">최기영</div>
+        <div class="faculty-title">전 과학기술정보통신부 장관</div>
+        <div class="faculty-role-box"><div class="faculty-role">미중 AI 패권·국가 전략</div></div>
+      </div>
+      <div class="faculty-card">
+        <div class="faculty-avatar" style="background:linear-gradient(135deg,#7b3fa0,#5c2d7a);">임</div>
+        <div class="faculty-name">임문영</div>
+        <div class="faculty-title">국가AI전략위원회 부위원장</div>
+        <div class="faculty-role-box"><div class="faculty-role">AI 산업 동향·거버넌스</div></div>
+      </div>
+      <div class="faculty-card">
+        <div class="faculty-avatar" style="background:linear-gradient(135deg,#c47a1a,#9a5c0d);">김</div>
+        <div class="faculty-name">김정호</div>
+        <div class="faculty-title">KAIST 석좌교수</div>
+        <div class="faculty-role-box"><div class="faculty-role">반도체 패권·삼성전자 AI 전략</div></div>
+      </div>
+      <div class="faculty-card">
+        <div class="faculty-avatar" style="background:linear-gradient(135deg,#c0392b,#922b21);">이</div>
+        <div class="faculty-name">이상엽</div>
+        <div class="faculty-title">KAIST 연구부총장</div>
+        <div class="faculty-role-box"><div class="faculty-role">AI와 바이오테크놀로지</div></div>
+      </div>
+      <div class="faculty-card">
+        <div class="faculty-avatar" style="background:linear-gradient(135deg,#148a72,#0d6655);">정</div>
+        <div class="faculty-name">정준선</div>
+        <div class="faculty-title">KAIST 교수</div>
+        <div class="faculty-role-box"><div class="faculty-role">뇌과학으로 인간을 성찰하다</div></div>
+      </div>
+      <div class="faculty-card">
+        <div class="faculty-avatar" style="background:linear-gradient(135deg,#c0680e,#9a4f0a);">강</div>
+        <div class="faculty-name">강정수</div>
+        <div class="faculty-title">블루닷AI 연구센터장</div>
+        <div class="faculty-role-box"><div class="faculty-role">AI 경제와 비즈니스 기회</div></div>
+      </div>
+      <div class="faculty-card">
+        <div class="faculty-avatar" style="background:linear-gradient(135deg,#1e7a40,#145c2e);">한</div>
+        <div class="faculty-name">한재권</div>
+        <div class="faculty-title">한양대 로봇공학과 교수</div>
+        <div class="faculty-role-box"><div class="faculty-role">로봇과 AI 시대의 생존전략</div></div>
+      </div>
+    </div>
+    <p style="text-align:center;font-size:12px;color:var(--gray-400);margin-top:24px;"><strong style="color:var(--green)">환경재단 × 매일경제</strong> 공동기획</p>
+  </div>
+</section>
+
+<!-- VENUE -->
+<section id="venue" class="section">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-label"><span>Venue</span></div>
+      <h2 class="section-title">강의 장소</h2>
+    </div>
+    <div class="venue-card fade-in">
+      <div class="venue-hero">
+        <div class="venue-hero-overlay"></div>
+        <div class="venue-hero-content">
+          <div class="venue-hero-badge">5성급 럭셔리 호텔</div>
+          <div class="venue-hero-title">반얀트리 클럽 앤 스파 서울</div>
+          <div class="venue-hero-sub">Banyan Tree Club &amp; Spa Seoul ★★★★★</div>
+        </div>
+      </div>
+      <div class="venue-body">
+        <a href="https://www.banyantree.com/ko/south-korea/club-and-spa-seoul" target="_blank" class="venue-website-link">
+          <span>🌐</span>
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:600;color:var(--blue);">banyantree.com</div>
+            <div style="font-size:11px;color:var(--gray-400);">공식 웹사이트</div>
+          </div>
+          <span style="color:var(--blue);">→</span>
+        </a>
+        <div class="venue-section-label">위치 및 교통</div>
+        <p style="font-size:13px;color:var(--gray-600);margin-bottom:12px;">📍 서울 중구 장충단로 60</p>
+        <div class="transport-pills">
+          <div class="transport-pill">✈️ 김포공항 <strong>30분</strong></div>
+          <div class="transport-pill">✈️ 인천공항 <strong>60분</strong></div>
+          <div class="transport-pill">🚂 서울역 <strong>15분</strong></div>
+          <div class="transport-pill">🗼 N서울타워 <strong>15분</strong></div>
+        </div>
+        <div class="venue-section-label">주요 시설</div>
+        <div class="facilities-grid">
+          <div class="facility-item"><div style="font-size:16px;margin-bottom:4px;">💆</div><div class="facility-name">반얀트리 스파</div><div class="facility-detail">11개 트리트먼트 룸</div><div class="facility-hours">11:00~21:00</div></div>
+          <div class="facility-item"><div style="font-size:16px;margin-bottom:4px;">🏊</div><div class="facility-name">수영장</div><div class="facility-detail">실내외 수영장</div><div class="facility-hours">06:00~21:00</div></div>
+          <div class="facility-item"><div style="font-size:16px;margin-bottom:4px;">🏋️</div><div class="facility-name">피트니스</div><div class="facility-detail">2개 층, 요가·클라이밍</div><div class="facility-hours">06:00~22:00</div></div>
+          <div class="facility-item"><div style="font-size:16px;margin-bottom:4px;">⛳</div><div class="facility-name">골프 연습장</div><div class="facility-detail">26섹션, 3D 스크린 골프</div><div class="facility-hours">06:00~22:00</div></div>
+          <div class="facility-item"><div style="font-size:16px;margin-bottom:4px;">🎾</div><div class="facility-name">테니스 코트</div><div class="facility-detail">투숙객 매일 2시간 무료</div><div class="facility-hours">07:00~22:00</div></div>
+          <div class="facility-item"><div style="font-size:16px;margin-bottom:4px;">♨️</div><div class="facility-name">사우나</div><div class="facility-detail">허브 사우나실</div><div class="facility-hours">06:00~22:00</div></div>
+        </div>
+        <div class="venue-section-label">다이닝</div>
+        <div class="dining-tags">
+          <span class="dining-tag">🍽️ 그라넘 다이닝 라운지</span>
+          <span class="dining-tag">🥂 페스타 바이 충후</span>
+          <span class="dining-tag">🍜 멤버스 레스토랑</span>
+          <span class="dining-tag">🍸 문 바</span>
+          <span class="dining-tag">☕ 멤버스 라운지</span>
+          <span class="dining-tag">🥐 델리앤/몽 상 클레르</span>
+        </div>
+        <div class="venue-class-info">
+          <span style="font-size:24px;">🎓</span>
+          <div>
+            <div style="font-size:14px;font-weight:700;color:var(--green);">AI 리더십 과정 강의</div>
+            <div style="font-size:12px;color:var(--gray-500);">매주 목요일 오후 6시~9시 · 호텔 내 주차 가능</div>
+          </div>
+        </div>
+        <div class="contact-grid">
+          <div class="contact-item"><div class="contact-label">호텔 대표전화</div><a href="tel:+82-2-2250-8000" class="contact-value">02-2250-8000</a></div>
+          <div class="contact-item"><div class="contact-label">스파 예약</div><a href="tel:+82-2-2250-8115" class="contact-value">02-2250-8115</a></div>
+          <div class="contact-item"><div class="contact-label">과정 사무국</div><a href="tel:02-2011-4355" class="contact-value">02-2011-4355</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HANGZHOU -->
+<section id="hangzhou" class="section section-alt">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-label"><span style="color:#c0392b;">CEO Club Insight Tour 2026</span></div>
+      <h2 class="section-title">항저우 인사이트 투어</h2>
+      <p class="section-sub">중국 AI 첨단기술 기업 심층 방문 · 2026. 4. 19(일) ~ 4. 23(목) · 5일 4박</p>
+    </div>
+    <div class="hangzhou-hero fade-in">
+      <div class="hangzhou-hero-overlay"></div>
+      <div class="hangzhou-hero-content">
+        <div style="font-size:12px;color:rgba(255,255,255,0.6);margin-bottom:6px;">항저우 6소룡 현장 체감</div>
+        <div style="font-size:20px;font-weight:800;color:#fff;">중국 AI 혁신의 심장부</div>
+      </div>
+    </div>
+    <div style="margin-bottom:20px;" class="fade-in">
+      <div class="venue-section-label">방문 기업</div>
+      <div class="company-pills">
+        <div class="company-pill"><span class="company-tag" style="background:#34495e;">HUB</span><span class="company-name">저장대 혁신밸리</span></div>
+        <div class="company-pill"><span class="company-tag" style="background:#c0392b;">AI</span><span class="company-name">알리바바</span></div>
+        <div class="company-pill"><span class="company-tag" style="background:#8e44ad;">BCI</span><span class="company-name">Brain.co</span></div>
+        <div class="company-pill"><span class="company-tag" style="background:#2980b9;">AR</span><span class="company-name">Rokid</span></div>
+        <div class="company-pill"><span class="company-tag" style="background:#27ae60;">EV</span><span class="company-name">지리자동차</span></div>
+        <div class="company-pill"><span class="company-tag" style="background:#e67e22;">ROBOT</span><span class="company-name">Unitree</span></div>
+      </div>
+    </div>
+    <div class="days-grid fade-in">
+      <div class="day-card" style="background:#fdf0ee;border-color:#f5c6c0;border-left-color:#c0392b;">
+        <div class="day-header"><span class="day-num" style="background:#c0392b;">DAY 1</span><span class="day-title">출발 · 혁신밸리</span><span class="day-date">4/19</span></div>
+        <ul class="day-items"><li>✈️ 인천 → 항저우</li><li>🏛️ 저장대 혁신밸리 + Opening Forum</li><li>🏨 FlyZoo AI호텔 체크인</li></ul>
+      </div>
+      <div class="day-card" style="background:#fef5e7;border-color:#f5d5a0;border-left-color:#e67e22;">
+        <div class="day-header"><span class="day-num" style="background:#e67e22;">DAY 2</span><span class="day-title">알리바바 본사</span><span class="day-date">4/20</span></div>
+        <ul class="day-items"><li>🏢 알리바바 글로벌센터 + AI Expert Dialogue</li><li>🎭 인상서호 수상 공연 관람</li></ul>
+      </div>
+      <div class="day-card" style="background:#fefce8;border-color:#f5e5a0;border-left-color:#f39c12;">
+        <div class="day-header"><span class="day-num" style="background:#f39c12;">DAY 3</span><span class="day-title">Brain.co · Rokid</span><span class="day-date">4/21</span></div>
+        <ul class="day-items"><li>🧠 Brain.co BCI 기술 체험</li><li>👓 Rokid AR/AI 스마트 글라스 체험</li><li>🌃 첸탕강 레이저쇼</li></ul>
+      </div>
+      <div class="day-card" style="background:#eaf5ee;border-color:#c2e0cc;border-left-color:#27ae60;">
+        <div class="day-header"><span class="day-num" style="background:#27ae60;">DAY 4</span><span class="day-title">지리자동차 · Unitree</span><span class="day-date">4/22</span></div>
+        <ul class="day-items"><li>🚗 지리자동차 스마트공장 견학</li><li>🤖 Unitree 휴머노이드 로봇 체험</li><li>🏮 허팡제 산책 + VIP 만찬</li></ul>
+      </div>
+      <div class="day-card" style="background:#eaf4fb;border-color:#b8d8f0;border-left-color:#2980b9;grid-column:1/-1;">
+        <div class="day-header"><span class="day-num" style="background:#2980b9;">DAY 5</span><span class="day-title">귀국</span><span class="day-date">4/23</span></div>
+        <ul class="day-items"><li>✈️ 항저우 → 인천 (오전 도착)</li></ul>
+      </div>
+    </div>
+    <div class="hangzhou-info fade-in">
+      <div class="hangzhou-info-grid">
+        <div><div class="hangzhou-info-label">참가비</div><div class="hangzhou-info-value">1인 500만원 (VAT 포함)</div></div>
+        <div><div class="hangzhou-info-label">포함</div><div class="hangzhou-info-value">5성급 호텔 1인1실, 전 일정 식사, 기업 섭외비, 통역</div></div>
+        <div><div class="hangzhou-info-label">불포함</div><div class="hangzhou-info-value">왕복 항공료</div></div>
+      </div>
+    </div>
+    <p style="text-align:center;font-size:12px;color:var(--gray-400);margin-top:16px;">문의: CEO클럽 010-2443-8983 · ceoaiinsight.com</p>
+  </div>
+</section>
+
+<!-- NETWORK -->
+<section id="network" class="section">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-label"><span>Executive Network 2026</span></div>
+      <h2 class="section-title">원우 네트워크</h2>
+      <p class="section-sub">각계 최고위 경영자들이 함께하는 프리미엄 네트워크</p>
+    </div>
+    <div class="stats-grid fade-in">
+      <div class="stat-card"><div class="stat-num" id="statCount">0</div><div class="stat-label">참여 원우</div></div>
+      <div class="stat-card"><div class="stat-num">12+</div><div class="stat-label">산업 분야</div></div>
+      <div class="stat-card"><div class="stat-num">CEO급</div><div class="stat-label">참여자 직급</div></div>
+    </div>
+    <div class="companies-wrap fade-in">
+      <div class="venue-section-label">참여 기업 · 직급 (가나다순)</div>
+      <div class="companies-grid" id="companiesGrid">
+        <!-- JS로 렌더링 -->
+      </div>
+      <button class="show-more-btn" id="showMoreBtn" onclick="toggleCompanies()">전체 보기 +</button>
+    </div>
+    <div style="margin-bottom:24px;" class="fade-in">
+      <div class="venue-section-label">참여 산업 분야</div>
+      <div class="industries-grid">
+        <div class="industry-item"><div class="industry-icon">🏭</div><div class="industry-name">제조</div></div>
+        <div class="industry-item"><div class="industry-icon">🏦</div><div class="industry-name">금융</div></div>
+        <div class="industry-item"><div class="industry-icon">🏗️</div><div class="industry-name">건설</div></div>
+        <div class="industry-item"><div class="industry-icon">🛒</div><div class="industry-name">유통</div></div>
+        <div class="industry-item"><div class="industry-icon">💻</div><div class="industry-name">IT/AI</div></div>
+        <div class="industry-item"><div class="industry-icon">🍽️</div><div class="industry-name">식품</div></div>
+        <div class="industry-item"><div class="industry-icon">📚</div><div class="industry-name">출판</div></div>
+        <div class="industry-item"><div class="industry-icon">⚡</div><div class="industry-name">에너지</div></div>
+        <div class="industry-item"><div class="industry-icon">⚖️</div><div class="industry-name">법률</div></div>
+        <div class="industry-item"><div class="industry-icon">🎬</div><div class="industry-name">문화/예술</div></div>
+        <div class="industry-item"><div class="industry-icon">🏛️</div><div class="industry-name">정치/공공</div></div>
+        <div class="industry-item"><div class="industry-icon">🎓</div><div class="industry-name">학계</div></div>
+      </div>
+    </div>
+    <div class="benefits-grid fade-in">
+      <div class="benefit-card">
+        <div class="benefit-header"><span class="benefit-icon">🏛️</span><span class="benefit-title">총원우회 가입</span></div>
+        <div class="benefit-desc">수료 즉시 자동 가입. 역대 리더십 과정 수료생들과의 확대 네트워크 연결</div>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-header"><span class="benefit-icon">🎤</span><span class="benefit-title">AI포럼 연 5회</span></div>
+        <div class="benefit-desc">최신 AI 동향, 산업 적용 사례, 정책 변화를 지속적으로 업데이트. 포럼비 참가비 포함</div>
+      </div>
+    </div>
+    <div class="legacy-box fade-in">
+      <div class="legacy-label">환경재단 역대 리더십 과정</div>
+      <div class="legacy-items">
+        <div class="legacy-item" style="background:var(--gray-50);border-color:var(--gray-200);"><strong style="font-size:12px;color:var(--gray-400);">2008</strong><span style="font-size:12px;color:var(--gray-400);">기후변화리더십과정</span></div>
+        <div class="legacy-item" style="background:var(--gray-50);border-color:var(--gray-200);"><strong style="font-size:12px;color:var(--gray-400);">2017</strong><span style="font-size:12px;color:var(--gray-400);">4차 산업혁명 리더십과정</span></div>
+        <div class="legacy-item" style="background:var(--gray-50);border-color:var(--gray-200);"><strong style="font-size:12px;color:var(--gray-400);">2021</strong><span style="font-size:12px;color:var(--gray-400);">ESG 리더십 과정</span></div>
+        <div class="legacy-item" style="background:var(--green-pale);border-color:var(--green-mid);"><strong style="font-size:12px;color:var(--green);">2026</strong><span style="font-size:12px;color:var(--navy);font-weight:600;">AI 리더십 과정</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ENROLLMENT -->
+<section id="enrollment" class="section section-alt">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-label"><span>Enrollment</span></div>
+      <h2 class="section-title">모집요강</h2>
+      <p class="section-sub">제1기 AI 리더십 과정 수강생 모집</p>
+    </div>
+    <div class="info-grid fade-in">
+      <div class="info-card" style="background:var(--gray-50);border-color:var(--gray-200);">
+        <div class="info-icon">📅</div>
+        <div class="info-label">기간</div>
+        <div class="info-value" style="color:var(--navy);">2026. 2. 26 ~ 5. 7</div>
+        <div class="info-sub">매주 목요일, 10주</div>
+      </div>
+      <div class="info-card" style="background:var(--gray-50);border-color:var(--gray-200);">
+        <div class="info-icon">🕕</div>
+        <div class="info-label">시간</div>
+        <div class="info-value" style="color:var(--navy);">오후 6시 ~ 9시</div>
+        <div class="info-sub">매주 목요일 저녁</div>
+      </div>
+      <div class="info-card" style="background:var(--gray-50);border-color:var(--gray-200);">
+        <div class="info-icon">📍</div>
+        <div class="info-label">장소</div>
+        <div class="info-value" style="color:var(--navy);">반얀트리 호텔</div>
+        <div class="info-sub">서울 중구 장충단로 60</div>
+      </div>
+      <div class="info-card" style="background:var(--green-pale);border-color:var(--green-mid);">
+        <div class="info-icon">💰</div>
+        <div class="info-label">참가비</div>
+        <div class="info-value" style="color:var(--green);">1인 1,500만원</div>
+        <div class="info-sub">워크숍 500만원 별도</div>
+      </div>
+    </div>
+    <div class="enroll-two-col fade-in">
+      <div>
+        <div class="qual-label">지원 자격</div>
+        <ul class="qual-list">
+          <li><span class="qual-dot"></span>AI 전환을 추진하는 기업 최고경영자</li>
+          <li><span class="qual-dot"></span>AI 생태계 구축을 위한 정책입안 공직자</li>
+          <li><span class="qual-dot"></span>AI 금융·디지털 혁신을 선도하는 금융기관장</li>
+          <li><span class="qual-dot"></span>기후·에너지·AI 윤리 분야 학계 및 시민단체 대표</li>
+          <li><span class="qual-dot"></span>글로벌 AI 규제·거버넌스 분야 법률가</li>
+        </ul>
+      </div>
+      <div>
+        <div class="steps-label">신청 절차</div>
+        <div class="steps-row">
+          <div class="step-item"><div class="step-icon">📝</div><div class="step-label">원서접수</div></div>
+          <span class="step-arrow">▸</span>
+          <div class="step-item"><div class="step-icon">📋</div><div class="step-label">서류전형</div></div>
+          <span class="step-arrow">▸</span>
+          <div class="step-item"><div class="step-icon">✅</div><div class="step-label">합격발표</div></div>
+          <span class="step-arrow">▸</span>
+          <div class="step-item"><div class="step-icon">🎓</div><div class="step-label">등록</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="cta-row fade-in">
+      <a href="mailto:ai@greenfund.org?subject=[AI 리더십 과정] 수강 신청 문의&body=안녕하세요.%0A%0A제1기 AI 리더십 과정에 관심이 있어 문의드립니다.%0A%0A이름:%0A소속/직위:%0A연락처:%0A%0A감사합니다." class="cta-primary">
+        ✉️ 이메일 신청 (ai@greenfund.org)
+      </a>
+      <a href="tel:02-2011-4355" class="cta-secondary">
+        📞 전화 문의 (02-2011-4355)
+      </a>
+    </div>
+    <div class="contact-box fade-in">
+      <div class="contact-row">
+        <span>📧 <a href="mailto:ai@greenfund.org">ai@greenfund.org</a></span>
+        <span>📞 02-2011-4355, 4369, 4304</span>
+      </div>
+      <div class="contact-bank">🏦 기업은행 035-064530-01-052 (환경재단)</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-logo">
+        <div class="nav-logo-badge">AI</div>
+        <div>
+          <div style="font-size:14px;font-weight:700;color:var(--navy);">제1기 AI 리더십 과정</div>
+          <div style="font-size:12px;color:var(--gray-400);">환경재단 × 매일경제 공동기획</div>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="mailto:ai@greenfund.org">ai@greenfund.org</a>
+        <span>·</span>
+        <a href="tel:02-2011-4355">02-2011-4355</a>
+        <span>·</span>
+        <a href="https://www.banyantree.com/ko/south-korea/club-and-spa-seoul" target="_blank">반얀트리 호텔</a>
+      </div>
+      <div class="footer-copy">© 2026 환경재단 · 매일경제</div>
+    </div>
+    <div class="footer-bottom">AI 혁신 리더십 구축과 지속가능한 대한민국을 위한 여정</div>
+  </div>
+</footer>
+
+<script>
+// ===== DATA =====
+const companies = [
+  {name:"BNZ파트너스",title:"대표이사"},{name:"BYN블랙야크",title:"회장"},{name:"Global Industry Hub",title:"CEO"},
+  {name:"HD한국조선해양",title:"수석AI연구원"},{name:"HDC",title:"대표이사"},{name:"NH농협캐피탈",title:"상무"},
+  {name:"NH투자증권",title:"AI솔루션본부장"},{name:"OCI",title:"상무"},{name:"S&L Partners",title:"변호사"},
+  {name:"SK이노베이션",title:"부사장"},{name:"SK텔레콤",title:"부사장"},{name:"경기주택공사",title:"사장"},
+  {name:"건설공제조합",title:"본부장"},{name:"깨끗한나라",title:"회장"},{name:"농협대학교",title:"전 총장"},
+  {name:"당근마켓",title:"대외정책팀장"},{name:"더불어민주당",title:"국회의원"},{name:"디섹",title:"회장"},
+  {name:"매일경제신문사",title:"논설실장"},{name:"법무법인 원",title:"대표변호사"},{name:"법무법인 진성",title:"변호사"},
+  {name:"부천국제판타스틱영화제",title:"조직위원장"},{name:"빙그레",title:"신공장추진단장"},{name:"삼성글로벌리서치",title:"사장"},
+  {name:"삼성물산 건설",title:"부사장"},{name:"삼성전자",title:"상무"},{name:"삼양사",title:"경영지원PU장"},
+  {name:"서울문화재단",title:"이사장"},{name:"신세계",title:"디지털이노베이션"},{name:"신성이엔지",title:"대표이사"},
+  {name:"신한은행",title:"본부장"},{name:"알루코",title:"회장"},{name:"에듀윌",title:"대표이사 회장"},
+  {name:"요진건설산업",title:"이사"},{name:"용진북센",title:"대표이사"},{name:"우리금융경영연구소",title:"대표이사"},
+  {name:"이상봉 패션",title:"대표"},{name:"인하대학교",title:"교수"},{name:"제너시스BBQ",title:"그룹 회장"},
+  {name:"지오영",title:"상무"},{name:"특허법인 해담",title:"대표 변리사"},{name:"풀무원",title:"전무"},
+  {name:"한국필립모리스",title:"부사장"},{name:"한화그룹",title:"사장"},{name:"한화생명보험",title:"상무"},
+  {name:"현대차",title:"상무"},{name:"현대차증권",title:"대표이사"},{name:"동아출판",title:"대표"},
+  {name:"아이디엔콘스",title:"상무이사"}
+];
+
+// ===== NAVBAR =====
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('navbar');
+  if (window.scrollY > 60) nav.classList.add('scrolled');
+  else nav.classList.remove('scrolled');
+
+  // Active section
+  const sections = ['overview','curriculum','faculty','venue','hangzhou','network','enrollment'];
+  let active = '';
+  for (let i = sections.length - 1; i >= 0; i--) {
+    const el = document.getElementById(sections[i]);
+    if (el && el.getBoundingClientRect().top <= 100) { active = sections[i]; break; }
+  }
+  document.querySelectorAll('.nav-link').forEach(btn => {
+    btn.classList.toggle('active', btn.textContent.trim() === getLabel(active));
+  });
+
+  // Hero status right
+  document.getElementById('heroStatusRight').style.display = window.innerWidth > 640 ? 'block' : 'none';
+
+  // Count up
+  if (!window.counted) {
+    const el = document.getElementById('statCount');
+    if (el && el.getBoundingClientRect().top < window.innerHeight) {
+      window.counted = true;
+      let n = 0;
+      const timer = setInterval(() => {
+        n += 2;
+        if (n >= 51) { el.textContent = '51'; clearInterval(timer); }
+        else el.textContent = n;
+      }, 30);
+    }
+  }
+});
+
+function getLabel(id) {
+  const map = {overview:'과정 소개',curriculum:'커리큘럼',faculty:'교수진',venue:'장소',hangzhou:'항저우 투어',network:'네트워크',enrollment:'모집요강'};
+  return map[id] || '';
+}
+
+function scrollToSection(id) {
+  document.getElementById(id)?.scrollIntoView({behavior:'smooth'});
+  document.getElementById('mobileMenu').classList.remove('open');
+}
+
+function toggleMobileMenu() {
+  document.getElementById('mobileMenu').classList.toggle('open');
+}
+
+// ===== COMPANIES =====
+let showAll = false;
+function renderCompanies() {
+  const grid = document.getElementById('companiesGrid');
+  const list = showAll ? companies : companies.slice(0, 24);
+  grid.innerHTML = list.map(c => `
+    <div class="company-item">
+      <div class="company-item-name">${c.name}</div>
+      <div class="company-item-title">${c.title}</div>
+    </div>
+  `).join('');
+  const btn = document.getElementById('showMoreBtn');
+  if (showAll) btn.style.display = 'none';
+  else btn.textContent = `전체 ${companies.length}개 기업 보기 +${companies.length - 24}`;
+}
+function toggleCompanies() {
+  showAll = true;
+  renderCompanies();
+}
+renderCompanies();
+
+// ===== FADE IN =====
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.08 });
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+// ===== HERO STATUS RIGHT =====
+if (window.innerWidth > 640) document.getElementById('heroStatusRight').style.display = 'block';
+</script>
+</body>
+</html>

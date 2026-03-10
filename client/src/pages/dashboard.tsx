@@ -430,6 +430,8 @@ export default function Dashboard() {
 
   const handleChatModeChange = useCallback((newChatMode: ChatMode) => {
     setChatMode(newChatMode);
+    setVoiceMode("voice");
+    localStorage.setItem("atlas_voice_mode", "voice");
     resetState();
   }, [resetState]);
 
@@ -953,7 +955,7 @@ export default function Dashboard() {
 
             {!isChatOpen && (
               <button
-                onClick={() => setIsChatOpen(true)}
+                onClick={() => { setVoiceMode("voice"); localStorage.setItem("atlas_voice_mode", "voice"); setIsChatOpen(true); }}
                 className="fixed bottom-8 right-8 z-50 flex items-center gap-2 bg-[#2E9E5A] text-white pl-4 pr-5 py-3 rounded-full shadow-xl hover:bg-[#258A4E] transition-all duration-300 hover:scale-105 group"
                 data-testid="button-open-chat"
               >

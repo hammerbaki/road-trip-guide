@@ -463,12 +463,7 @@ export function ChatPanel({
     <div className={`flex flex-col h-full ${isClevelMode ? "exec-bg" : ""}`} data-testid="chat-panel">
       <div className={`flex items-center justify-between gap-1 sm:gap-2 px-2 sm:px-4 shrink-0 ${isClevelMode ? "h-auto min-h-[52px] sm:h-[60px] py-1.5 sm:py-0 exec-border-subtle border-b" : "h-auto min-h-[50px] sm:h-[57px] py-1.5 sm:py-0 border-b"}`}>
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 overflow-x-auto">
-          {mode === "conference" ? (
-            <div className="flex items-center gap-1 shrink-0 bg-[#2E9E5A] rounded-md px-2 py-0.5 sm:px-2.5 sm:py-1" data-testid="img-mode-logo">
-              <span className="text-white font-black text-sm sm:text-lg leading-none tracking-tight">AI</span>
-              <span className="text-white/90 font-bold text-[9px] sm:text-[11px] leading-none">리더십 과정</span>
-            </div>
-          ) : (
+          {mode !== "conference" && (
             <img
               src={getLogo()}
               alt={modeLabel}

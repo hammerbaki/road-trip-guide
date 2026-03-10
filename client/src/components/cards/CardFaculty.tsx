@@ -24,7 +24,7 @@ export default function CardFaculty({ isChatOpen }: CardProps) {
     <div className="w-full h-full flex-1 bg-white rounded-lg overflow-hidden overflow-y-auto">
       <div
         className="transition-[padding] duration-[1200ms] ease-[cubic-bezier(0.22,0.61,0.36,1)]"
-        style={{ paddingRight: isChatOpen ? 420 : 0 }}
+        style={{ paddingRight: isChatOpen ? 450 : 0 }}
       >
         <div
           className="relative text-white"

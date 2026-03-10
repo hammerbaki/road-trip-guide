@@ -1,10 +1,17 @@
 import type { CardProps } from "@/components/dynamic-viewer";
 
+const highlights = [
+  { icon: "🌐", title: "글로벌 AI 경쟁 구도 분석", desc: "미·중·EU 기술 패권 전략과 산업별 AI 전환 인사이트" },
+  { icon: "🤖", title: "맞춤형 AI 에이전트 설계", desc: "실무에 즉시 적용 가능한 AI 에이전트 직접 구축 실습" },
+  { icon: "🏭", title: "항저우 6소룡 현장 워크숍", desc: "중국 AI 최전선 기업 방문 및 글로벌 리더와의 교류" },
+  { icon: "🤝", title: "정·재계 최고위 네트워크", desc: "환경재단·매일경제 후원 최고위 과정 동문 네트워크" },
+];
+
 export default function CardMain({ isChatOpen }: CardProps) {
   return (
     <div className="w-full h-full flex-1 rounded-lg overflow-hidden overflow-y-auto">
       <div
-        className="transition-[padding] duration-700 ease-in-out"
+        className="transition-[padding] duration-[1200ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] min-h-full flex flex-col"
         style={{ paddingRight: isChatOpen ? 420 : 0 }}
       >
         <div
@@ -100,6 +107,68 @@ export default function CardMain({ isChatOpen }: CardProps) {
               >
                 <span style={{ fontSize: 13 }}>{p.icon}</span>
                 {p.text}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div
+          className="flex-1 relative overflow-hidden"
+          style={{
+            background: "linear-gradient(180deg,#0e1f35 0%,#122a3e 40%,#163a38 100%)",
+            padding: "36px 32px 28px",
+          }}
+        >
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              opacity: 0.03,
+              backgroundImage: "radial-gradient(circle at 50% 50%, #fff 1px, transparent 1px)",
+              backgroundSize: "60px 60px",
+            }}
+          />
+
+          <div className="relative z-10 text-center mb-6">
+            <div className="text-[10px] font-semibold tracking-[3px] uppercase mb-1.5" style={{ color: "rgba(126,200,154,.6)" }}>
+              KEY HIGHLIGHTS
+            </div>
+            <div className="text-sm font-medium" style={{ color: "rgba(255,255,255,.55)" }}>
+              과정 핵심 하이라이트
+            </div>
+          </div>
+
+          <div className="relative z-10 grid grid-cols-2 gap-3 max-w-[640px] mx-auto">
+            {highlights.map((h) => (
+              <div
+                key={h.title}
+                className="group rounded-xl p-4 transition-all duration-300 hover:scale-[1.02]"
+                style={{
+                  background: "rgba(255,255,255,.05)",
+                  backdropFilter: "blur(12px)",
+                  WebkitBackdropFilter: "blur(12px)",
+                  border: "1px solid rgba(255,255,255,.08)",
+                  boxShadow: "0 4px 24px rgba(0,0,0,.15)",
+                }}
+              >
+                <div className="flex items-start gap-3">
+                  <div
+                    className="shrink-0 w-9 h-9 rounded-lg flex items-center justify-center text-base"
+                    style={{
+                      background: "rgba(126,200,154,.12)",
+                      border: "1px solid rgba(126,200,154,.18)",
+                    }}
+                  >
+                    {h.icon}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[13px] font-semibold leading-snug mb-1" style={{ color: "rgba(255,255,255,.9)" }}>
+                      {h.title}
+                    </div>
+                    <div className="text-[11px] leading-relaxed" style={{ color: "rgba(255,255,255,.45)" }}>
+                      {h.desc}
+                    </div>
+                  </div>
+                </div>
               </div>
             ))}
           </div>

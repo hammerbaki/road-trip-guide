@@ -490,6 +490,7 @@ export default function Dashboard() {
     if (greetingFetchedRef.current) return;
     if (messages.length > 0) return;
     if (viewingSession) return;
+    if (mode === "conference" && !isChatOpen) return;
 
     greetingFetchedRef.current = true;
 
@@ -531,7 +532,7 @@ export default function Dashboard() {
 
     const timer = setTimeout(loadGreeting, 800);
     return () => clearTimeout(timer);
-  }, [chatMode, mode, brand, messages.length, viewingSession, fetchGreeting, saveSession, toast, playTTS]);
+  }, [chatMode, mode, brand, messages.length, viewingSession, isChatOpen, fetchGreeting, saveSession, toast, playTTS]);
 
   const handleTypingComplete = useCallback((_messageId: string) => {
     setTypingMessageId(null);

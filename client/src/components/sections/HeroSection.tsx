@@ -27,7 +27,7 @@ export default function HeroSection({ onNavigate }: HeroSectionProps) {
       <div className="hero-status">
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <div className="status-dot"></div>
-          <span><strong style={{ color: "var(--green)" }}>제1기 과정 진행 중</strong> · AI 안내 도우미가 대기하고 있습니다</span>
+          <span><strong style={{ color: "var(--green)" }}>제1기 과정 진행 중</strong> · AI 리더십 과정 AI 비서가 대기하고 있습니다</span>
         </div>
         <span className="hidden sm:inline">환경재단 × 매일경제 공동기획</span>
       </div>

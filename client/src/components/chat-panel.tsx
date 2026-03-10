@@ -547,7 +547,7 @@ export function ChatPanel({
                   <span className={`text-xs font-bold uppercase tracking-wider mb-1 block ${
                     msg.role === "client" ? "text-destructive/70" : "text-[#749a2b] opacity-70 text-right"
                   }`}>
-                    {msg.role === "client" ? getClientLabel() : (isConferenceMode ? "AI 원우" : "아틀라스")}
+                    {msg.role === "client" ? getClientLabel() : (isConferenceMode ? "AI 비서" : "아틀라스")}
                   </span>
                   {renderMessageContent(msg)}
                 </div>

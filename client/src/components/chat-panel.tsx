@@ -471,30 +471,32 @@ export function ChatPanel({
               data-testid="img-mode-logo"
             />
           )}
-          <div className={`flex items-center gap-0.5 sm:gap-1 p-0.5 rounded-md shrink-0 ${isClevelMode ? "exec-switcher-bg" : "bg-muted"}`} data-testid="chat-mode-switcher">
-            <button
-              onClick={() => onChatModeChange("auto")}
-              data-testid="button-chat-mode-auto"
-              className={`
-                px-1.5 sm:px-3 py-1 sm:py-1.5 rounded text-[10px] sm:text-xs font-medium transition-all duration-200 whitespace-nowrap
-                ${chatMode === "auto"
-                  ? isClevelMode ? "exec-switcher-active shadow-sm" : "bg-background text-foreground shadow-sm"
-                  : isClevelMode ? "exec-switcher-inactive opacity-60 hover:opacity-100" : "text-muted-foreground hover:text-foreground"
-                }
-              `}
-            >AI 훈련실</button>
-            <button
-              onClick={() => onChatModeChange("manual")}
-              data-testid="button-chat-mode-manual"
-              className={`
-                px-1.5 sm:px-3 py-1 sm:py-1.5 rounded text-[10px] sm:text-xs font-medium transition-all duration-200 whitespace-nowrap
-                ${chatMode === "manual"
-                  ? isClevelMode ? "exec-switcher-active shadow-sm" : "bg-background text-foreground shadow-sm"
-                  : isClevelMode ? "exec-switcher-inactive opacity-60 hover:opacity-100" : "text-muted-foreground hover:text-foreground"
-                }
-              `}
-            >직접 질의</button>
-          </div>
+          {!isConferenceMode && (
+            <div className={`flex items-center gap-0.5 sm:gap-1 p-0.5 rounded-md shrink-0 ${isClevelMode ? "exec-switcher-bg" : "bg-muted"}`} data-testid="chat-mode-switcher">
+              <button
+                onClick={() => onChatModeChange("auto")}
+                data-testid="button-chat-mode-auto"
+                className={`
+                  px-1.5 sm:px-3 py-1 sm:py-1.5 rounded text-[10px] sm:text-xs font-medium transition-all duration-200 whitespace-nowrap
+                  ${chatMode === "auto"
+                    ? isClevelMode ? "exec-switcher-active shadow-sm" : "bg-background text-foreground shadow-sm"
+                    : isClevelMode ? "exec-switcher-inactive opacity-60 hover:opacity-100" : "text-muted-foreground hover:text-foreground"
+                  }
+                `}
+              >AI 훈련실</button>
+              <button
+                onClick={() => onChatModeChange("manual")}
+                data-testid="button-chat-mode-manual"
+                className={`
+                  px-1.5 sm:px-3 py-1 sm:py-1.5 rounded text-[10px] sm:text-xs font-medium transition-all duration-200 whitespace-nowrap
+                  ${chatMode === "manual"
+                    ? isClevelMode ? "exec-switcher-active shadow-sm" : "bg-background text-foreground shadow-sm"
+                    : isClevelMode ? "exec-switcher-inactive opacity-60 hover:opacity-100" : "text-muted-foreground hover:text-foreground"
+                  }
+                `}
+              >직접 질의</button>
+            </div>
+          )}
         </div>
         <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           <Button

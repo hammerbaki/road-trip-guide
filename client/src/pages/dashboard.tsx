@@ -43,7 +43,7 @@ function parseCardTag(text: string): { cleaned: string; cardId: string | null; s
 export default function Dashboard() {
   const [mode, setMode] = useState<AgentMode>("conference");
   const [brand, setBrand] = useState<BrandType>("blackyak");
-  const [chatMode, setChatMode] = useState<ChatMode>("auto");
+  const [chatMode, setChatMode] = useState<ChatMode>("manual");
   const [personaId, setPersonaId] = useState<string | null>("conference-1");
   const [messages, setMessages] = useState<SimMessage[]>([]);
   const [evaluation, setEvaluation] = useState<EvaluationResult | null>(null);
@@ -427,6 +427,7 @@ export default function Dashboard() {
   const handleModeChange = useCallback((newMode: AgentMode) => {
     setMode(newMode);
     setPersonaId(null);
+    setChatMode(newMode === "conference" ? "manual" : "auto");
     resetState();
   }, [resetState]);
 

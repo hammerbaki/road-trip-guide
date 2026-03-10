@@ -22,52 +22,63 @@ export default function CardMain({}: CardProps) {
       </div>
 
       <div className="relative w-full min-h-full flex flex-col justify-between px-8" style={{ zIndex: 20, opacity: 1 }}>
-        <div className="flex flex-col items-center justify-center flex-1 text-center py-16" style={{ opacity: 1 }}>
-          <div className="flex items-center gap-3 mb-8" style={{ opacity: 1 }}>
-            <span className="text-xs font-semibold tracking-wider" style={{ color: "#ffffff", textShadow: ts, opacity: 1 }}>
-              환경재단
-            </span>
-            <span style={{ color: "#ffffff", fontSize: 14, textShadow: ts, opacity: 1 }}>×</span>
-            <span className="text-xs font-semibold tracking-wider" style={{ color: "#ffffff", textShadow: ts, opacity: 1 }}>
-              매일경제
-            </span>
-          </div>
-
-          <div className="mb-4" style={{ fontSize: 13, color: "#ffffff", letterSpacing: 4, textShadow: ts, opacity: 1 }}>
-            EXECUTIVE PROGRAM 2026
-          </div>
-
-          <div className="mb-3" style={{ opacity: 1 }}>
-            <div className="text-xs font-bold mb-2" style={{ color: "#7ec89a", letterSpacing: 3, textShadow: ts, opacity: 1 }}>
-              THE 1ST COHORT
-            </div>
-            <div className="text-4xl sm:text-5xl font-black leading-tight" style={{ color: "#ffffff", letterSpacing: -0.5, textShadow: tsBig, opacity: 1 }}>
-              <span style={{ color: "#7ec89a" }}>AI</span> 리더십 과정
-            </div>
-          </div>
-
-          <div className="mx-auto my-6" style={{ width: 48, height: 2, background: "linear-gradient(90deg,transparent,#7ec89a,transparent)", opacity: 1 }} />
-
-          <div className="max-w-[480px] mx-auto mb-8" style={{ opacity: 1 }}>
-            <div className="text-base sm:text-lg font-light leading-relaxed" style={{ color: "#ffffff", textShadow: ts, opacity: 1 }}>
-              AI 혁신 리더십 구축과
-              <br />
-              지속가능한 대한민국을 위한 여정
-            </div>
-          </div>
-
-          <div className="flex flex-wrap justify-center gap-2.5" style={{ opacity: 1 }}>
-            {[
-              { icon: "📅", text: "2026.2.26 ~ 5.7" },
-              { icon: "📍", text: "반얀트리 호텔 서울" },
-              { icon: "🕕", text: "매주 목요일 오후 6~9시" },
-              { icon: "🎓", text: "10주 과정 + 항저우 워크숍" },
-            ].map((p) => (
-              <span key={p.text} className="inline-flex items-center gap-1.5" style={{ fontSize: 12, color: "#ffffff", textShadow: ts, opacity: 1 }}>
-                <span style={{ fontSize: 14 }}>{p.icon}</span>
-                {p.text}
+        <div className="flex flex-col items-center justify-center flex-1 py-12 sm:py-16" style={{ opacity: 1 }}>
+          <div
+            className="flex flex-col items-center text-center rounded-3xl p-8 sm:p-12 max-w-2xl mx-auto shadow-2xl"
+            style={{
+              backgroundColor: "rgba(0,0,0,0.60)",
+              backdropFilter: "blur(16px)",
+              WebkitBackdropFilter: "blur(16px)",
+              border: "1px solid rgba(255,255,255,0.10)",
+              opacity: 1,
+            }}
+          >
+            <div className="flex items-center gap-3 mb-6" style={{ opacity: 1 }}>
+              <span className="text-xs font-semibold tracking-wider" style={{ color: "#ffffff", textShadow: ts, opacity: 1 }}>
+                환경재단
               </span>
-            ))}
+              <span style={{ color: "#ffffff", fontSize: 14, textShadow: ts, opacity: 1 }}>×</span>
+              <span className="text-xs font-semibold tracking-wider" style={{ color: "#ffffff", textShadow: ts, opacity: 1 }}>
+                매일경제
+              </span>
+            </div>
+
+            <div className="mb-4" style={{ fontSize: 13, color: "#ffffff", letterSpacing: 4, textShadow: ts, opacity: 1 }}>
+              EXECUTIVE PROGRAM 2026
+            </div>
+
+            <div className="mb-3" style={{ opacity: 1 }}>
+              <div className="text-xs font-bold mb-2" style={{ color: "#7ec89a", letterSpacing: 3, textShadow: ts, opacity: 1 }}>
+                THE 1ST COHORT
+              </div>
+              <div className="text-4xl sm:text-5xl font-black leading-tight" style={{ color: "#ffffff", letterSpacing: -0.5, textShadow: tsBig, opacity: 1 }}>
+                <span style={{ color: "#7ec89a" }}>AI</span> 리더십 과정
+              </div>
+            </div>
+
+            <div className="mx-auto my-5" style={{ width: 48, height: 2, background: "linear-gradient(90deg,transparent,#7ec89a,transparent)", opacity: 1 }} />
+
+            <div className="max-w-[480px] mx-auto mb-6" style={{ opacity: 1 }}>
+              <div className="text-base sm:text-lg font-light leading-relaxed" style={{ color: "#ffffff", textShadow: ts, opacity: 1 }}>
+                AI 혁신 리더십 구축과
+                <br />
+                지속가능한 대한민국을 위한 여정
+              </div>
+            </div>
+
+            <div className="flex flex-wrap justify-center gap-2.5" style={{ opacity: 1 }}>
+              {[
+                { icon: "📅", text: "2026.2.26 ~ 5.7" },
+                { icon: "📍", text: "반얀트리 호텔 서울" },
+                { icon: "🕕", text: "매주 목요일 오후 6~9시" },
+                { icon: "🎓", text: "10주 과정 + 항저우 워크숍" },
+              ].map((p) => (
+                <span key={p.text} className="inline-flex items-center gap-1.5" style={{ fontSize: 12, color: "#ffffff", textShadow: ts, opacity: 1 }}>
+                  <span style={{ fontSize: 14 }}>{p.icon}</span>
+                  {p.text}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
 

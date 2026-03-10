@@ -9,55 +9,47 @@ const highlights = [
   { icon: GraduationCap, title: "국내 최고 강사진", desc: "각 분야 최정상급 교수진 강의" },
 ];
 
-const textShadow = "0 2px 12px rgba(0,0,0,.7), 0 1px 4px rgba(0,0,0,.5)";
-const titleShadow = "0 3px 16px rgba(0,0,0,.6), 0 1px 6px rgba(0,0,0,.4)";
+const ts = "0 2px 12px rgba(0,0,0,.7), 0 1px 4px rgba(0,0,0,.5)";
+const tsBig = "0 3px 16px rgba(0,0,0,.6), 0 1px 6px rgba(0,0,0,.4)";
 
 export default function CardMain({}: CardProps) {
   return (
-    <div
-      className="relative w-full h-full flex-1 overflow-hidden overflow-y-auto bg-cover bg-center bg-no-repeat"
-      style={{ backgroundImage: `url(${heroBg})` }}
-    >
-      <div className="absolute inset-0 w-full h-full bg-black/25" />
+    <div className="relative w-full h-full overflow-hidden overflow-y-auto bg-gray-900">
 
-      <div className="relative z-10 flex flex-col justify-between w-full min-h-full px-8">
+      <div className="absolute inset-0 z-0 pointer-events-none">
+        <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${heroBg})` }} />
+        <div className="absolute inset-0 bg-black/40" />
+      </div>
+
+      <div className="relative z-20 w-full min-h-full flex flex-col justify-between px-8">
         <div className="flex flex-col items-center justify-center flex-1 text-center py-16">
           <div className="flex items-center gap-3 mb-8">
-            <span
-              className="text-xs font-semibold tracking-wider"
-              style={{ color: "rgba(255,255,255,.9)", textShadow }}
-            >
+            <span className="text-xs font-semibold tracking-wider" style={{ color: "rgba(255,255,255,.9)", textShadow: ts }}>
               환경재단
             </span>
-            <span style={{ color: "rgba(255,255,255,.5)", fontSize: 14, textShadow }}>×</span>
-            <span
-              className="text-xs font-semibold tracking-wider"
-              style={{ color: "rgba(255,255,255,.9)", textShadow }}
-            >
+            <span style={{ color: "rgba(255,255,255,.5)", fontSize: 14, textShadow: ts }}>×</span>
+            <span className="text-xs font-semibold tracking-wider" style={{ color: "rgba(255,255,255,.9)", textShadow: ts }}>
               매일경제
             </span>
           </div>
 
-          <div className="mb-4" style={{ fontSize: 13, color: "rgba(255,255,255,.6)", letterSpacing: 4, textShadow }}>
+          <div className="mb-4" style={{ fontSize: 13, color: "rgba(255,255,255,.6)", letterSpacing: 4, textShadow: ts }}>
             EXECUTIVE PROGRAM 2026
           </div>
 
           <div className="mb-3">
-            <div className="text-xs font-bold mb-2" style={{ color: "#7ec89a", letterSpacing: 3, textShadow }}>
+            <div className="text-xs font-bold mb-2" style={{ color: "#7ec89a", letterSpacing: 3, textShadow: ts }}>
               THE 1ST COHORT
             </div>
-            <div className="text-4xl sm:text-5xl font-black text-white leading-tight" style={{ letterSpacing: -0.5, textShadow: titleShadow }}>
+            <div className="text-4xl sm:text-5xl font-black text-white leading-tight" style={{ letterSpacing: -0.5, textShadow: tsBig }}>
               <span style={{ color: "#7ec89a" }}>AI</span> 리더십 과정
             </div>
           </div>
 
-          <div
-            className="mx-auto my-6"
-            style={{ width: 48, height: 2, background: "linear-gradient(90deg,transparent,#7ec89a,transparent)" }}
-          />
+          <div className="mx-auto my-6" style={{ width: 48, height: 2, background: "linear-gradient(90deg,transparent,#7ec89a,transparent)" }} />
 
           <div className="max-w-[480px] mx-auto mb-8">
-            <div className="text-base sm:text-lg font-light leading-relaxed" style={{ color: "rgba(255,255,255,.85)", textShadow }}>
+            <div className="text-base sm:text-lg font-light leading-relaxed" style={{ color: "rgba(255,255,255,.85)", textShadow: ts }}>
               AI 혁신 리더십 구축과
               <br />
               지속가능한 대한민국을 위한 여정
@@ -71,11 +63,7 @@ export default function CardMain({}: CardProps) {
               { icon: "🕕", text: "매주 목요일 오후 6~9시" },
               { icon: "🎓", text: "10주 과정 + 항저우 워크숍" },
             ].map((p) => (
-              <span
-                key={p.text}
-                className="inline-flex items-center gap-1.5"
-                style={{ fontSize: 12, color: "rgba(255,255,255,.85)", textShadow }}
-              >
+              <span key={p.text} className="inline-flex items-center gap-1.5" style={{ fontSize: 12, color: "rgba(255,255,255,.85)", textShadow: ts }}>
                 <span style={{ fontSize: 14 }}>{p.icon}</span>
                 {p.text}
               </span>
@@ -105,27 +93,17 @@ export default function CardMain({}: CardProps) {
                 <div
                   key={h.title}
                   className="flex flex-col items-center text-center gap-2.5 rounded-xl py-4 px-3 transition-all duration-300 hover:scale-[1.03]"
-                  style={{
-                    background: "rgba(255,255,255,.06)",
-                    border: "1px solid rgba(255,255,255,.1)",
-                  }}
+                  style={{ background: "rgba(255,255,255,.06)", border: "1px solid rgba(255,255,255,.1)" }}
                 >
                   <div
                     className="w-10 h-10 rounded-lg flex items-center justify-center"
-                    style={{
-                      background: "rgba(126,200,154,.15)",
-                      border: "1px solid rgba(126,200,154,.25)",
-                    }}
+                    style={{ background: "rgba(126,200,154,.15)", border: "1px solid rgba(126,200,154,.25)" }}
                   >
                     <h.icon className="w-5 h-5" style={{ color: "#7ec89a" }} />
                   </div>
                   <div>
-                    <div className="text-[13px] font-semibold leading-snug mb-0.5" style={{ color: "rgba(255,255,255,.92)" }}>
-                      {h.title}
-                    </div>
-                    <div className="text-[11px] leading-relaxed" style={{ color: "rgba(255,255,255,.5)" }}>
-                      {h.desc}
-                    </div>
+                    <div className="text-[13px] font-semibold leading-snug mb-0.5" style={{ color: "rgba(255,255,255,.92)" }}>{h.title}</div>
+                    <div className="text-[11px] leading-relaxed" style={{ color: "rgba(255,255,255,.5)" }}>{h.desc}</div>
                   </div>
                 </div>
               ))}

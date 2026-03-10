@@ -19,15 +19,10 @@ const faculty: FacultyMember[] = [
   { name: "한재권", title: "한양대 로봇공학과 교수", role: "로봇과 AI 시대의 생존전략", photoSrc: "" },
 ];
 
-export default function CardFaculty({ isChatOpen }: CardProps) {
+export default function CardFaculty({}: CardProps) {
   return (
     <div className="w-full h-full flex-1 bg-white rounded-lg overflow-hidden overflow-y-auto">
-      <div
-        style={{
-          paddingRight: isChatOpen ? 450 : 0,
-          transition: "padding-right 1.2s cubic-bezier(0.16, 1, 0.3, 1)",
-        }}
-      >
+      <div>
         <div
           className="relative text-white"
           style={{ background: "linear-gradient(135deg,#2d8c4e 0%,#1a6b38 100%)", padding: "24px 24px 28px" }}

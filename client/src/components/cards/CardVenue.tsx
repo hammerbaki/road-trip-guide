@@ -25,15 +25,10 @@ const transport = [
   { icon: "🗼", text: "N서울타워", bold: "15분" },
 ];
 
-export default function CardVenue({ isChatOpen }: CardProps) {
+export default function CardVenue({}: CardProps) {
   return (
     <div className="w-full h-full flex-1 bg-white rounded-lg overflow-hidden overflow-y-auto">
-      <div
-        style={{
-          paddingRight: isChatOpen ? 450 : 0,
-          transition: "padding-right 1.2s cubic-bezier(0.16, 1, 0.3, 1)",
-        }}
-      >
+      <div>
         <div
           className="relative overflow-hidden flex items-end sm:h-[180px] h-[140px]"
           style={{ background: "linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%)", padding: "18px 24px" }}

@@ -9,17 +9,12 @@ const highlights = [
   { icon: GraduationCap, title: "국내 최고 강사진", desc: "각 분야 최정상급 교수진 강의" },
 ];
 
-export default function CardMain({ isChatOpen }: CardProps) {
+export default function CardMain({}: CardProps) {
   return (
-    <div
-      className="relative w-full h-full flex-1 rounded-lg overflow-hidden overflow-y-auto"
-      style={{ isolation: "isolate" }}
-    >
+    <div className="relative w-full h-full flex-1 rounded-lg overflow-hidden overflow-y-auto">
       <div
+        className="absolute inset-0"
         style={{
-          position: "absolute",
-          inset: 0,
-          zIndex: 0,
           backgroundImage: `url(${heroBg})`,
           backgroundSize: "cover",
           backgroundPosition: "center",
@@ -27,28 +22,14 @@ export default function CardMain({ isChatOpen }: CardProps) {
         }}
       >
         <div
+          className="absolute inset-0"
           style={{
-            position: "absolute",
-            inset: 0,
             background: "linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.55) 40%, rgba(0,0,0,0.72) 100%)",
           }}
         />
       </div>
 
-      <div
-        style={{
-          position: "relative",
-          zIndex: 1,
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          width: "100%",
-          minHeight: "100%",
-          paddingRight: isChatOpen ? 450 : 40,
-          paddingLeft: 40,
-          transition: "padding-right 1.2s cubic-bezier(0.16, 1, 0.3, 1)",
-        }}
-      >
+      <div className="relative z-[1] flex flex-col justify-between w-full min-h-full px-8">
         <div className="flex flex-col items-center justify-center flex-1 text-center py-16">
           <div className="flex items-center gap-3 mb-8">
             <span

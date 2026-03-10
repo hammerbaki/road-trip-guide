@@ -42,6 +42,12 @@ export function DynamicViewer({ activeCard, isChatOpen }: DynamicViewerProps) {
           style={{ backgroundImage: `url(${bgGreenfund})` }}
         />
         <div className="absolute inset-0 bg-black/50" />
+        <div
+          className={`absolute inset-0 z-10 bg-black/60 backdrop-blur-sm transition-opacity duration-700 pointer-events-none ${
+            isChatOpen ? "opacity-100" : "opacity-0 invisible"
+          }`}
+          data-testid="focus-overlay"
+        />
       </div>
     );
   }
@@ -50,7 +56,7 @@ export function DynamicViewer({ activeCard, isChatOpen }: DynamicViewerProps) {
 
   return (
     <div
-      className="w-full h-full flex flex-col overflow-hidden"
+      className="w-full h-full flex flex-col overflow-hidden relative"
       data-testid="dynamic-viewer"
     >
       <div
@@ -59,6 +65,12 @@ export function DynamicViewer({ activeCard, isChatOpen }: DynamicViewerProps) {
       >
         <CardComponent isChatOpen={isChatOpen} />
       </div>
+      <div
+        className={`absolute inset-0 z-10 bg-black/60 backdrop-blur-sm transition-opacity duration-700 pointer-events-none ${
+          isChatOpen ? "opacity-100" : "opacity-0 invisible"
+        }`}
+        data-testid="focus-overlay"
+      />
     </div>
   );
 }

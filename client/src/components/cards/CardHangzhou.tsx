@@ -72,15 +72,10 @@ const days: DayData[] = [
   },
 ];
 
-export default function CardHangzhou({ isChatOpen }: CardProps) {
+export default function CardHangzhou({}: CardProps) {
   return (
     <div className="w-full h-full flex-1 bg-white rounded-lg overflow-hidden overflow-y-auto">
-      <div
-        style={{
-          paddingRight: isChatOpen ? 450 : 0,
-          transition: "padding-right 1.2s cubic-bezier(0.16, 1, 0.3, 1)",
-        }}
-      >
+      <div>
         <div
           className="relative text-white overflow-hidden"
           style={{ background: "linear-gradient(135deg,#c0392b 0%,#922b21 60%,#1a1a2e 100%)", padding: "24px 24px 28px" }}

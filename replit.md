@@ -61,3 +61,4 @@ The Atlas Simulator utilizes a **React + Vite + TailwindCSS + Shadcn UI** fronte
 - **TTS Voices**: conference-atlas=Hyuk(`ZJCNdZEjYwkOElxugmW2`), conference-client=Charlotte(`XB0fDUnXU5powFXDhCwa`)
 - **Agent Context Editor**: Conference mode supports system prompt and RAG knowledge editing (same as C-Level)
 - **Logo**: `attached_assets/image_1773022828406.png`
+- **Focus Mode UX**: When chat popup opens (`isChatOpen`), DynamicViewer renders a dark blur overlay (`bg-black/60 backdrop-blur-sm`) at z-10 with 700ms opacity transition. Chat popup uses fully opaque `bg-[#111827]` with heavy shadow. No dynamic padding/content shift — cards always render centered at full width. Overlay fades in/out smoothly with `opacity-100`/`opacity-0 invisible` toggle.

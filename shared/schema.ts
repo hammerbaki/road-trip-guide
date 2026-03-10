@@ -429,7 +429,7 @@ export const clevelMetrics = [
 export const conferencePersonas: Persona[] = [
   {
     id: "conference-1",
-    name: "커리큘럼과 일정이 궁금한 수강생",
+    name: "커리큘럼과 일정이 궁금한 참가자",
     description:
       "AI 리더십 과정의 주차별 강의 내용, 강사진, 수업 시간 등을 구체적으로 확인하고 싶은 현직 CEO",
     mode: "conference",
@@ -440,7 +440,7 @@ export const conferencePersonas: Persona[] = [
   },
   {
     id: "conference-2",
-    name: "중국 항저우 워크숍에 관심 있는 수강생",
+    name: "중국 항저우 워크숍에 관심 있는 참가자",
     description:
       "항저우 인사이트 투어의 방문 기업, 일정, 참가비, 포함 사항 등을 자세히 알고 싶은 참가 예정자",
     mode: "conference",
@@ -453,7 +453,7 @@ export const conferencePersonas: Persona[] = [
     id: "conference-3",
     name: "과정 가치와 신청 방법을 묻는 외부 문의자",
     description:
-      "AI 리더십 과정의 차별점, 참가 자격, 신청 절차, 참가비 등을 알아보는 잠재 수강생",
+      "AI 리더십 과정의 차별점, 참가 자격, 신청 절차, 참가비 등을 알아보는 잠재 참가자",
     mode: "conference",
     prompts: [
       "이 과정의 차별점은 무엇인가요?",

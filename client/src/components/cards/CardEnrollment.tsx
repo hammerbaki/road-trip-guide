@@ -40,7 +40,7 @@ export default function CardEnrollment({ isChatOpen }: CardProps) {
           </span>
           <h1 className="text-[22px] font-bold max-sm:text-xl">모집요강</h1>
           <p className="text-[13px] mt-1" style={{ opacity: 0.85 }}>
-            제1기 AI 리더십 과정 수강생 모집
+            제1기 AI 리더십 과정 참가자 모집
           </p>
         </div>
 

@@ -224,20 +224,20 @@ export function ChatPanel({
 
   const getClientLabel = () => {
     if (chatMode === "manual") return "나 (직접 상담)";
-    return mode === "clevel" ? "회장실" : mode === "conference" ? "AI 리더" : "AI 고객";
+    return mode === "clevel" ? "회장실" : mode === "conference" ? "AI 원우" : "AI 고객";
   };
 
   const getEmptyStateContent = () => {
     if (chatMode === "manual") {
       return {
         title: "직접 상담 모드",
-        description: "아틀라스 AI 상담사가 곧 인사를 건넵니다. 잠시만 기다려주세요.",
+        description: "아틀라스 AI 비서가 곧 인사를 건넵니다. 잠시만 기다려주세요.",
       };
     }
     return {
       title: "AI 자동 시뮬레이션",
       description: persona
-        ? `"${persona.name}" 페르소나로 AI 고객과 AI 상담사의 자동 대화를 시작합니다. 아래 버튼을 클릭하세요.`
+        ? `"${persona.name}" 페르소나로 AI 원우와 AI 비서의 자동 대화를 시작합니다. 아래 버튼을 클릭하세요.`
         : "먼저 페르소나를 선택해주세요.",
     };
   };
@@ -367,7 +367,7 @@ export function ChatPanel({
             ) : isAgentSpeaking ? (
               <div className="text-center">
                 <span className="text-xs sm:text-sm text-amber-500 font-medium" data-testid="text-agent-speaking">
-                  상담사가 말하는 중... (눌러서 끊기)
+                  비서가 말하는 중... (눌러서 끊기)
                 </span>
               </div>
             ) : (isLoading || isTyping) ? (

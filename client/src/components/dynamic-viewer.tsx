@@ -38,10 +38,9 @@ export function DynamicViewer({ activeCard, isChatOpen }: DynamicViewerProps) {
         data-testid="dynamic-viewer-init"
       >
         <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${bgGreenfund})` }} />
-        <div className="absolute inset-0 bg-black/50" />
         <div
-          className={`absolute inset-0 z-10 bg-black/60 backdrop-blur-sm transition-opacity duration-700 ${
-            isChatOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+          className={`absolute inset-0 transition-colors duration-700 ${
+            isChatOpen ? "bg-black/60 backdrop-blur-sm" : "bg-black/10"
           }`}
           data-testid="focus-overlay"
         />
@@ -57,14 +56,14 @@ export function DynamicViewer({ activeCard, isChatOpen }: DynamicViewerProps) {
       data-testid="dynamic-viewer"
     >
       <div
-        className={`absolute inset-0 z-10 bg-black/60 backdrop-blur-sm transition-opacity duration-700 ${
-          isChatOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+        className={`absolute inset-0 z-30 transition-opacity duration-700 ${
+          isChatOpen ? "opacity-100 bg-black/60 backdrop-blur-sm pointer-events-auto" : "opacity-0 pointer-events-none"
         }`}
         data-testid="focus-overlay"
       />
       <div
         key={activeCard}
-        className="w-full h-full flex-1 min-h-0 animate-page-crossfade relative z-20"
+        className="w-full h-full flex-1 min-h-0 relative z-20"
       >
         <CardComponent isChatOpen={isChatOpen} />
       </div>

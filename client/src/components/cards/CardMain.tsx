@@ -14,15 +14,13 @@ const titleShadow = "0 3px 16px rgba(0,0,0,.6), 0 1px 6px rgba(0,0,0,.4)";
 
 export default function CardMain({}: CardProps) {
   return (
-    <div className="relative w-full h-full flex-1 overflow-hidden overflow-y-auto">
-      <div
-        className="absolute inset-0 w-full h-full bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: `url(${heroBg})` }}
-      />
+    <div
+      className="relative w-full h-full flex-1 overflow-hidden overflow-y-auto bg-cover bg-center bg-no-repeat"
+      style={{ backgroundImage: `url(${heroBg})` }}
+    >
+      <div className="absolute inset-0 w-full h-full bg-black/25" />
 
-      <div className="absolute inset-0 w-full h-full bg-black/40" />
-
-      <div className="relative z-10 flex flex-col justify-between w-full min-h-full px-8 bg-transparent">
+      <div className="relative z-10 flex flex-col justify-between w-full min-h-full px-8">
         <div className="flex flex-col items-center justify-center flex-1 text-center py-16">
           <div className="flex items-center gap-3 mb-8">
             <span

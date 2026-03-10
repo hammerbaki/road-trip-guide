@@ -937,7 +937,7 @@ export default function Dashboard() {
 
         {isConferenceMode ? (
           <div className="flex-1 min-w-0 flex flex-col overflow-hidden relative">
-            <div className="flex-1 min-w-0 min-h-0 overflow-hidden bg-gradient-to-br from-slate-50 to-white dark:from-slate-950 dark:to-slate-900" data-testid="conference-viewer-area">
+            <div className="flex-1 min-w-0 min-h-0 overflow-hidden" data-testid="conference-viewer-area">
               {viewingSession && (
                 <div className="flex items-center justify-between px-4 py-2 border-b bg-muted/50">
                   <span className="text-xs text-muted-foreground">이전 상담 내역을 조회 중입니다.</span>

@@ -9,39 +9,39 @@ const highlights = [
   { icon: GraduationCap, title: "국내 최고 강사진", desc: "각 분야 최정상급 교수진 강의" },
 ];
 
-const ts = "0 2px 12px rgba(0,0,0,.7), 0 1px 4px rgba(0,0,0,.5)";
-const tsBig = "0 3px 16px rgba(0,0,0,.6), 0 1px 6px rgba(0,0,0,.4)";
+const ts = "0 2px 12px rgba(0,0,0,.8), 0 1px 4px rgba(0,0,0,.6)";
+const tsBig = "0 4px 20px rgba(0,0,0,.7), 0 2px 8px rgba(0,0,0,.5)";
 
 export default function CardMain({}: CardProps) {
   return (
-    <div className="relative w-full h-full overflow-hidden overflow-y-auto bg-gray-900">
+    <div className="relative w-full h-full overflow-hidden overflow-y-auto bg-black">
 
       <div className="absolute inset-0 z-0 pointer-events-none">
         <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${heroBg})` }} />
-        <div className="absolute inset-0 bg-black/40" />
+        <div className="absolute inset-0 bg-black/35" />
       </div>
 
       <div className="relative z-20 w-full min-h-full flex flex-col justify-between px-8">
         <div className="flex flex-col items-center justify-center flex-1 text-center py-16">
           <div className="flex items-center gap-3 mb-8">
-            <span className="text-xs font-semibold tracking-wider" style={{ color: "rgba(255,255,255,.9)", textShadow: ts }}>
+            <span className="text-xs font-semibold tracking-wider text-white opacity-100" style={{ textShadow: ts }}>
               환경재단
             </span>
-            <span style={{ color: "rgba(255,255,255,.5)", fontSize: 14, textShadow: ts }}>×</span>
-            <span className="text-xs font-semibold tracking-wider" style={{ color: "rgba(255,255,255,.9)", textShadow: ts }}>
+            <span className="text-white opacity-100" style={{ fontSize: 14, textShadow: ts }}>×</span>
+            <span className="text-xs font-semibold tracking-wider text-white opacity-100" style={{ textShadow: ts }}>
               매일경제
             </span>
           </div>
 
-          <div className="mb-4" style={{ fontSize: 13, color: "rgba(255,255,255,.6)", letterSpacing: 4, textShadow: ts }}>
+          <div className="mb-4 text-white opacity-100" style={{ fontSize: 13, letterSpacing: 4, textShadow: ts }}>
             EXECUTIVE PROGRAM 2026
           </div>
 
           <div className="mb-3">
-            <div className="text-xs font-bold mb-2" style={{ color: "#7ec89a", letterSpacing: 3, textShadow: ts }}>
+            <div className="text-xs font-bold mb-2 opacity-100" style={{ color: "#7ec89a", letterSpacing: 3, textShadow: ts }}>
               THE 1ST COHORT
             </div>
-            <div className="text-4xl sm:text-5xl font-black text-white leading-tight" style={{ letterSpacing: -0.5, textShadow: tsBig }}>
+            <div className="text-4xl sm:text-5xl font-black text-white opacity-100 leading-tight" style={{ letterSpacing: -0.5, textShadow: tsBig }}>
               <span style={{ color: "#7ec89a" }}>AI</span> 리더십 과정
             </div>
           </div>
@@ -49,7 +49,7 @@ export default function CardMain({}: CardProps) {
           <div className="mx-auto my-6" style={{ width: 48, height: 2, background: "linear-gradient(90deg,transparent,#7ec89a,transparent)" }} />
 
           <div className="max-w-[480px] mx-auto mb-8">
-            <div className="text-base sm:text-lg font-light leading-relaxed" style={{ color: "rgba(255,255,255,.85)", textShadow: ts }}>
+            <div className="text-base sm:text-lg font-light leading-relaxed text-white opacity-100" style={{ textShadow: ts }}>
               AI 혁신 리더십 구축과
               <br />
               지속가능한 대한민국을 위한 여정
@@ -63,7 +63,7 @@ export default function CardMain({}: CardProps) {
               { icon: "🕕", text: "매주 목요일 오후 6~9시" },
               { icon: "🎓", text: "10주 과정 + 항저우 워크숍" },
             ].map((p) => (
-              <span key={p.text} className="inline-flex items-center gap-1.5" style={{ fontSize: 12, color: "rgba(255,255,255,.85)", textShadow: ts }}>
+              <span key={p.text} className="inline-flex items-center gap-1.5 text-white opacity-100" style={{ fontSize: 12, textShadow: ts }}>
                 <span style={{ fontSize: 14 }}>{p.icon}</span>
                 {p.text}
               </span>
@@ -83,7 +83,7 @@ export default function CardMain({}: CardProps) {
             }}
           >
             <div className="flex items-center justify-center gap-1.5 mb-4">
-              <div className="text-[10px] font-semibold tracking-[3px] uppercase" style={{ color: "rgba(126,200,154,.7)" }}>
+              <div className="text-[10px] font-semibold tracking-[3px] uppercase" style={{ color: "#7ec89a" }}>
                 KEY HIGHLIGHTS
               </div>
             </div>
@@ -102,8 +102,8 @@ export default function CardMain({}: CardProps) {
                     <h.icon className="w-5 h-5" style={{ color: "#7ec89a" }} />
                   </div>
                   <div>
-                    <div className="text-[13px] font-semibold leading-snug mb-0.5" style={{ color: "rgba(255,255,255,.92)" }}>{h.title}</div>
-                    <div className="text-[11px] leading-relaxed" style={{ color: "rgba(255,255,255,.5)" }}>{h.desc}</div>
+                    <div className="text-[13px] font-semibold leading-snug mb-0.5 text-white opacity-100">{h.title}</div>
+                    <div className="text-[11px] leading-relaxed" style={{ color: "rgba(255,255,255,.7)" }}>{h.desc}</div>
                   </div>
                 </div>
               ))}
@@ -113,11 +113,11 @@ export default function CardMain({}: CardProps) {
           <div className="flex items-center justify-between mt-4 px-2 max-sm:flex-col max-sm:gap-1">
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full animate-pulse" style={{ background: "#7ec89a" }} />
-              <span className="text-xs" style={{ color: "rgba(255,255,255,.5)" }}>
+              <span className="text-xs text-white opacity-100">
                 <strong style={{ color: "#7ec89a" }}>제1기 과정 진행 중</strong> · AI 안내 도우미가 대기하고 있습니다
               </span>
             </div>
-            <span className="text-[10px]" style={{ color: "rgba(255,255,255,.35)" }}>환경재단 × 매일경제 공동기획</span>
+            <span className="text-[10px] text-white opacity-100">환경재단 × 매일경제 공동기획</span>
           </div>
         </div>
       </div>

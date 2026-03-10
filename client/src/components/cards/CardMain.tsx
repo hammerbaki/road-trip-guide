@@ -11,26 +11,45 @@ const highlights = [
 
 export default function CardMain({ isChatOpen }: CardProps) {
   return (
-    <div className="relative w-full h-full flex-1 rounded-lg overflow-hidden overflow-y-auto">
+    <div
+      className="relative w-full h-full flex-1 rounded-lg overflow-hidden overflow-y-auto"
+      style={{ isolation: "isolate" }}
+    >
       <div
-        className="absolute inset-0 -z-10 bg-cover bg-center bg-no-repeat"
         style={{
+          position: "absolute",
+          inset: 0,
+          zIndex: 0,
           backgroundImage: `url(${heroBg})`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
         }}
       >
         <div
-          className="absolute inset-0"
           style={{
+            position: "absolute",
+            inset: 0,
             background: "linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.55) 40%, rgba(0,0,0,0.72) 100%)",
           }}
         />
       </div>
 
       <div
-        className="relative flex flex-col justify-between w-full min-h-full transition-[padding] duration-[1200ms] ease-[cubic-bezier(0.22,0.61,0.36,1)]"
-        style={{ paddingRight: isChatOpen ? 450 : 0 }}
+        style={{
+          position: "relative",
+          zIndex: 1,
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          width: "100%",
+          minHeight: "100%",
+          paddingRight: isChatOpen ? 450 : 40,
+          paddingLeft: 40,
+          transition: "padding-right 1.2s cubic-bezier(0.16, 1, 0.3, 1)",
+        }}
       >
-        <div className="flex flex-col items-center justify-center flex-1 text-center px-8 py-16">
+        <div className="flex flex-col items-center justify-center flex-1 text-center py-16">
           <div className="flex items-center gap-3 mb-8">
             <span
               className="text-xs font-semibold tracking-wider rounded-md"
@@ -98,7 +117,7 @@ export default function CardMain({ isChatOpen }: CardProps) {
           </div>
         </div>
 
-        <div className="px-6 sm:px-10 pb-6 sm:pb-8">
+        <div className="pb-6 sm:pb-8">
           <div
             className="rounded-2xl px-6 py-5 sm:px-8 sm:py-6"
             style={{

@@ -655,8 +655,6 @@
 .site-navbar .nav-link { padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; color: #6b7a99; cursor: pointer; transition: all 0.2s; border: none; background: transparent; }
 .site-navbar .nav-link:hover { color: #1a2744; background: #f0f2f5; }
 .site-navbar .nav-link.active { color: #1e7a40; background: #e8f5ee; }
-.site-navbar .nav-cta { padding: 8px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; color: #fff; cursor: pointer; border: none; background: linear-gradient(135deg, #1e7a40, #145c2e); box-shadow: 0 2px 12px rgba(30,122,64,0.3); transition: all 0.2s; }
-.site-navbar .nav-cta:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(30,122,64,0.35); }
 
 /* RESPONSIVE */
 @media (max-width: 900px) {
@@ -672,7 +670,7 @@
   .site-section .contact-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
-  .site-navbar .nav-links, .site-navbar .nav-cta { display: none; }
+  .site-navbar .nav-links { display: none; }
   .site-section .faculty-grid { grid-template-columns: repeat(2, 1fr); }
   .site-section .stats-grid { grid-template-columns: 1fr; }
   .site-section .benefits-grid { grid-template-columns: 1fr; }

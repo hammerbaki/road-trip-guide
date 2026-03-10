@@ -33,9 +33,6 @@ export function NavBar({ activeSection, onNavigate }: NavBarProps) {
             </button>
           ))}
         </div>
-        <button className="nav-cta" onClick={() => onNavigate("enrollment")} data-testid="nav-cta-enroll">
-          수강 신청
-        </button>
       </div>
     </nav>
   );

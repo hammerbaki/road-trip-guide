@@ -35,10 +35,11 @@ export function DynamicViewer({ activeCard, isChatOpen }: DynamicViewerProps) {
     return (
       <div
         className="w-full h-full relative overflow-hidden"
+        style={{ opacity: 1 }}
         data-testid="dynamic-viewer-init"
       >
-        <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${bgGreenfund})` }} />
-        <div className="absolute inset-0 bg-black/10" />
+        <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${bgGreenfund})`, opacity: 1 }} />
+        <div className="absolute inset-0 bg-black/10" style={{ opacity: 1 }} />
       </div>
     );
   }
@@ -48,11 +49,13 @@ export function DynamicViewer({ activeCard, isChatOpen }: DynamicViewerProps) {
   return (
     <div
       className="w-full h-full flex flex-col overflow-hidden"
+      style={{ opacity: 1 }}
       data-testid="dynamic-viewer"
     >
       <div
         key={activeCard}
         className="w-full h-full flex-1 min-h-0"
+        style={{ opacity: 1 }}
       >
         <CardComponent isChatOpen={isChatOpen} />
       </div>

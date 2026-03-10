@@ -289,17 +289,8 @@
   }
 }
 
-@keyframes page-crossfade {
-  0% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
 .animate-page-crossfade {
-  opacity: 1;
+  opacity: 1 !important;
 }
 
 @keyframes float {

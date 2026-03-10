@@ -428,19 +428,6 @@ export function ChatPanel({
   const renderVoiceSwitcher = () => (
     <div className={`flex items-center gap-0.5 p-0.5 rounded-md shrink-0 ${mode === "clevel" ? "exec-switcher-bg" : "bg-muted"}`} data-testid="voice-mode-switcher">
       <button
-        onClick={() => onVoiceModeChange("text")}
-        data-testid="button-voice-mode-text"
-        className={`
-          flex items-center gap-0.5 px-1.5 py-1 rounded text-[10px] font-medium transition-all duration-200 whitespace-nowrap
-          ${voiceMode === "text"
-            ? "bg-[#1d3558] text-white shadow-sm"
-            : "text-muted-foreground hover:text-foreground"
-          }
-        `}
-      >
-        <MessageSquareText className="w-3 h-3" />
-      </button>
-      <button
         onClick={() => onVoiceModeChange("voice")}
         data-testid="button-voice-mode-voice"
         className={`
@@ -452,6 +439,19 @@ export function ChatPanel({
         `}
       >
         <Mic className="w-3 h-3" />
+      </button>
+      <button
+        onClick={() => onVoiceModeChange("text")}
+        data-testid="button-voice-mode-text"
+        className={`
+          flex items-center gap-0.5 px-1.5 py-1 rounded text-[10px] font-medium transition-all duration-200 whitespace-nowrap
+          ${voiceMode === "text"
+            ? "bg-[#1d3558] text-white shadow-sm"
+            : "text-muted-foreground hover:text-foreground"
+          }
+        `}
+      >
+        <MessageSquareText className="w-3 h-3" />
       </button>
     </div>
   );

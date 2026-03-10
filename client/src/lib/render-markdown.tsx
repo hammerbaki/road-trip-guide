@@ -62,7 +62,7 @@ export function renderSimpleMarkdown(text: string): (string | JSX.Element)[] {
     }
 
     elements.push(
-      <span key={`p-${keyIndex++}`} className="text-[18px]">
+      <span key={`p-${keyIndex++}`} className="text-[15px]">
         {inlineFormat(line)}
         {i < lines.length - 1 && !lines[i + 1]?.match(/^[-*+]\s|^\d+\./) && lines[i + 1]?.trim() !== "" ? "\n" : ""}
       </span>

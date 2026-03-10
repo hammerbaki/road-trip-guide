@@ -52,8 +52,9 @@ The Atlas Simulator utilizes a **React + Vite + TailwindCSS + Shadcn UI** fronte
 
 ## Conference Atlas (4th Agent)
 - **Purpose**: AI 리더십 과정 안내 도우미 for 환경재단/매일경제 제1기 AI 리더십 과정
-- **Agent**: `server/agents/conference-agent.ts` — modeled after clevel-agent.ts, injects `{{current_date}}`, uses RAG from `server/data/ai_leadership_rag_knowledge.md` and system prompt from `server/data/ai_leadership_system_prompt.md` (v1.4)
-- **System Prompt v1.4**: Replaces comma `[CARD:x,y]` format with Primary card `[CARD:x]` + `[SUGGEST:label:cardId]` chip buttons. SUGGEST chips render as clickable pill buttons below atlas messages and navigate to the specified card. TTS cleaning strips both `[CARD:...]` and `[SUGGEST:...]` tags.
+- **Agent**: `server/agents/conference-agent.ts` — modeled after clevel-agent.ts, injects `{{current_date}}`, uses RAG from `server/data/ai_leadership_rag_knowledge.md` (v1.4) and system prompt from `server/data/ai_leadership_system_prompt.md` (v1.5)
+- **System Prompt v1.5**: Intent-based card triggering (replaces v1.4 keyword lists). LLM determines card from user intent + anchor keywords. Primary card `[CARD:x]` + `[SUGGEST:label:cardId]` chip buttons. TTS cleaning strips both `[CARD:...]` and `[SUGGEST:...]` tags.
+- **RAG v1.4**: CARD_META uses `card_trigger_intent` + `card_trigger_anchor` fields instead of keyword-only `card_trigger`.
 - **Suggest Chips**: `parseCardTag()` in dashboard.tsx extracts `SuggestChip[]` from `[SUGGEST:label:cardId]` tags. Chips stored in `SimMessage.suggestChips`, rendered in chat-panel.tsx as green-bordered rounded buttons. Click triggers `onSelectCard → setActiveCard`.
 - **Personas**: 3 conference personas (커리큘럼 수강생, 항저우 워크숍 관심자, 외부 문의자)
 - **Metrics**: 정보의 정확성, 품격 있는 응답, 과정 가치 전달

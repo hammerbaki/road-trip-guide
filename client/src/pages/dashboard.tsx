@@ -968,8 +968,7 @@ export default function Dashboard() {
 
             {isChatOpen && (
               <div
-                className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 w-[calc(100vw-2rem)] max-w-[400px] h-[75vh] max-h-[680px] bg-[#111827] border border-white/10 rounded-2xl flex flex-col overflow-hidden animate-chat-popup"
-                style={{ boxShadow: "0 25px 60px rgba(0,0,0,.5), 0 10px 24px rgba(0,0,0,.3)" }}
+                className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 w-[calc(100vw-2rem)] max-w-[400px] h-[75vh] max-h-[680px] bg-white border border-gray-200 rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-chat-popup text-gray-900"
                 data-testid="conference-chat-popup"
               >
                 <div className="flex items-center justify-between px-4 py-2.5 border-b bg-[#2E9E5A] rounded-t-2xl">

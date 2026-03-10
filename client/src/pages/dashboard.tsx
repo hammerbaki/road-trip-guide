@@ -919,14 +919,41 @@ export default function Dashboard() {
           </div>
         </header>
       ) : (
-        <header className="flex items-center justify-between gap-3 px-4 py-3 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
+        <header className={`flex items-center justify-between gap-3 px-4 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50 ${isConferenceMode && entered ? "py-2" : "py-3"}`}>
           <div className="flex items-center gap-3 flex-wrap">
             <ModeSwitcher mode={mode} onModeChange={handleModeChange} />
             {mode === "brand" && (
               <BrandSelector brand={brand} onBrandChange={handleBrandChange} />
             )}
           </div>
-          <div className="flex items-center gap-2">
+          {isConferenceMode && entered && (
+            <div className="flex items-center gap-1 overflow-x-auto" data-testid="header-nav-links">
+              {[
+                { id: "hero", label: "홈" },
+                { id: "overview", label: "과정 소개" },
+                { id: "curriculum", label: "커리큘럼" },
+                { id: "faculty", label: "교수진" },
+                { id: "venue", label: "장소" },
+                { id: "hangzhou", label: "항저우" },
+                { id: "network", label: "네트워크" },
+                { id: "enrollment", label: "모집요강" },
+              ].map((l) => (
+                <button
+                  key={l.id}
+                  onClick={() => setActiveSection(l.id)}
+                  className={`px-2 py-1 rounded text-[11px] font-medium whitespace-nowrap transition-colors ${
+                    activeSection === l.id
+                      ? "bg-[#2E9E5A] text-white"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                  }`}
+                  data-testid={`header-nav-${l.id}`}
+                >
+                  {l.label}
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => setHistoryOpen(!historyOpen)}
               className={`px-3 py-1.5 rounded text-xs font-medium transition-all duration-200 ${

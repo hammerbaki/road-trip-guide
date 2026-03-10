@@ -9,6 +9,7 @@ interface HistorySidebarProps {
   onClose: () => void;
   onSelectSession: (session: Session) => void;
   activeSessionId: number | null;
+  currentMode?: string;
 }
 
 function formatDate(dateStr: string | Date) {
@@ -32,12 +33,16 @@ function getChatModeLabel(chatMode: string) {
   return chatMode === "manual" ? "직접" : "자동";
 }
 
-export function HistorySidebar({ isOpen, onClose, onSelectSession, activeSessionId }: HistorySidebarProps) {
-  const { data: sessions = [], isLoading } = useQuery<Session[]>({
+export function HistorySidebar({ isOpen, onClose, onSelectSession, activeSessionId, currentMode }: HistorySidebarProps) {
+  const { data: allSessions = [], isLoading } = useQuery<Session[]>({
     queryKey: ["/api/sessions"],
     enabled: isOpen,
     refetchInterval: isOpen ? 10000 : false,
   });
+
+  const sessions = currentMode
+    ? allSessions.filter((s) => s.mode === currentMode)
+    : allSessions;
 
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {

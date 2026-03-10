@@ -979,6 +979,7 @@ export default function Dashboard() {
             onClose={() => setHistoryOpen(false)}
             onSelectSession={handleSelectSession}
             activeSessionId={sessionId}
+            currentMode={mode}
           />
         )}
 

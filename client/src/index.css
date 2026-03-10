@@ -525,14 +525,18 @@
 
 /* FACULTY */
 .site-section .faculty-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-.site-section .faculty-card { border-radius: var(--s-radius); padding: 20px; border: 1px solid var(--gray-200); background: #fff; transition: all 0.3s; cursor: default; }
+.site-section .faculty-card { border-radius: var(--s-radius); padding: 20px; border: 1px solid var(--gray-200); background: #fff; transition: all 0.3s; cursor: default; text-align: center; }
 .site-section .faculty-card:hover { border-color: var(--green-mid); box-shadow: var(--shadow-s-md); transform: translateY(-2px); }
-.site-section .faculty-avatar { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 14px; }
+.site-section .faculty-highlight { border-color: var(--green-mid); background: linear-gradient(to bottom, #f0faf4, #fff); }
+.site-section .faculty-photo { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2px solid #e8f5e9; margin: 0 auto 14px; display: block; }
 .site-section .faculty-name { font-size: 15px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
 .site-section .faculty-title { font-size: 12px; color: var(--gray-500); line-height: 1.4; margin-bottom: 4px; }
-.site-section .faculty-org { font-size: 12px; font-weight: 700; margin-bottom: 10px; }
+.site-section .faculty-org { font-size: 11px; font-weight: 600; color: var(--green); margin-bottom: 10px; }
 .site-section .faculty-role-box { padding-top: 10px; border-top: 1px solid var(--gray-100); }
 .site-section .faculty-role { font-size: 11px; color: var(--gray-400); }
+.site-section .faculty-footer { text-align: center; margin-top: 24px; padding: 16px 24px; background: #f9f9f9; border-radius: var(--s-radius); border: 1px solid var(--gray-100); }
+.site-section .faculty-footer p { font-size: 13px; color: #666; line-height: 1.6; }
+.site-section .faculty-footer-org { color: var(--green); font-weight: 600; font-size: 12px; margin-top: 4px; }
 
 /* VENUE */
 .site-section .venue-card { border-radius: var(--s-radius-lg); overflow: hidden; border: 1px solid var(--gray-200); background: #fff; box-shadow: var(--shadow-s-md); }

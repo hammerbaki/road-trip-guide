@@ -103,9 +103,9 @@ const CARD_RULES = [
   },
   {
     id: 'card_hangzhou',
-    suggestLabel: '항저우 워크숍 일정 보기',
-    keywords: ['항저우', '중국', '워크숍', '해외', '인사이트 투어', '알리바바', 'Rokid', '지리자동차', 'Unitree'],
-    intent: /항저우|중국|워크숍|해외|투어|알리바바/
+    suggestLabel: '중국 워크숍 일정 보기',
+    keywords: ['항저우', '상하이', '중국', '워크숍', '해외', '인사이트 투어', '알리바바', '딥로보틱스', '센스타임', 'Rokid', '지리자동차', 'Unitree'],
+    intent: /항저우|상하이|중국|워크숍|해외|투어|알리바바|딥로보틱스|센스타임/
   },
   {
     id: 'card_overview',

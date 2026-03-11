@@ -566,7 +566,7 @@
 .site-section .contact-value { font-size: 13px; font-weight: 700; color: var(--green); }
 
 /* HANGZHOU */
-.site-section .hangzhou-hero { border-radius: var(--s-radius-lg); overflow: hidden; height: 180px; background: linear-gradient(135deg, #7b1a1a, #c0392b, #e74c3c); position: relative; margin-bottom: 24px; display: flex; align-items: flex-end; padding: 24px; }
+.site-section .hangzhou-hero { border-radius: var(--s-radius-lg); overflow: hidden; height: 180px; background: #2a2a3a; position: relative; margin-bottom: 24px; display: flex; align-items: flex-end; padding: 24px; }
 .site-section .hangzhou-hero-overlay { position: absolute; inset: 0; background: linear-gradient(to right, rgba(0,0,0,0.5), transparent); }
 .site-section .hangzhou-hero-content { position: relative; z-index: 1; }
 .site-section .company-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }

@@ -1,3 +1,5 @@
+import workshopImg from "@assets/샹하이항저우_modified_1773204506748.png";
+
 export default function HangzhouSection() {
   return (
     <div className="section section-alt" data-testid="section-hangzhou">
@@ -7,7 +9,7 @@ export default function HangzhouSection() {
           <h2 className="section-title">중국 AI 기업 탐방 워크숍</h2>
           <p className="section-sub">항저우 및 상하이 주요 AI 기업 탐방 · 2026. 4. 5(일) ~ 4. 8(수) · 3박 4일</p>
         </div>
-        <div className="hangzhou-hero">
+        <div className="hangzhou-hero" style={{ backgroundImage: `url(${workshopImg})`, backgroundSize: "cover", backgroundPosition: "center" }}>
           <div className="hangzhou-hero-overlay"></div>
           <div className="hangzhou-hero-content">
             <div style={{ fontSize: 12, color: "rgba(255,255,255,0.6)", marginBottom: 6 }}>항저우 + 상하이 AI 기업 현장 체감</div>

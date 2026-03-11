@@ -540,7 +540,7 @@
 
 /* VENUE */
 .site-section .venue-card { border-radius: var(--s-radius-lg); overflow: hidden; border: 1px solid var(--gray-200); background: #fff; box-shadow: var(--shadow-s-md); }
-.site-section .venue-hero { position: relative; height: 200px; background: linear-gradient(135deg, #1a2744, #2c3e6b); display: flex; align-items: flex-end; padding: 24px; }
+.site-section .venue-hero { position: relative; height: 200px; background: #1a2744; display: flex; align-items: flex-end; padding: 24px; }
 .site-section .venue-hero-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.7), transparent); }
 .site-section .venue-hero-badge { position: relative; z-index: 1; display: inline-block; padding: 4px 12px; border-radius: 6px; font-size: 11px; font-weight: 700; margin-bottom: 8px; background: rgba(212,175,55,0.25); border: 1px solid rgba(212,175,55,0.5); color: #f0d68a; }
 .site-section .venue-hero-title { position: relative; z-index: 1; font-size: 20px; font-weight: 800; color: #fff; }

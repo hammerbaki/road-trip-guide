@@ -1,3 +1,5 @@
+import venueImg from "@assets/반얀트리_1773204097786.jpg";
+
 export default function VenueSection() {
   return (
     <div className="section" style={{ background: "#f8f9fb" }} data-testid="section-venue">
@@ -8,7 +10,7 @@ export default function VenueSection() {
           <p className="section-sub">서울 중심부 프리미엄 공간에서 진행됩니다</p>
         </div>
         <div className="venue-card">
-          <div className="venue-hero">
+          <div className="venue-hero" style={{ backgroundImage: `url(${venueImg})`, backgroundSize: "cover", backgroundPosition: "center" }}>
             <div className="venue-hero-overlay"></div>
             <div className="venue-hero-content">
               <div className="venue-hero-badge">★★★★★ LUXURY</div>

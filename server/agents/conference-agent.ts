@@ -136,8 +136,6 @@ function ensureCardTag(userMessage: string, aiResponse: string): string {
     return keywordHit || intentHit;
   });
 
-  console.log(`[ensureCardTag] matchedRules: [${matchedRules.map(r => r.id).join(', ')}] for query: "${userMessage.substring(0, 60)}"`);
-
   if (matchedRules.length === 0) {
     return aiResponse;
   }
@@ -157,8 +155,6 @@ function ensureCardTag(userMessage: string, aiResponse: string): string {
       const m = /\[SUGGEST:.+?:(\w+)\]/.exec(s);
       return m ? m[1] : '';
     });
-    console.log(`[ensureCardTag] existingSuggestCardIds: [${existingSuggestCardIds.join(', ')}]`);
-
     for (const rule of matchedRules) {
       if (rule.id === 'card_main') continue;
       if (!existingSuggestCardIds.includes(rule.id)) {

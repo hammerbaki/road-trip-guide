@@ -936,7 +936,7 @@ export default function Dashboard() {
                 { id: "curriculum", label: "커리큘럼" },
                 { id: "faculty", label: "교수진" },
                 { id: "venue", label: "장소" },
-                { id: "hangzhou", label: "항저우" },
+                { id: "hangzhou", label: "중국AI워크숍" },
                 { id: "network", label: "네트워크" },
                 { id: "enrollment", label: "모집요강" },
               ].map((l) => (

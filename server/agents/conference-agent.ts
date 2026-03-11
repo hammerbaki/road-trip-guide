@@ -82,62 +82,90 @@ export function getConferenceAgentContext() {
   };
 }
 
+const CARD_RULES = [
+  {
+    id: 'card_enrollment',
+    suggestLabel: '모집요강 및 비용 보기',
+    keywords: ['등록', '신청', '접수', '비용', '참가비', '수강료', '얼마', '자격', '모집', '지원', '가입', '결제', '납부', '2기', '추천'],
+    intent: /참여|등록|신청|비용|돈|얼마|어떻게\s*(해|하|등록|신청)/
+  },
+  {
+    id: 'card_curriculum',
+    suggestLabel: '10주 커리큘럼 보기',
+    keywords: ['커리큘럼', '일정', '주차', '강의', '수업', '교육', '뭐 배', '무엇을 배'],
+    intent: /무엇|뭐|언제|몇 주|몇주|일정|커리큘럼|강의|수업/
+  },
+  {
+    id: 'card_faculty',
+    suggestLabel: '교수진 프로필 보기',
+    keywords: ['교수', '강사', '선생님', '누가 가르', '교수진'],
+    intent: /교수|강사|누가.*가르|선생/
+  },
+  {
+    id: 'card_hangzhou',
+    suggestLabel: '항저우 워크숍 일정 보기',
+    keywords: ['항저우', '중국', '워크숍', '해외', '인사이트 투어', '알리바바', 'Rokid', '지리자동차', 'Unitree'],
+    intent: /항저우|중국|워크숍|해외|투어|알리바바/
+  },
+  {
+    id: 'card_overview',
+    suggestLabel: '과정 개요 및 차별점 보기',
+    keywords: ['소개', '특징', '차별점', '장점', '개요', '뭔가요', '어떤 과정'],
+    intent: /소개|특징|차별|장점|어떤.*과정|뭔가/
+  },
+  {
+    id: 'card_venue',
+    suggestLabel: '반얀트리 호텔 시설 보기',
+    keywords: ['장소', '위치', '어디', '반얀트리', '호텔', '주차', '교통', '찾아가'],
+    intent: /장소|위치|어디|반얀트리|호텔|주차|교통|찾아/
+  },
+  {
+    id: 'card_network',
+    suggestLabel: '원우 네트워크 보기',
+    keywords: ['참여자', '네트워킹', '원우회', '수료', '동기', '동문', '혜택', '누가 오', '누가 참'],
+    intent: /참여자|네트워|원우|수료|동기|동문|혜택|누가.*오|누가.*참/
+  },
+];
+
 function ensureCardTag(userMessage: string, aiResponse: string): string {
-  if (/\[CARD:\w+\]/.test(aiResponse)) {
+  const msg = userMessage.toLowerCase();
+
+  const matchedRules = CARD_RULES.filter(rule => {
+    const keywordHit = rule.keywords.some(kw => msg.includes(kw));
+    const intentHit = rule.intent.test(msg);
+    return keywordHit || intentHit;
+  });
+
+  if (matchedRules.length === 0) {
     return aiResponse;
   }
 
-  const cardRules = [
-    {
-      id: 'card_enrollment',
-      keywords: ['등록', '신청', '접수', '비용', '참가비', '수강료', '얼마', '자격', '모집', '지원', '가입', '결제', '납부', '2기', '추천'],
-      intent: /참여|등록|신청|비용|돈|얼마|어떻게\s*(해|하|등록|신청)/
-    },
-    {
-      id: 'card_curriculum',
-      keywords: ['커리큘럼', '일정', '주차', '강의', '수업', '교육', '뭐 배', '무엇을 배'],
-      intent: /무엇|뭐|언제|몇 주|몇주|일정|커리큘럼|강의|수업/
-    },
-    {
-      id: 'card_faculty',
-      keywords: ['교수', '강사', '선생님', '누가 가르', '교수진'],
-      intent: /교수|강사|누가.*가르|선생/
-    },
-    {
-      id: 'card_hangzhou',
-      keywords: ['항저우', '중국', '워크숍', '해외', '인사이트 투어', '알리바바', 'Rokid', '지리자동차', 'Unitree'],
-      intent: /항저우|중국|워크숍|해외|투어|알리바바/
-    },
-    {
-      id: 'card_overview',
-      keywords: ['소개', '특징', '차별점', '장점', '개요', '뭔가요', '어떤 과정'],
-      intent: /소개|특징|차별|장점|어떤.*과정|뭔가/
-    },
-    {
-      id: 'card_venue',
-      keywords: ['장소', '위치', '어디', '반얀트리', '호텔', '주차', '교통', '찾아가'],
-      intent: /장소|위치|어디|반얀트리|호텔|주차|교통|찾아/
-    },
-    {
-      id: 'card_network',
-      keywords: ['참여자', '네트워킹', '원우회', '수료', '동기', '동문', '혜택', '누가 오', '누가 참'],
-      intent: /참여자|네트워|원우|수료|동기|동문|혜택|누가.*오|누가.*참/
-    },
-  ];
+  const hasCard = /\[CARD:\w+\]/.test(aiResponse);
+  let result = aiResponse.trim();
 
-  const msg = userMessage.toLowerCase();
+  if (!hasCard) {
+    const primaryRule = matchedRules[0];
+    console.warn(`[CARD FALLBACK] LLM missed card tag. Injecting [CARD:${primaryRule.id}] for query: "${userMessage.substring(0, 50)}"`);
+    result += `\n[CARD:${primaryRule.id}]`;
+  }
 
-  for (const rule of cardRules) {
-    const keywordHit = rule.keywords.some(kw => msg.includes(kw));
-    const intentHit = rule.intent.test(msg);
+  if (matchedRules.length >= 2) {
+    const existingSuggests = (result.match(/\[SUGGEST:.+?:\w+\]/g) || []);
+    const existingSuggestCardIds = existingSuggests.map(s => {
+      const m = /\[SUGGEST:.+?:(\w+)\]/.exec(s);
+      return m ? m[1] : '';
+    });
 
-    if (keywordHit || intentHit) {
-      console.warn(`[CARD FALLBACK] LLM missed card tag. Injecting [CARD:${rule.id}] for query: "${userMessage.substring(0, 50)}"`);
-      return aiResponse.trim() + `\n[CARD:${rule.id}]`;
+    for (const rule of matchedRules) {
+      if (rule.id === 'card_main') continue;
+      if (!existingSuggestCardIds.includes(rule.id)) {
+        console.warn(`[SUGGEST FALLBACK] Injecting [SUGGEST:${rule.suggestLabel}:${rule.id}]`);
+        result += `\n[SUGGEST:${rule.suggestLabel}:${rule.id}]`;
+      }
     }
   }
 
-  return aiResponse;
+  return result;
 }
 
 export async function getConferenceAtlasResponse(ctx: ConferenceChatContext): Promise<string> {

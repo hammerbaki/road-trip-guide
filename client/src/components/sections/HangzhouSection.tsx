@@ -7,7 +7,7 @@ export default function HangzhouSection() {
         <div className="section-header">
           <div className="section-label"><span style={{ color: "#c0392b" }}>China AI Workshop 2026</span></div>
           <h2 className="section-title">중국 AI 기업 탐방 워크숍</h2>
-          <p className="section-sub">항저우 · 상하이 AI 기업 탐방 · 4. 5~8 · 3박 4일</p>
+          <p className="section-sub">항저우 · 상하이 AI 기업 탐방 | 4. 5(일) ~ 4. 8(수) · 3박 4일</p>
         </div>
         <div className="hangzhou-hero" style={{ backgroundImage: `url(${workshopImg})`, backgroundSize: "cover", backgroundPosition: "center" }}>
           <div className="hangzhou-hero-overlay"></div>

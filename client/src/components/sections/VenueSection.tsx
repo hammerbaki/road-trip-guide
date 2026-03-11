@@ -1,4 +1,4 @@
-import venueImg from "@assets/반얀트리_1773204097786.jpg";
+import venueImg from "@assets/반얀트리_1773204756444.webp";
 
 export default function VenueSection() {
   return (

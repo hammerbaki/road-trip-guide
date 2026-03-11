@@ -101,15 +101,10 @@ export default function HangzhouSection() {
             </div>
           </div>
         </div>
-        <div className="hangzhou-info">
-          <div className="hangzhou-info-grid">
-            <div>
-              <div className="hangzhou-info-label">참가비</div>
-              <div className="hangzhou-info-value">AI 리더십 과정 참가비(1,500만원)에 3박 4일 해외 연수 비용 포함 (별도 비용 없음)</div>
-            </div>
-          </div>
-        </div>
-        <p style={{ textAlign: "center", fontSize: 12, color: "var(--gray-400)", marginTop: 16 }}>
+        <p style={{ textAlign: "center", fontSize: 12, color: "var(--gray-400)", marginTop: 20 }}>
+          AI 리더십 과정 참가비에 해외 연수 비용 포함 (별도 비용 없음)
+        </p>
+        <p style={{ textAlign: "center", fontSize: 12, color: "var(--gray-400)", marginTop: 8 }}>
           상세 일정은 확정 후 별도 안내 예정 · 문의: 환경재단 AI 리더십 과정 사무국 02-2011-4355 · ai@greenfund.org
         </p>
       </div>

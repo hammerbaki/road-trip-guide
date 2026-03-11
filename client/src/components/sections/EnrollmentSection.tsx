@@ -30,7 +30,7 @@ export default function EnrollmentSection() {
             <div className="info-icon">💰</div>
             <div className="info-label">참가비</div>
             <div className="info-value" style={{ color: "var(--green)" }}>1인 1,500만원</div>
-            <div className="info-sub">워크숍 500만원 별도</div>
+            <div className="info-sub">해외 워크숍 비용 포함</div>
           </div>
         </div>
         <div className="enroll-two-col">

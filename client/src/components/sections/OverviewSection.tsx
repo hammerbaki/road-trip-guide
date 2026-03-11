@@ -34,12 +34,12 @@ export default function OverviewSection() {
           </div>
           <div className="feature-card" style={{ background: "#fdf6e3", borderColor: "#e8d5a0", borderLeftColor: "#b8860b" }}>
             <div className="feature-icon" style={{ background: "rgba(184,134,11,0.12)" }}>🌏</div>
-            <div className="feature-title">항저우 현장 워크숍</div>
-            <div className="feature-desc">5일 4박 중국 AI 첨단기업 심층 방문. 알리바바·Brain.co·Rokid·지리자동차·Unitree 등 항저우 6소룡 현장 체감</div>
+            <div className="feature-title">중국 AI 현장 워크숍</div>
+            <div className="feature-desc">3박 4일 항저우·상하이 AI 기업 탐방. 알리바바·딥로보틱스·센스타임 등 주요 AI 기업 방문으로 글로벌 AI 생태계 현장 체감</div>
             <div className="feature-tags">
-              <span className="tag" style={{ background: "rgba(184,134,11,0.12)", color: "#b8860b" }}>5일 4박</span>
-              <span className="tag" style={{ background: "rgba(184,134,11,0.12)", color: "#b8860b" }}>6개 기업 방문</span>
-              <span className="tag" style={{ background: "rgba(184,134,11,0.12)", color: "#b8860b" }}>항저우 6소룡</span>
+              <span className="tag" style={{ background: "rgba(184,134,11,0.12)", color: "#b8860b" }}>3박 4일</span>
+              <span className="tag" style={{ background: "rgba(184,134,11,0.12)", color: "#b8860b" }}>항저우+상하이</span>
+              <span className="tag" style={{ background: "rgba(184,134,11,0.12)", color: "#b8860b" }}>참가비 포함</span>
             </div>
           </div>
         </div>

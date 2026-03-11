@@ -18,7 +18,7 @@ export default function HeroSection({ onNavigate }: HeroSectionProps) {
         <div className="hero-pill">📅 2026.2.26 ~ 5.7</div>
         <div className="hero-pill">📍 반얀트리 호텔 서울</div>
         <div className="hero-pill">🕕 매주 목요일 오후 6~9시</div>
-        <div className="hero-pill">🎓 10주 과정 + 항저우 워크숍</div>
+        <div className="hero-pill">🎓 10주 과정 + 중국 워크숍</div>
       </div>
       <div className="hero-btns">
         <button className="btn-primary" onClick={() => onNavigate("enrollment")} data-testid="btn-hero-enroll">수강 신청 문의</button>

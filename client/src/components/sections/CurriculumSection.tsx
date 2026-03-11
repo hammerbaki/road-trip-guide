@@ -58,6 +58,15 @@ export default function CurriculumSection() {
           </div>
           <div>
             <div className="week-item">
+              <div className="week-dot-col"><div className="week-dot" style={{ background: "#e8a838", border: "2px solid #e8a838" }}></div><div className="week-line"></div></div>
+              <div className="week-content">
+                <div className="workshop-card" style={{ background: "#fdf6e3", borderColor: "#e8d5a0", borderLeftColor: "#e8a838" }}>
+                  <div className="week-header"><span className="week-label" style={{ color: "#b8860b" }}>워크숍</span><span className="week-date">4/5~8 · 4일</span></div>
+                  <ul className="week-lectures"><li>중국 AI 기업 탐방</li><li>항저우: 알리바바·딥로보틱스 / 상하이: 센스타임</li></ul>
+                </div>
+              </div>
+            </div>
+            <div className="week-item">
               <div className="week-dot-col"><div className="week-dot" style={{ background: "transparent", border: "2px solid var(--green)" }}></div><div className="week-line"></div></div>
               <div className="week-content">
                 <div className="week-header"><span className="week-label" style={{ color: "var(--green)" }}>7주</span><span className="week-date">4/16</span></div>
@@ -65,18 +74,9 @@ export default function CurriculumSection() {
               </div>
             </div>
             <div className="week-item">
-              <div className="week-dot-col"><div className="week-dot" style={{ background: "#e8a838", border: "2px solid #e8a838" }}></div><div className="week-line"></div></div>
-              <div className="week-content">
-                <div className="workshop-card" style={{ background: "#fdf6e3", borderColor: "#e8d5a0", borderLeftColor: "#e8a838" }}>
-                  <div className="week-header"><span className="week-label" style={{ color: "#b8860b" }}>워크숍</span><span className="week-date">4/19~23 · 5일</span></div>
-                  <ul className="week-lectures"><li>항저우 인사이트 투어</li><li>알리바바·Brain.co·Rokid·지리자동차·Unitree</li></ul>
-                </div>
-              </div>
-            </div>
-            <div className="week-item">
               <div className="week-dot-col"><div className="week-dot" style={{ background: "transparent", border: "2px solid var(--green)" }}></div><div className="week-line"></div></div>
               <div className="week-content">
-                <div className="week-header"><span className="week-label" style={{ color: "var(--green)" }}>8주</span><span className="week-date">4/24</span></div>
+                <div className="week-header"><span className="week-label" style={{ color: "var(--green)" }}>8주</span><span className="week-date">4/23</span></div>
                 <ul className="week-lectures"><li>AI시대 기업구조와 의사결정의 진화</li><li>맞춤형 AI 에이전트 설계 워크숍</li></ul>
               </div>
             </div>

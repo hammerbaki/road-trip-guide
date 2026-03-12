@@ -1,0 +1,22 @@
+kind = "design"
+previewPath = "/slide1/"
+title = "AI Agent Tech Architecture Slides"
+version = "1.0.0"
+id = "artifacts/ai-agent-tech-slides"
+router = "path"
+
+[[integratedSkills]]
+name = "mockup-sandbox"
+version = "1.0.0"
+
+[[services]]
+localPort = 23587
+name = "Component Preview Server"
+paths = ["/slide1/"]
+
+[services.development]
+run = "npm run dev"
+
+[services.env]
+PORT = "23587"
+BASE_PATH = "/slide1/"

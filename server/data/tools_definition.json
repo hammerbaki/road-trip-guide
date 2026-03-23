@@ -1,13 +1,13 @@
 [
   {
     "name": "get_stock_price",
-    "description": "삼성전자 현재 주가 정보를 조회합니다. 현재가, 전일대비 등락액, 등락률, 거래량, 시가, 고가, 저가를 반환합니다. 투자자가 '주가가 얼마냐', '오늘 주가', '지금 얼마야' 등을 물을 때 호출합니다.",
+    "description": "KRX 상장 종목의 현재 주가 정보를 조회합니다. 현재가, 전일대비 등락액, 등락률, 거래량, 시가, 고가, 저가를 반환합니다. 삼성전자 외에 투자자가 타 종목(SK하이닉스, TSMC 등)의 주가를 물을 때도 해당 종목코드로 호출합니다.",
     "input_schema": {
       "type": "object",
       "properties": {
         "stock_code": {
           "type": "string",
-          "description": "종목코드. 삼성전자 보통주는 '005930', 우선주는 '005935'",
+          "description": "종목코드 (6자리). 삼성전자 보통주 '005930', 우선주 '005935', SK하이닉스 '000660', LG에너지솔루션 '373220' 등. KRX 상장 종목코드를 입력합니다.",
           "default": "005930"
         }
       },
@@ -16,13 +16,13 @@
   },
   {
     "name": "get_market_cap",
-    "description": "삼성전자 시가총액 및 밸류에이션 지표를 조회합니다. 시가총액, PER, PBR, EPS, BPS를 반환합니다. 투자자가 '시총이 얼마냐', '밸류에이션', 'PER', 'PBR' 등을 물을 때 호출합니다.",
+    "description": "KRX 상장 종목의 시가총액 및 밸류에이션 지표를 조회합니다. 시가총액, PER, PBR, EPS, BPS를 반환합니다. 삼성전자 또는 타 종목의 밸류에이션을 물을 때 호출합니다.",
     "input_schema": {
       "type": "object",
       "properties": {
         "stock_code": {
           "type": "string",
-          "description": "종목코드",
+          "description": "종목코드 (6자리). 삼성전자 보통주 '005930', SK하이닉스 '000660' 등.",
           "default": "005930"
         }
       },
@@ -31,13 +31,13 @@
   },
   {
     "name": "get_foreign_trading",
-    "description": "삼성전자에 대한 외국인 투자자 매매 동향을 조회합니다. 외국인 보유 주수, 보유 비율, 당일 순매수/순매도 수량을 반환합니다. 투자자가 '외국인이 사고 있냐', '외국인 보유 비율', '외국인 동향' 등을 물을 때 호출합니다.",
+    "description": "KRX 상장 종목에 대한 외국인 투자자 매매 동향을 조회합니다. 외국인 보유 주수, 보유 비율, 당일 순매수/순매도 수량을 반환합니다. 삼성전자 또는 타 종목의 외국인 동향을 물을 때 호출합니다.",
     "input_schema": {
       "type": "object",
       "properties": {
         "stock_code": {
           "type": "string",
-          "description": "종목코드",
+          "description": "종목코드 (6자리). 삼성전자 보통주 '005930', SK하이닉스 '000660' 등.",
           "default": "005930"
         }
       },
@@ -46,13 +46,13 @@
   },
   {
     "name": "get_stock_history",
-    "description": "삼성전자 주가 이력을 조회합니다. 지정 기간의 일별 종가, 거래량을 반환합니다. 투자자가 '최근 주가 추이', '1년간 주가', '언제부터 떨어졌냐' 등을 물을 때 호출합니다.",
+    "description": "KRX 상장 종목의 주가 이력을 조회합니다. 지정 기간의 일별 종가, 거래량을 반환합니다. 삼성전자 또는 타 종목의 주가 추이를 물을 때 호출합니다.",
     "input_schema": {
       "type": "object",
       "properties": {
         "stock_code": {
           "type": "string",
-          "description": "종목코드",
+          "description": "종목코드 (6자리). 삼성전자 보통주 '005930', SK하이닉스 '000660' 등.",
           "default": "005930"
         },
         "period": {

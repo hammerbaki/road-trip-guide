@@ -139,11 +139,6 @@ export function ChatPanel({
     retry: false,
   });
 
-  useEffect(() => {
-    if (isSamsungIR && messages.length === 1) {
-      setQuickButtonsExpanded(false);
-    }
-  }, [isSamsungIR, messages.length]);
 
   useEffect(() => {
     if (!isSamsungIR) setQuickButtonsExpanded(true);

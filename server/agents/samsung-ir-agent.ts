@@ -56,8 +56,11 @@ function getSystemPrompt(): string {
 }
 
 function getKnowledge(): string | null {
-  if (cachedKnowledge === null) {
-    cachedKnowledge = loadFile("samsung_ir_rag_knowledge.md");
+  const now = new Date();
+  const currentDate = `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일`;
+  if (cachedKnowledge === null || cachedDate !== currentDate) {
+    const raw = loadFile("samsung_ir_rag_knowledge.md");
+    cachedKnowledge = raw ? raw.replace(/\{\{current_date\}\}/g, currentDate) : null;
   }
   return cachedKnowledge;
 }

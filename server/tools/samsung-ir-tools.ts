@@ -49,50 +49,56 @@ async function krxGet(path: string, params: Record<string, string>): Promise<any
 }
 
 /**
- * KRX 종목기본정보에서 시가총액 / 밸류에이션 조회.
- * 응답이 비거나 종목을 찾지 못하면 null 반환 → Naver fallback.
+ * KRX sto/stk_bydd_trd에서 시가총액 조회 (T-1 기준).
+ * MKTCAP, 종가, 거래량 포함. PER/PBR은 KRX 미제공 → Naver fallback에서 보완.
+ * 종목을 찾지 못하거나 오류 시 null 반환 → Naver fallback.
  */
 async function getMarketCapFromKRX(stockCode: string): Promise<Record<string, string> | null> {
   try {
-    // 주말/공휴일 처리: 최근 영업일 최대 3일 전까지 시도
     for (let offset = 1; offset <= 4; offset++) {
       const basDd = getLastBusinessDay(offset);
-      const data = await krxGet("stk/stk_isu_base_info", { basDd });
+      // sto/stk_bydd_trd: 유가증권 일별매매정보 (MKTCAP 포함)
+      const data = await krxGet("sto/stk_bydd_trd", { basDd });
       const items: any[] = data?.OutBlock_1 ?? [];
       if (items.length === 0) continue; // 공휴일 → 하루 더 거슬러 올라감
 
-      // ISU_SRT_CD 또는 소문자 isu_srt_cd 로 비교 (KRX API 필드명 방어적 처리)
+      // ISU_CD가 종목코드 형태("005930")로 저장됨
       const item = items.find(
-        (i: any) =>
-          (i.ISU_SRT_CD ?? i.isu_srt_cd ?? "") === stockCode
+        (i: any) => (i.ISU_CD ?? "") === stockCode || (i.ISU_SRT_CD ?? "") === stockCode
       );
-      if (!item) return null; // 해당 종목 없음
+      if (!item) return null;
 
-      const marketCapRaw: string =
-        item.MKTCAP ?? item.mktcap ?? item.Mktcap ?? "";
-      const perRaw: string = item.PER ?? item.per ?? "";
-      const pbrRaw: string = item.PBR ?? item.pbr ?? "";
-      const epsRaw: string = item.EPS ?? item.eps ?? "";
-      const bpsRaw: string = item.BPS ?? item.bps ?? "";
-      const divYdRaw: string = item.DIV_YD ?? item.divYd ?? item.div_yd ?? "";
+      const marketCapRaw: string = item.MKTCAP ?? "";
+      const closePrc: string = item.TDD_CLSPRC ?? "";
+      const listShrs: string = item.LIST_SHRS ?? "";
 
-      // 시가총액 단위 변환 (원 → 억 원)
+      // 시가총액: 원 단위 → 조/억 단위 변환
       let marketCapDisp = "조회 불가";
       if (marketCapRaw) {
         const num = Number(cleanNum(marketCapRaw));
         if (!isNaN(num) && num > 0) {
-          marketCapDisp = `${Math.round(num / 100000000).toLocaleString("ko-KR")}억 원`;
+          const jo = Math.floor(num / 1_000_000_000_000);
+          const eok = Math.round((num % 1_000_000_000_000) / 100_000_000);
+          marketCapDisp = jo > 0
+            ? `${jo.toLocaleString("ko-KR")}조 ${eok.toLocaleString("ko-KR")}억 원`
+            : `${eok.toLocaleString("ko-KR")}억 원`;
+        }
+      }
+
+      // 상장주식수 (만 주 단위)
+      let listShrsDisp = "";
+      if (listShrs) {
+        const num = Number(cleanNum(listShrs));
+        if (!isNaN(num)) {
+          listShrsDisp = `${Math.round(num / 10000).toLocaleString("ko-KR")}만 주`;
         }
       }
 
       return {
         stock_code: stockCode,
         market_cap: marketCapDisp,
-        per: perRaw ? `${perRaw}배` : "조회 불가",
-        pbr: pbrRaw ? `${pbrRaw}배` : "조회 불가",
-        eps: epsRaw ? `${Number(cleanNum(epsRaw)).toLocaleString("ko-KR")}원` : "조회 불가",
-        bps: bpsRaw ? `${Number(cleanNum(bpsRaw)).toLocaleString("ko-KR")}원` : "조회 불가",
-        div_yield: divYdRaw ? `${divYdRaw}%` : "",
+        close_price_t1: closePrc ? `${Number(cleanNum(closePrc)).toLocaleString("ko-KR")}원` : "",
+        listed_shares: listShrsDisp,
         source: "KRX",
         as_of: basDd,
       };

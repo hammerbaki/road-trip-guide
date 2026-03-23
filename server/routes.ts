@@ -9,12 +9,16 @@ import { getCareerAtlasResponse, getCareerAgentContext } from "./agents/career-a
 import { getCLevelAtlasResponse, getCLevelAgentContext, saveCLevelFile } from "./agents/clevel-agent";
 import { getConferenceAtlasResponse, getConferenceAgentContext, saveConferenceFile } from "./agents/conference-agent";
 import { getSamsungIRResponse, getSamsungIRAgentContext, saveSamsungIRFile } from "./agents/samsung-ir-agent";
+import { getStockPrice, getMarketCap, getForeignTrading } from "./tools/samsung-ir-tools";
 import { evaluateSession } from "./agents/evaluator";
 import { storage } from "./storage";
 import { synthesizeSpeech, synthesizeSpeechStream, getVoiceIdForRole } from "./tts/elevenlabs";
 import { getLatestLessons } from "./memory/lessons-store";
 
 const sttUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 25 * 1024 * 1024 } });
+
+let stockSummaryCache: { data: Record<string, string>; timestamp: number } | null = null;
+const STOCK_SUMMARY_CACHE_MS = 5 * 60 * 1000;
 const sttOpenai = new OpenAI({
   apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
   baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
@@ -468,6 +472,36 @@ export async function registerRoutes(
     } catch (error: any) {
       console.error("[Lessons] Get error:", error.message);
       return res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.get("/api/stock-summary", async (req, res) => {
+    try {
+      if (stockSummaryCache && Date.now() - stockSummaryCache.timestamp < STOCK_SUMMARY_CACHE_MS) {
+        return res.json(stockSummaryCache.data);
+      }
+      const [price, cap, foreign] = await Promise.all([
+        getStockPrice("005930"),
+        getMarketCap("005930"),
+        getForeignTrading("005930"),
+      ]);
+      if (price.error || cap.error) {
+        return res.status(503).json({ error: "조회 불가" });
+      }
+      const cleanWs = (s: string) => s.replace(/[\n\t\r]+\s*/g, " ").replace(/\s{2,}/g, " ").trim();
+      const data: Record<string, string> = {
+        current_price: price.current_price,
+        change: price.change,
+        change_rate: price.change_rate,
+        market_cap: cleanWs(cap.market_cap),
+        exhaustion_rate: foreign.exhaustion_rate && foreign.exhaustion_rate !== "조회 불가" ? foreign.exhaustion_rate : "",
+        as_of: price.as_of,
+      };
+      stockSummaryCache = { data, timestamp: Date.now() };
+      return res.json(data);
+    } catch (error: any) {
+      console.error("[StockSummary] Error:", error.message);
+      return res.status(503).json({ error: "조회 불가" });
     }
   });
 

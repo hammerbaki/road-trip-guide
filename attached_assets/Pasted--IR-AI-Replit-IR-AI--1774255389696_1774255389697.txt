@@ -1,0 +1,101 @@
+# 삼성전자 IR AI 아틀라스 — Replit 배포 가이드
+
+## 프로젝트 개요
+
+삼성전자 주식담당(IR) 부서용 AI 챗봇입니다. 주가 하락에 분노한 투자자의 전화를 받아 공시 기반 팩트로 응대합니다.
+
+## 기술 스택
+
+- **프론트엔드/백엔드**: Replit이 적합한 프레임워크를 자유롭게 선택
+- **AI**: OpenAI o4-mini (function calling 지원)
+- **시장 데이터**: KRX Open API (1순위, 한국거래소 공식), Naver Finance 스크래핑 (2순위, fallback)
+- **공시 데이터**: DART OpenAPI
+- **음성**: ElevenLabs TTS API (한국어 음성 변환)
+- **배포**: Replit
+
+## 핵심 아키텍처: 2계층 데이터
+
+```
+투자자 질문
+    │
+    ▼
+┌──────────────────────────────┐
+│  OpenAI o4-mini              │
+│  (시스템 프롬프트 + RAG 지식) │
+└──────────┬───────────────────┘
+           │ function calling 판단
+           ▼
+┌──────────────────────────────┐
+│  실시간 함수 호출 (7개)       │
+│  KRX API 우선 → Naver 대체   │
+│  - get_stock_price (주가)    │
+│  - get_market_cap (PER/PBR)  │
+│  - get_kospi_index (지수)    │
+│  - get_stock_history (이력)  │
+│  - get_foreign_trading       │
+│  - get_recent_disclosure     │
+│  - get_disclosure_detail     │
+└──────────┬───────────────────┘
+           │
+           ▼
+┌──────────────────────────────┐
+│  o4-mini 최종 응답 생성       │
+│  → ElevenLabs TTS 변환       │
+│  → 프론트엔드 재생            │
+└──────────────────────────────┘
+```
+
+## 데이터 소스 전략: KRX 우선 + Naver 대체
+
+| 데이터 | 1순위 (KRX API) | 2순위 (Naver Finance) |
+|--------|-----------------|----------------------|
+| 시가총액/PER/PBR/배당수익률 | 유가증권 종목기본정보 | Naver 스크래핑 |
+| 주가 이력 | 유가증권 일별매매정보 | Naver 스크래핑 |
+| KOSPI 지수 | KOSPI 시리즈 일별시세정보 | — |
+| 당일 실시간 현재가 | ❌ (T-1만 제공) | Naver 스크래핑 (유일) |
+| 외국인 매매 | ❌ (서비스 없음) | Naver 스크래핑 (유일) |
+
+KRX_API_KEY 미설정 시 Naver Finance만으로 동작 (에러 아님).
+
+## 파일 구성
+
+| 파일 | 용도 | 전달 Phase |
+|------|------|-----------|
+| `IR_system_prompt_v0.2.md` | 시스템 프롬프트 (490줄) | Phase 1 |
+| `IR_rag_knowledge_v0.2.md` | RAG 지식체계 16개 섹션 (451줄) | Phase 1 |
+| `tools_definition.json` | 함수(도구) 정의 7개 | Phase 2 |
+| `00_프로젝트_개요.md` | 이 파일 (Replit 전달용) | Phase 0 |
+
+## 배포 단계 (Phase)
+
+### Phase 1: 기본 채팅 UI + OpenAI RAG 연동
+- 웹 기반 채팅 프론트엔드 + 백엔드 API
+- OpenAI o4-mini에 시스템 프롬프트 + RAG 전달
+- 텍스트 기반 대화 동작 확인
+
+### Phase 2: 실시간 Function Calling 구현
+- 7개 함수 정의 연동 (주가, 시총, KOSPI, 외국인, 공시 등)
+- KRX Open API 우선 + Naver Finance fallback 자동 전환
+- DART API 실시간 공시 조회
+- Function Calling 루프 (o4-mini → 함수 호출 → 결과 → o4-mini)
+
+### Phase 3: ElevenLabs TTS 음성 응답
+- 응답 텍스트 → ElevenLabs API → 오디오 스트리밍
+- 프론트엔드 오디오 재생 UI
+- TTS 최적화 (마크다운 제거, 40자 문장 분할, 한국어 숫자 발화)
+
+### Phase 4: UI 완성 및 배포
+- 삼성전자 IR 브랜딩 (컬러, 로고)
+- 모바일 반응형
+- 대화 로그 저장
+- Replit 배포 설정 (환경변수, 도메인)
+
+## 환경변수 (Replit Secrets)
+
+```
+OPENAI_API_KEY=sk-...
+KRX_API_KEY=239CCE8DE8B04150817C28D4209CDE129689EEE0
+DART_API_KEY=d1188a8e33cc66591809f399680b4f2332ff54e1
+ELEVENLABS_API_KEY=...
+ELEVENLABS_VOICE_ID=... (한국어 여성 음성 권장)
+```

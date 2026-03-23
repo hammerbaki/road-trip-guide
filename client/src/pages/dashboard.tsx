@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { MessageCircle, ChevronDown } from "lucide-react";
-import { type AgentMode, type BrandType, type ChatMode, type EvaluationResult, type Persona, type Session, blackyakPersonas, kleannaraPersonas, kaimPersonas, careerPersonas, clevelPersonas, conferencePersonas } from "@shared/schema";
+import { type AgentMode, type BrandType, type ChatMode, type EvaluationResult, type Persona, type Session, blackyakPersonas, kleannaraPersonas, kaimPersonas, careerPersonas, clevelPersonas, conferencePersonas, samsungIRPersonas } from "@shared/schema";
 import { ModeSwitcher } from "@/components/mode-switcher";
 import { BrandSelector } from "@/components/brand-selector";
 import { ChatPanel, type SimMessage, type VoiceMode } from "@/components/chat-panel";
@@ -346,7 +346,7 @@ export default function Dashboard() {
     } catch {}
   }, [stopAudio, unlockAudio]);
 
-  const allPersonas = [...blackyakPersonas, ...kleannaraPersonas, ...kaimPersonas, ...careerPersonas, ...clevelPersonas, ...conferencePersonas];
+  const allPersonas = [...blackyakPersonas, ...kleannaraPersonas, ...kaimPersonas, ...careerPersonas, ...clevelPersonas, ...conferencePersonas, ...samsungIRPersonas];
   const currentPersona: Persona | null = personaId
     ? allPersonas.find((p) => p.id === personaId) || null
     : null;
@@ -427,7 +427,7 @@ export default function Dashboard() {
   const handleModeChange = useCallback((newMode: AgentMode) => {
     setMode(newMode);
     setPersonaId(null);
-    setChatMode(newMode === "conference" ? "manual" : "auto");
+    setChatMode(newMode === "conference" || newMode === "samsung-ir" ? "manual" : "auto");
     resetState();
   }, [resetState]);
 
@@ -473,6 +473,9 @@ export default function Dashboard() {
     }
     if (modeRef.current === "conference") {
       return messageRole === "atlas" ? "conference-atlas" : "conference-client";
+    }
+    if (modeRef.current === "samsung-ir") {
+      return messageRole === "atlas" ? "samsung-ir-atlas" : "client";
     }
     return messageRole;
   }, []);
@@ -831,7 +834,7 @@ export default function Dashboard() {
     setActiveSection("hero");
     processedCardIdsRef.current.clear();
     setViewingSession(session);
-    setMode(session.mode === "brand" || session.mode === "career" || session.mode === "clevel" || session.mode === "conference" ? session.mode : "career");
+    setMode(session.mode === "brand" || session.mode === "career" || session.mode === "clevel" || session.mode === "conference" || session.mode === "samsung-ir" ? session.mode as AgentMode : "career");
     if (session.brand === "blackyak" || session.brand === "kleannara") setBrand(session.brand);
     setChatMode(session.chatMode === "auto" || session.chatMode === "manual" ? session.chatMode : "auto");
     setPersonaId(session.personaId);

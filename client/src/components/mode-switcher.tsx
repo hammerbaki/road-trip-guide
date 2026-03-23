@@ -77,6 +77,18 @@ export function ModeSwitcher({ mode, onModeChange }: ModeSwitcherProps) {
           </span>
         </div>
       </button>
+      <button
+        onClick={() => onModeChange("samsung-ir")}
+        data-testid="button-mode-samsung-ir"
+        className={baseBtn("samsung-ir")}
+      >
+        <div className="flex flex-col items-start text-left min-w-0">
+          <span className="text-xs sm:text-sm font-bold leading-tight whitespace-nowrap">삼성 IR 아틀라스</span>
+          <span className={`text-[9px] sm:text-[10px] leading-tight mt-0.5 whitespace-nowrap ${isClevelActive ? "opacity-60" : mode === "samsung-ir" ? "text-muted-foreground" : "text-muted-foreground/70"}`}>
+            삼성전자 IR 투자자 응대 AI
+          </span>
+        </div>
+      </button>
     </div>
   );
 }

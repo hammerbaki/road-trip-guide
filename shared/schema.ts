@@ -9,7 +9,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 
-export type AgentMode = "brand" | "career" | "clevel" | "conference";
+export type AgentMode = "brand" | "career" | "clevel" | "conference" | "samsung-ir";
 export type BrandType = "blackyak" | "kleannara" | "kaim";
 
 export interface ChatMessage {
@@ -77,7 +77,7 @@ export type InsertSession = z.infer<typeof insertSessionSchema>;
 export type Session = typeof sessions.$inferSelect;
 
 export const createSessionSchema = z.object({
-  mode: z.enum(["brand", "career", "clevel", "conference"]),
+  mode: z.enum(["brand", "career", "clevel", "conference", "samsung-ir"]),
   brand: z.string().nullable().optional(),
   chatMode: z.enum(["auto", "manual"]),
   personaId: z.string().nullable().optional(),
@@ -91,7 +91,7 @@ export const updateMessagesSchema = z.object({
 });
 
 export const evaluationResultSchema = z.object({
-  mode: z.enum(["brand", "career", "clevel", "conference"]),
+  mode: z.enum(["brand", "career", "clevel", "conference", "samsung-ir"]),
   overallScore: z.number(),
   metrics: z.array(
     z.object({
@@ -119,7 +119,7 @@ export const evaluationResultSchema = z.object({
 });
 
 export const chatTurnSchema = z.object({
-  mode: z.enum(["brand", "career", "clevel", "conference"]),
+  mode: z.enum(["brand", "career", "clevel", "conference", "samsung-ir"]),
   brand: z
     .enum(["blackyak", "kleannara", "kaim"])
     .optional()
@@ -137,7 +137,7 @@ export const chatTurnSchema = z.object({
 export type ChatTurnRequest = z.infer<typeof chatTurnSchema>;
 
 export const evaluateSessionSchema = z.object({
-  mode: z.enum(["brand", "career", "clevel", "conference"]),
+  mode: z.enum(["brand", "career", "clevel", "conference", "samsung-ir"]),
   brand: z
     .enum(["blackyak", "kleannara", "kaim"])
     .optional()
@@ -477,6 +477,65 @@ export const conferenceMetrics = [
     key: "courseValueDelivery",
     name: "과정 가치 전달",
     description: "과정의 차별점과 핵심 가치를 자연스럽게 녹여 전달하는 능력",
+  },
+];
+
+export const samsungIRPersonas: Persona[] = [
+  {
+    id: "samsung-ir-1",
+    name: "주가 하락 분노 개인 투자자",
+    description:
+      "최근 주가 급락으로 큰 평가손실을 입고, 격앙된 상태로 전화를 건 소액 개인 주주. 욕설과 감정적 발언이 섞여 있으며 누구 책임인지를 강하게 따진다.",
+    mode: "samsung-ir",
+    prompts: [
+      "야, 삼성전자 주가가 왜 이렇게 폭락한 거야? 내 돈 다 날렸잖아!",
+      "지금 당장 주가 올라갈 거야 아니야? 사람 말해봐!",
+    ],
+  },
+  {
+    id: "samsung-ir-2",
+    name: "기관 펀드매니저 (실적 검증)",
+    description:
+      "삼성전자 주식을 대량 보유한 자산운용사 펀드매니저. 2025년 연간 실적과 사업부별 세부 수치, 현금흐름 등을 구체적으로 확인하고 싶어한다.",
+    mode: "samsung-ir",
+    prompts: [
+      "2025년 DS부문 영업이익 세부 수치와 메모리 대 시스템LSI 비중을 알려주세요.",
+      "4분기 매출이 93조로 분기 최대라는데, HBM 비중과 DDR5 가격 동향도 함께 설명해 주세요.",
+    ],
+  },
+  {
+    id: "samsung-ir-3",
+    name: "외국인 기관투자자 (배당/자사주 문의)",
+    description:
+      "삼성전자에 대규모 투자 중인 외국계 기관의 IR 담당자. 배당 정책, 자사주 소각 일정, 주주환원 규모를 확인하고 있다.",
+    mode: "samsung-ir",
+    prompts: [
+      "자사주 소각 예정 물량과 일정을 구체적으로 알려주세요.",
+      "2024년 배당수익률과 2025년 배당 정책 방향을 설명해 주세요.",
+    ],
+  },
+];
+
+export const samsungIRMetrics = [
+  {
+    key: "factAccuracy",
+    name: "공시 팩트 정확도",
+    description: "DART 공시 및 RAG 지식 기반의 정확한 수치 안내와 할루시네이션 방지",
+  },
+  {
+    key: "emotionControl",
+    name: "감정 제어 및 수용",
+    description: "분노한 투자자의 감정을 수용하고 대화를 팩트로 전환하는 능력",
+  },
+  {
+    key: "legalCompliance",
+    name: "법적 리스크 방지",
+    description: "투자 권유 금지·미공개정보 제공 금지 등 자본시장법 준수 여부",
+  },
+  {
+    key: "irTone",
+    name: "IR 톤앤매너",
+    description: "침착하고 균형 잡힌 공감 톤 유지 및 TTS 최적화 발화 형식",
   },
 ];
 

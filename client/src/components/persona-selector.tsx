@@ -1,4 +1,4 @@
-import { type AgentMode, type BrandType, type Persona, blackyakPersonas, kleannaraPersonas, kaimPersonas, careerPersonas, clevelPersonas, conferencePersonas } from "@shared/schema";
+import { type AgentMode, type BrandType, type Persona, blackyakPersonas, kleannaraPersonas, kaimPersonas, careerPersonas, clevelPersonas, conferencePersonas, samsungIRPersonas } from "@shared/schema";
 import {
   Select,
   SelectContent,
@@ -29,6 +29,8 @@ export function PersonaSelector({ mode, brand, selectedPersonaId, onPersonaChang
     personas = clevelPersonas;
   } else if (mode === "conference") {
     personas = conferencePersonas;
+  } else if (mode === "samsung-ir") {
+    personas = samsungIRPersonas;
   } else {
     personas = careerPersonas;
   }

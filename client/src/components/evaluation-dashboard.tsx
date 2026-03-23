@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from "react";
-import { type AgentMode, type BrandType, type EvaluationResult, brandMetrics, kaimMetrics, careerMetrics, clevelMetrics, conferenceMetrics } from "@shared/schema";
+import { type AgentMode, type BrandType, type EvaluationResult, brandMetrics, kaimMetrics, careerMetrics, clevelMetrics, conferenceMetrics, samsungIRMetrics } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -29,6 +29,7 @@ const AGENT_OPTIONS = [
   { value: "brand-kaim", label: "대한내과학회 에이전트" },
   { value: "clevel", label: "정무감각 아틀라스 — 깨끗한나라" },
   { value: "conference", label: "컨퍼런스 아틀라스 — AI 리더십 과정" },
+  { value: "samsung-ir", label: "삼성 IR 아틀라스 — 투자자 응대 AI" },
 ];
 
 type DeployMethod = "manual" | "auto" | null;
@@ -90,7 +91,7 @@ export function EvaluationDashboard({
   const timerRefs = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   useEffect(() => {
-    if ((mode === "clevel" || mode === "conference") && chatMode === "auto" && !agentContext) {
+    if ((mode === "clevel" || mode === "conference" || mode === "samsung-ir") && chatMode === "auto" && !agentContext) {
       fetch(`/api/agent-context?mode=${mode}`)
         .then(r => r.json())
         .then(data => setAgentContext(data))
@@ -105,6 +106,8 @@ export function EvaluationDashboard({
     ? clevelMetrics
     : mode === "conference"
     ? conferenceMetrics
+    : mode === "samsung-ir"
+    ? samsungIRMetrics
     : careerMetrics;
   const modeLabel = mode === "brand"
     ? (brand === "kaim" ? "대한내과학회" : "브랜드 아틀라스")
@@ -112,6 +115,8 @@ export function EvaluationDashboard({
     ? "정무감각 아틀라스"
     : mode === "conference"
     ? "컨퍼런스 아틀라스"
+    : mode === "samsung-ir"
+    ? "삼성 IR 아틀라스"
     : "커리어 아틀라스";
 
   const getScoreColor = (score: number, max: number) => {
@@ -134,6 +139,8 @@ export function EvaluationDashboard({
     ? "clevel"
     : mode === "conference"
     ? "conference"
+    : mode === "samsung-ir"
+    ? "samsung-ir"
     : "career";
 
   const openDeployModal = useCallback(() => {
@@ -162,6 +169,7 @@ export function EvaluationDashboard({
     }
     if (mode === "clevel") return "정무감각 아틀라스 — 깨끗한나라";
     if (mode === "conference") return "컨퍼런스 아틀라스 — AI 리더십 과정";
+    if (mode === "samsung-ir") return "삼성 IR 아틀라스 — 투자자 응대 AI";
     return "커리어 아틀라스";
   }, [mode, brand]);
 
@@ -174,6 +182,7 @@ export function EvaluationDashboard({
     }
     if (mode === "clevel") return "깨끗한나라 C-Level";
     if (mode === "conference") return "AI 리더십 과정";
+    if (mode === "samsung-ir") return "삼성전자 IR";
     return "커리어 상담";
   }, [mode, brand, persona]);
 
@@ -720,7 +729,7 @@ export function EvaluationDashboard({
         phaseLabel={phaseLabel}
       />
 
-      {(isClevelScoreMode || mode === "conference") && agentContext && (
+      {(isClevelScoreMode || mode === "conference" || mode === "samsung-ir") && agentContext && (
         <PromptEditorModal
           open={editorOpen}
           onClose={() => setEditorOpen(false)}

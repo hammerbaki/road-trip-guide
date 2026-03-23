@@ -8,6 +8,7 @@ import { getBrandAtlasResponse, getBrandAgentContext } from "./agents/brand-agen
 import { getCareerAtlasResponse, getCareerAgentContext } from "./agents/career-agent";
 import { getCLevelAtlasResponse, getCLevelAgentContext, saveCLevelFile } from "./agents/clevel-agent";
 import { getConferenceAtlasResponse, getConferenceAgentContext, saveConferenceFile } from "./agents/conference-agent";
+import { getSamsungIRResponse, getSamsungIRAgentContext, saveSamsungIRFile } from "./agents/samsung-ir-agent";
 import { evaluateSession } from "./agents/evaluator";
 import { storage } from "./storage";
 import { synthesizeSpeech, synthesizeSpeechStream, getVoiceIdForRole } from "./tts/elevenlabs";
@@ -28,6 +29,10 @@ async function generateDynamicGreeting(mode: AgentMode, brand: BrandType): Promi
 
   if (mode === "conference") {
     return "안녕하세요. 환경재단과 매일경제가 주최하는 제1기 AI 리더십 과정 AI 비서입니다. 커리큘럼, 교수진, 중국 현장 워크숍 등 궁금하신 사항을 편하게 말씀해 주십시오. [CARD:card_main]";
+  }
+
+  if (mode === "samsung-ir") {
+    return "안녕하세요, 삼성전자 투자자관계 담당입니다. 주주님의 소중한 의견을 듣고, 궁금하신 사항에 대해 안내드리겠습니다. 어떤 사항이 궁금하신지 말씀해 주십시오.";
   }
 
   try {
@@ -129,6 +134,12 @@ export async function registerRoutes(
         });
       } else if (mode === "conference") {
         atlasMessage = await getConferenceAtlasResponse({
+          personaId: personaId || "manual",
+          message: clientMessage,
+          conversationHistory: updatedHistory,
+        });
+      } else if (mode === "samsung-ir") {
+        atlasMessage = await getSamsungIRResponse({
           personaId: personaId || "manual",
           message: clientMessage,
           conversationHistory: updatedHistory,
@@ -400,6 +411,9 @@ export async function registerRoutes(
       } else if (mode === "conference") {
         const ctx = getConferenceAgentContext();
         return res.json(ctx);
+      } else if (mode === "samsung-ir") {
+        const ctx = getSamsungIRAgentContext();
+        return res.json(ctx);
       } else {
         const ctx = getCareerAgentContext();
         return res.json(ctx);
@@ -413,8 +427,8 @@ export async function registerRoutes(
   app.put("/api/agent-context", (req, res) => {
     try {
       const { mode, type, content } = req.body;
-      if (mode !== "clevel" && mode !== "conference") {
-        return res.status(400).json({ message: "Only clevel and conference mode editing is supported" });
+      if (mode !== "clevel" && mode !== "conference" && mode !== "samsung-ir") {
+        return res.status(400).json({ message: "Only clevel, conference, and samsung-ir mode editing is supported" });
       }
       if (type !== "system_prompt" && type !== "rag_knowledge") {
         return res.status(400).json({ message: "Invalid type. Must be system_prompt or rag_knowledge" });
@@ -427,6 +441,8 @@ export async function registerRoutes(
       }
       if (mode === "conference") {
         saveConferenceFile(type, content);
+      } else if (mode === "samsung-ir") {
+        saveSamsungIRFile(type, content);
       } else {
         saveCLevelFile(type, content);
       }

@@ -530,12 +530,21 @@ export function ChatPanel({
       <div className={`flex items-center justify-between gap-1 sm:gap-2 px-2 sm:px-4 shrink-0 ${isClevelMode ? "h-auto min-h-[52px] sm:h-[60px] py-1.5 sm:py-0 exec-border-subtle border-b" : "h-auto min-h-[50px] sm:h-[57px] py-1.5 sm:py-0 border-b"}`}>
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 overflow-x-auto">
           {mode !== "conference" && (
-            <img
-              src={getLogo()}
-              alt={modeLabel}
-              className={`h-7 sm:h-10 w-auto shrink-0 object-contain ${mode === "samsung-ir" ? "invert dark:invert-0" : mode === "brand" && brand !== "kleannara" && brand !== "kaim" ? "dark:invert" : ""}`}
-              data-testid="img-mode-logo"
-            />
+            <>
+              <img
+                src={getLogo()}
+                alt={modeLabel}
+                className={`w-auto shrink-0 object-contain ${
+                  mode === "samsung-ir"
+                    ? "h-[22px] sm:h-[28px] invert dark:invert-0"
+                    : `h-7 sm:h-10 ${mode === "brand" && brand !== "kleannara" && brand !== "kaim" ? "dark:invert" : ""}`
+                }`}
+                data-testid="img-mode-logo"
+              />
+              {mode === "samsung-ir" && (
+                <div className="h-4 w-px bg-border/60 shrink-0 mx-0.5" />
+              )}
+            </>
           )}
           {!isConferenceMode && (
             <div className={`flex items-center gap-0.5 sm:gap-1 p-0.5 rounded-md shrink-0 ${isClevelMode ? "exec-switcher-bg" : "bg-muted"}`} data-testid="chat-mode-switcher">

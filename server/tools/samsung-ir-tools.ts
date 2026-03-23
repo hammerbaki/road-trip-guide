@@ -19,7 +19,8 @@ export async function getStockPrice(stockCode = "005930"): Promise<Record<string
 
     const current = cleanNum($(".no_today .blind").first().text());
     const change = cleanNum($(".no_exday .blind").eq(0).text());
-    const changeSign = $(".no_exday em").hasClass("nv01") ? "-" : "+";
+    const isDown = $(".no_exday em").hasClass("no_down") || $(".no_exday span.ico").hasClass("down");
+    const changeSign = isDown ? "-" : "+";
     const rate = cleanNum($(".no_exday .blind").eq(1).text());
     const volume = cleanNum($(".no_info .blind").eq(0).text());
     const open = cleanNum($(".no_info .blind").eq(1).text());
@@ -30,7 +31,7 @@ export async function getStockPrice(stockCode = "005930"): Promise<Record<string
       stock_code: stockCode,
       current_price: current || "조회 불가",
       change: changeSign + change,
-      change_rate: rate + "%",
+      change_rate: changeSign + rate + "%",
       volume,
       open,
       high,

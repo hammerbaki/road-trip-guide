@@ -412,7 +412,7 @@ export function ChatPanel({
       { label: "현재 주가", text: "삼성전자 현재 주가를 알려주세요" },
       { label: "배당 정보", text: "삼성전자 배당이 얼마인지 알려주세요" },
       { label: "최근 공시", text: "최근 주요 공시 내용을 알려주세요" },
-      { label: "IR 담당 연결", text: "IR 담당자와 통화하고 싶습니다" },
+      { label: "IR 연락처", text: "IR 담당자와 통화하고 싶습니다" },
     ];
 
     return (

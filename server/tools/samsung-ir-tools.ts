@@ -7,9 +7,104 @@ const NAVER_HEADERS = {
   "Referer": "https://finance.naver.com",
 };
 
+const KRX_BASE = "http://data-dbg.krx.co.kr/svc/apis";
+
 function cleanNum(s: string): string {
   return s.replace(/[,\s]/g, "").trim();
 }
+
+/**
+ * KST 기준 가장 최근 영업일(T-1)을 YYYYMMDD 문자열로 반환.
+ * 주말이면 가장 최근 금요일로 거슬러 올라감.
+ */
+function getLastBusinessDay(offsetDays = 1): string {
+  const now = new Date();
+  // UTC+9 로 변환
+  const kst = new Date(now.getTime() + 9 * 60 * 60 * 1000);
+  kst.setUTCDate(kst.getUTCDate() - offsetDays);
+  // 주말 건너뜀 (0=일요일, 6=토요일)
+  while (kst.getUTCDay() === 0 || kst.getUTCDay() === 6) {
+    kst.setUTCDate(kst.getUTCDate() - 1);
+  }
+  const y = kst.getUTCFullYear();
+  const m = String(kst.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(kst.getUTCDate()).padStart(2, "0");
+  return `${y}${m}${d}`;
+}
+
+/**
+ * KRX OpenAPI GET 요청. AUTH_KEY 헤더 자동 포함.
+ * KRX_API_KEY 미설정 시 Error 발생.
+ */
+async function krxGet(path: string, params: Record<string, string>): Promise<any> {
+  const krxKey = process.env.KRX_API_KEY;
+  if (!krxKey) throw new Error("KRX_API_KEY not set");
+  const url = `${KRX_BASE}/${path}`;
+  const { data } = await axios.get(url, {
+    headers: { AUTH_KEY: krxKey },
+    params,
+    timeout: 8000,
+  });
+  return data;
+}
+
+/**
+ * KRX 종목기본정보에서 시가총액 / 밸류에이션 조회.
+ * 응답이 비거나 종목을 찾지 못하면 null 반환 → Naver fallback.
+ */
+async function getMarketCapFromKRX(stockCode: string): Promise<Record<string, string> | null> {
+  try {
+    // 주말/공휴일 처리: 최근 영업일 최대 3일 전까지 시도
+    for (let offset = 1; offset <= 4; offset++) {
+      const basDd = getLastBusinessDay(offset);
+      const data = await krxGet("stk/stk_isu_base_info", { basDd });
+      const items: any[] = data?.OutBlock_1 ?? [];
+      if (items.length === 0) continue; // 공휴일 → 하루 더 거슬러 올라감
+
+      // ISU_SRT_CD 또는 소문자 isu_srt_cd 로 비교 (KRX API 필드명 방어적 처리)
+      const item = items.find(
+        (i: any) =>
+          (i.ISU_SRT_CD ?? i.isu_srt_cd ?? "") === stockCode
+      );
+      if (!item) return null; // 해당 종목 없음
+
+      const marketCapRaw: string =
+        item.MKTCAP ?? item.mktcap ?? item.Mktcap ?? "";
+      const perRaw: string = item.PER ?? item.per ?? "";
+      const pbrRaw: string = item.PBR ?? item.pbr ?? "";
+      const epsRaw: string = item.EPS ?? item.eps ?? "";
+      const bpsRaw: string = item.BPS ?? item.bps ?? "";
+      const divYdRaw: string = item.DIV_YD ?? item.divYd ?? item.div_yd ?? "";
+
+      // 시가총액 단위 변환 (원 → 억 원)
+      let marketCapDisp = "조회 불가";
+      if (marketCapRaw) {
+        const num = Number(cleanNum(marketCapRaw));
+        if (!isNaN(num) && num > 0) {
+          marketCapDisp = `${Math.round(num / 100000000).toLocaleString("ko-KR")}억 원`;
+        }
+      }
+
+      return {
+        stock_code: stockCode,
+        market_cap: marketCapDisp,
+        per: perRaw ? `${perRaw}배` : "조회 불가",
+        pbr: pbrRaw ? `${pbrRaw}배` : "조회 불가",
+        eps: epsRaw ? `${Number(cleanNum(epsRaw)).toLocaleString("ko-KR")}원` : "조회 불가",
+        bps: bpsRaw ? `${Number(cleanNum(bpsRaw)).toLocaleString("ko-KR")}원` : "조회 불가",
+        div_yield: divYdRaw ? `${divYdRaw}%` : "",
+        source: "KRX",
+        as_of: basDd,
+      };
+    }
+    return null;
+  } catch (e: unknown) {
+    console.warn("[KRX] getMarketCap failed:", e instanceof Error ? e.message : e);
+    return null;
+  }
+}
+
+// ─── 공개 함수 ─────────────────────────────────────────────────────────────
 
 export async function getStockPrice(stockCode = "005930"): Promise<Record<string, string>> {
   try {
@@ -49,6 +144,14 @@ export async function getStockPrice(stockCode = "005930"): Promise<Record<string
 }
 
 export async function getMarketCap(stockCode = "005930"): Promise<Record<string, string>> {
+  // 1순위: KRX Open API
+  const krxResult = await getMarketCapFromKRX(stockCode);
+  if (krxResult) {
+    console.log(`[Tool] get_market_cap (KRX): ${JSON.stringify(krxResult).substring(0, 140)}`);
+    return krxResult;
+  }
+
+  // 2순위: Naver Finance fallback
   try {
     const url = `https://finance.naver.com/item/main.naver?code=${stockCode}`;
     const { data } = await axios.get(url, { headers: NAVER_HEADERS, timeout: 10000 });
@@ -76,7 +179,7 @@ export async function getMarketCap(stockCode = "005930"): Promise<Record<string,
       as_of: new Date().toLocaleString("ko-KR", { timeZone: "Asia/Seoul" }),
     };
 
-    console.log(`[Tool] get_market_cap: ${JSON.stringify(result).substring(0, 120)}`);
+    console.log(`[Tool] get_market_cap (Naver): ${JSON.stringify(result).substring(0, 140)}`);
     return result;
   } catch (e: unknown) {
     console.error("[Tool] get_market_cap error:", e instanceof Error ? e.message : e);
@@ -100,13 +203,6 @@ export async function getForeignTrading(stockCode = "005930"): Promise<Record<st
     const holdingShares = cleanNum(lwidthRows["외국인보유주식수(B)"] || "");
     const limitShares = cleanNum(lwidthRows["외국인한도주식수(A)"] || "");
     const exhaustion = lwidthRows["외국인소진율(B/A)"] || "";
-
-    const frgnRatioCells: string[] = [];
-    $("th.th_cop_comp6").closest("table").find("tr").each((_: number, tr: cheerio.Element) => {
-      const th = $(tr).find("th").text().trim();
-      const td = $(tr).find("td").first().text().trim();
-      if (th.includes("외국인비율")) frgnRatioCells.push(td);
-    });
 
     const frgnNetBuySell: string[] = [];
     $("table.tb_type1").first().find("tr").each((_: number, tr: cheerio.Element) => {
@@ -257,13 +353,79 @@ export async function getDisclosureDetail(rcept_no: string): Promise<Record<stri
   };
 }
 
+/**
+ * KOSPI 종합지수를 KRX Open API에서 조회.
+ * date 미지정 시 가장 최근 영업일 기준.
+ */
+export async function getKospiIndex(date = ""): Promise<Record<string, string>> {
+  const krxKey = process.env.KRX_API_KEY;
+  if (!krxKey) {
+    return { error: "KRX_API_KEY가 설정되지 않았습니다. KOSPI 지수 조회가 불가합니다." };
+  }
+
+  try {
+    // 날짜 미지정 또는 비어있으면 최근 영업일 자동 설정. 공휴일 처리: 최대 4일 전까지 시도
+    const targetDates: string[] = [];
+    if (date && /^\d{8}$/.test(date)) {
+      targetDates.push(date);
+    } else {
+      for (let offset = 1; offset <= 4; offset++) {
+        targetDates.push(getLastBusinessDay(offset));
+      }
+    }
+
+    for (const basDd of targetDates) {
+      const data = await krxGet("idx/kospi_dd_trd", { basDd });
+      const items: any[] = data?.OutBlock_1 ?? [];
+      if (items.length === 0) continue; // 공휴일 → 다음 날짜 시도
+
+      // '코스피' 또는 'KOSPI' 라는 이름의 종합지수 행 찾기
+      const item = items.find(
+        (i: any) => {
+          const nm: string = (i.IDX_NM ?? i.idxNm ?? i.idx_nm ?? "").toString();
+          return nm === "코스피" || nm.toUpperCase() === "KOSPI";
+        }
+      );
+      if (!item) continue;
+
+      // 필드명 방어적 접근 (KRX API 버전마다 다를 수 있음)
+      const clsPrc: string =
+        item.CLSPRC_IDX ?? item.clsprcIdx ?? item.CLSPRC ?? item.clsprc ?? "";
+      const prevDiff: string =
+        item.CMPPREVDD_IDX ?? item.cmpprevddIdx ?? item.PRDY_VRSS ?? item.prdyVrss ?? "";
+      const flucRt: string =
+        item.FLUC_RT ?? item.flucRt ?? item.fluc_rt ?? "";
+
+      const result: Record<string, string> = {
+        index_name: "KOSPI",
+        index_value: clsPrc ? Number(cleanNum(clsPrc)).toLocaleString("ko-KR") : "조회 불가",
+        change: prevDiff || "조회 불가",
+        change_rate: flucRt ? `${flucRt}%` : "조회 불가",
+        source: "KRX",
+        as_of: basDd,
+      };
+
+      console.log(`[Tool] get_kospi_index (KRX): ${JSON.stringify(result)}`);
+      return result;
+    }
+
+    return { error: "KOSPI 지수 데이터를 가져오지 못했습니다. 잠시 후 다시 시도해 주세요." };
+  } catch (e: unknown) {
+    console.error("[Tool] get_kospi_index error:", e instanceof Error ? e.message : e);
+    return { error: "KOSPI 지수 조회가 일시적으로 어렵습니다. 잠시 후 다시 시도해 주세요." };
+  }
+}
+
+// ─── 디스패처 ───────────────────────────────────────────────────────────────
+
 export type ToolName =
   | "get_stock_price"
   | "get_market_cap"
   | "get_foreign_trading"
   | "get_stock_history"
   | "get_recent_disclosure"
-  | "get_disclosure_detail";
+  | "get_disclosure_detail"
+  | "get_kospi_index";
 
 export async function dispatchTool(
   name: ToolName,
@@ -288,6 +450,8 @@ export async function dispatchTool(
       );
     case "get_disclosure_detail":
       return getDisclosureDetail(args.rcept_no as string);
+    case "get_kospi_index":
+      return getKospiIndex((args.date as string) || "");
     default:
       return { error: `알 수 없는 함수: ${name}` };
   }

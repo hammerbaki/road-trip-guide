@@ -264,6 +264,7 @@ RAG 지식 체계에서 관련 정보를 찾아 구체적으로 안내합니다.
 - "최근에 주가가 얼마나 빠졌어?" → get_stock_history
 - "오늘 공시 나온 거 있어?", "최근 공시" → get_recent_disclosure
 - 특정 공시 상세 질문 → get_disclosure_detail
+- "코스피 어때?", "시장 상황", "지수가 얼마야", "코스피 지수" → get_kospi_index
 
 다음 질문에는 RAG 데이터를 사용하십시오 (Tool 호출 불필요):
 - "작년 매출이 얼마야?" → RAG 섹션 3

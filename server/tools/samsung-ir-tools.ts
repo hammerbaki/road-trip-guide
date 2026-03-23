@@ -85,32 +85,51 @@ export async function getMarketCap(stockCode = "005930"): Promise<Record<string,
 
 export async function getForeignTrading(stockCode = "005930"): Promise<Record<string, string>> {
   try {
-    const url = `https://finance.naver.com/item/frgn.naver?code=${stockCode}`;
+    const url = `https://finance.naver.com/item/main.naver?code=${stockCode}`;
     const { data } = await axios.get(url, { headers: NAVER_HEADERS, timeout: 10000 });
     const $ = cheerio.load(data);
 
-    const tableRows = $(".frgn_graph table tr");
-    const holdings: string[] = [];
-    tableRows.each((_: number, tr: cheerio.Element) => {
+    const lwidthRows: Record<string, string> = {};
+    $("table.lwidth tr").each((_: number, tr: cheerio.Element) => {
+      const th = $(tr).find("th").text().trim();
+      const td = $(tr).find("td").text().trim();
+      if (th && td) lwidthRows[th] = td;
+    });
+
+    const holdingShares = cleanNum(lwidthRows["외국인보유주식수(B)"] || "");
+    const limitShares = cleanNum(lwidthRows["외국인한도주식수(A)"] || "");
+    const exhaustion = lwidthRows["외국인소진율(B/A)"] || "";
+
+    const frgnRatioCells: string[] = [];
+    $("th.th_cop_comp6").closest("table").find("tr").each((_: number, tr: cheerio.Element) => {
+      const th = $(tr).find("th").text().trim();
+      const td = $(tr).find("td").first().text().trim();
+      if (th.includes("외국인비율")) frgnRatioCells.push(td);
+    });
+
+    const frgnNetBuySell: string[] = [];
+    $("table.tb_type1").first().find("tr").each((_: number, tr: cheerio.Element) => {
       const cells = $(tr).find("td");
-      if (cells.length >= 2) {
-        holdings.push($(cells[0]).text().trim() + ": " + $(cells[1]).text().trim());
+      const label = $(cells[0]).text().trim();
+      if (label.includes("외국계")) {
+        const buy = cleanNum($(cells[1]).text());
+        const sell = cleanNum($(cells[2]).text());
+        const net = cleanNum($(cells[3]).text());
+        frgnNetBuySell.push(`매수:${buy} 매도:${sell} 순매수:${net}`);
       }
     });
 
-    const mainTable = $(".section_sub table tbody tr").first();
-    const cells = mainTable.find("td");
-
     const result: Record<string, string> = {
       stock_code: stockCode,
-      holdings_shares: cleanNum($(cells[0]).text()) || "조회 불가",
-      holdings_ratio: $(cells[1]).text().trim() || "조회 불가",
-      net_buy_today: cleanNum($(cells[2]).text()) || "조회 불가",
+      holdings_shares: holdingShares || "조회 불가",
+      limit_shares: limitShares || "조회 불가",
+      exhaustion_rate: exhaustion || "조회 불가",
+      net_trade_today: frgnNetBuySell[0] || "조회 불가",
       source: "Naver Finance",
       as_of: new Date().toLocaleString("ko-KR", { timeZone: "Asia/Seoul" }),
     };
 
-    console.log(`[Tool] get_foreign_trading: ${JSON.stringify(result).substring(0, 120)}`);
+    console.log(`[Tool] get_foreign_trading: ${JSON.stringify(result).substring(0, 160)}`);
     return result;
   } catch (e: unknown) {
     console.error("[Tool] get_foreign_trading error:", e instanceof Error ? e.message : e);

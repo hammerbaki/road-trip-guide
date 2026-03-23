@@ -82,18 +82,15 @@ export async function getSamsungIRResponse(ctx: SamsungIRChatContext): Promise<s
   const systemPrompt = getSystemPrompt();
   const knowledge = getKnowledge();
 
-  const recentHistory = ctx.conversationHistory.slice(-12);
+  const recentHistory = ctx.conversationHistory.slice(-20);
+
+  const combinedSystem = knowledge
+    ? `${systemPrompt}\n\n---\n\n# RAG 지식체계\n\n${knowledge}`
+    : systemPrompt;
 
   const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
-    { role: "system", content: systemPrompt },
+    { role: "system", content: combinedSystem },
   ];
-
-  if (knowledge) {
-    messages.push({
-      role: "system",
-      content: `[RAG 지식체계 — 삼성전자 IR AI 지식 사전]\n\n${knowledge}`,
-    });
-  }
 
   for (const turn of recentHistory) {
     if (turn.role === "client") {
@@ -105,20 +102,23 @@ export async function getSamsungIRResponse(ctx: SamsungIRChatContext): Promise<s
 
   messages.push({ role: "user", content: ctx.message });
 
-  const roleSequence = messages.map((m) => m.role[0]).join(",");
   const payloadSize = messages.reduce((acc, m) => acc + (typeof m.content === "string" ? m.content.length : 0), 0);
   console.log(
-    `[SamsungIR] PRE-FLIGHT: model=gpt-4o-mini, messages=${messages.length}, payload=${payloadSize} chars, roles=[${roleSequence}], history=${ctx.conversationHistory.length}→${recentHistory.length}, KB=${knowledge ? "loaded" : "none"}`
+    `[SamsungIR] PRE-FLIGHT: model=o4-mini, messages=${messages.length}, payload=${payloadSize} chars, history=${ctx.conversationHistory.length}→${recentHistory.length}, KB=${knowledge ? "loaded" : "none"}`
   );
 
   const response = await openai.chat.completions.create({
-    model: "gpt-4o-mini",
+    model: "o4-mini",
     messages,
-    temperature: 0,
-    max_tokens: 800,
+    max_completion_tokens: 4096,
   });
 
-  const reply = response.choices[0]?.message?.content || "";
+  const choice = response.choices[0];
+  console.log(`[SamsungIR] finish_reason=${choice?.finish_reason}, content_length=${choice?.message?.content?.length ?? "null"}`);
+  const reply = choice?.message?.content || "";
+  if (!reply) {
+    console.log(`[SamsungIR] WARNING: empty content. Full choice: ${JSON.stringify(choice)}`);
+  }
   console.log(`[SamsungIR] Response: ${reply.substring(0, 100)}`);
   return reply;
 }

@@ -13,7 +13,7 @@ import brandLogo from "@assets/blackyak_trimmed.png";
 import kleannaraLogo from "@assets/kleannara_logo_trimmed.png";
 import kaimLogo from "@assets/image_1771836807892.png";
 import careerLogo from "@assets/image_1771809784332.png";
-import samsungIRLogo from "@assets/image_1774253717690.png";
+import samsungIRLogo from "../assets/samsung-logo.svg";
 
 export type VoiceMode = "text" | "voice";
 

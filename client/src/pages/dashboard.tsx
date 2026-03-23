@@ -41,10 +41,10 @@ function parseCardTag(text: string): { cleaned: string; cardId: string | null; s
   return { cleaned, cardId, suggestChips };
 }
 export default function Dashboard() {
-  const [mode, setMode] = useState<AgentMode>("conference");
+  const [mode, setMode] = useState<AgentMode>("samsung-ir");
   const [brand, setBrand] = useState<BrandType>("blackyak");
   const [chatMode, setChatMode] = useState<ChatMode>("manual");
-  const [personaId, setPersonaId] = useState<string | null>("conference-1");
+  const [personaId, setPersonaId] = useState<string | null>("samsung-ir-1");
   const [messages, setMessages] = useState<SimMessage[]>([]);
   const [evaluation, setEvaluation] = useState<EvaluationResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);

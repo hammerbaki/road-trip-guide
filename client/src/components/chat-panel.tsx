@@ -30,6 +30,7 @@ export interface SimMessage {
   audioLoading?: boolean;
   audioReady?: boolean;
   suggestChips?: SuggestChipData[];
+  functionCalling?: boolean;
 }
 
 function BouncingDots({ label }: { label: string }) {
@@ -543,11 +544,18 @@ export function ChatPanel({
                   )}
                 </div>
                 <div className="max-w-[85%] sm:max-w-[80%]">
-                  <span className={`text-xs font-bold uppercase tracking-wider mb-1 block ${
-                    msg.role === "client" ? "text-destructive/70" : "text-[#749a2b] opacity-70 text-right"
-                  }`}>
-                    {msg.role === "client" ? getClientLabel() : (isConferenceMode ? "AI 비서" : "아틀라스")}
-                  </span>
+                  <div className={`flex items-center gap-1.5 mb-1 ${msg.role === "client" ? "" : "flex-row-reverse"}`}>
+                    <span className={`text-xs font-bold uppercase tracking-wider ${
+                      msg.role === "client" ? "text-destructive/70" : "text-[#749a2b] opacity-70"
+                    }`}>
+                      {msg.role === "client" ? getClientLabel() : (isConferenceMode ? "AI 비서" : "아틀라스")}
+                    </span>
+                    {msg.role === "atlas" && msg.functionCalling && (
+                      <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#1428A0]/10 text-[#1428A0] dark:bg-[#1428A0]/20 dark:text-blue-300 border border-[#1428A0]/20 shrink-0" data-testid="badge-realtime">
+                        실시간
+                      </span>
+                    )}
+                  </div>
                   {renderMessageContent(msg)}
                 </div>
               </div>

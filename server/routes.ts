@@ -119,6 +119,8 @@ export async function registerRoutes(
       ];
 
       let atlasMessage: string;
+      let functionCalling = false;
+
       if (mode === "brand") {
         atlasMessage = await getBrandAtlasResponse({
           brand: effectiveBrand,
@@ -139,11 +141,13 @@ export async function registerRoutes(
           conversationHistory: updatedHistory,
         });
       } else if (mode === "samsung-ir") {
-        atlasMessage = await getSamsungIRResponse({
+        const irResult = await getSamsungIRResponse({
           personaId: personaId || "manual",
           message: clientMessage,
           conversationHistory: updatedHistory,
         });
+        atlasMessage = irResult.reply;
+        functionCalling = irResult.usedFunctionCalling;
       } else {
         atlasMessage = await getCareerAtlasResponse({
           personaId: personaId || "manual",
@@ -152,11 +156,12 @@ export async function registerRoutes(
         });
       }
 
-      console.log("[ChatTurn] Atlas message generated:", atlasMessage.substring(0, 80));
+      console.log("[ChatTurn] Atlas message generated:", atlasMessage.substring(0, 80), functionCalling ? "[FUNCTION_CALLING]" : "");
 
       return res.json({
         client_message: clientMessage,
         atlas_message: atlasMessage,
+        function_calling: functionCalling,
       });
     } catch (error: any) {
       console.error("[ChatTurn] Error:", error.message || error);

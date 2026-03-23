@@ -742,15 +742,23 @@ export default function Dashboard() {
     setIsLoading(true);
 
     try {
-      const res = await apiRequest("POST", "/api/chat/turn", {
-        mode,
-        brand: mode === "brand" ? brand : "blackyak",
-        conversationHistory: withClient.map((m) => ({
-          role: m.role,
-          content: m.content,
-        })),
-        user_message: text,
-      });
+      const timeoutMs = mode === "samsung-ir" ? 30000 : 15000;
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+      let res: Response;
+      try {
+        res = await apiRequest("POST", "/api/chat/turn", {
+          mode,
+          brand: mode === "brand" ? brand : "blackyak",
+          conversationHistory: withClient.map((m) => ({
+            role: m.role,
+            content: m.content,
+          })),
+          user_message: text,
+        });
+      } finally {
+        clearTimeout(timeoutId);
+      }
 
       const data = await res.json();
       if (!data.atlas_message) {
@@ -763,6 +771,7 @@ export default function Dashboard() {
         content: data.atlas_message,
         timestamp: now + 1,
         fadeIn: true,
+        functionCalling: data.function_calling === true,
       };
       const allMsgs = [...withClient, atlasMsg];
       setMessages(allMsgs);

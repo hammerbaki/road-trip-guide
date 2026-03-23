@@ -536,7 +536,7 @@ export function ChatPanel({
                 alt={modeLabel}
                 className={`w-auto shrink-0 object-contain ${
                   mode === "samsung-ir"
-                    ? "h-[22px] sm:h-[28px] invert dark:invert-0"
+                    ? "h-[22px] sm:h-[28px] dark:invert"
                     : `h-7 sm:h-10 ${mode === "brand" && brand !== "kleannara" && brand !== "kaim" ? "dark:invert" : ""}`
                 }`}
                 data-testid="img-mode-logo"

@@ -13,7 +13,7 @@ import brandLogo from "@assets/blackyak_trimmed.png";
 import kleannaraLogo from "@assets/kleannara_logo_trimmed.png";
 import kaimLogo from "@assets/image_1771836807892.png";
 import careerLogo from "@assets/image_1771809784332.png";
-import samsungIRLogo from "@assets/image_1774249103513.png";
+import samsungIRLogo from "@assets/image_1774253597334.png";
 
 export type VoiceMode = "text" | "voice";
 
@@ -536,7 +536,7 @@ export function ChatPanel({
                 alt={modeLabel}
                 className={`w-auto shrink-0 object-contain ${
                   mode === "samsung-ir"
-                    ? "h-[22px] sm:h-[28px] dark:invert"
+                    ? "h-[26px] sm:h-[34px] dark:invert"
                     : `h-7 sm:h-10 ${mode === "brand" && brand !== "kleannara" && brand !== "kaim" ? "dark:invert" : ""}`
                 }`}
                 data-testid="img-mode-logo"

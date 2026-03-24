@@ -630,8 +630,8 @@ export function ChatPanel({
       <div ref={messagesContainerRef} className="flex-1 overflow-y-auto p-2 sm:p-4">
         {messages.length === 0 && !isLoading && !isTyping ? (
           <div className="flex flex-col items-center justify-center h-full min-h-[200px] sm:min-h-[300px] text-center gap-3">
-            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-muted flex items-center justify-center">
-              <Bot className={`w-6 h-6 sm:w-7 sm:h-7 ${modeColor}`} />
+            <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center ${isSamsungIR ? "bg-[#1428A0]/10" : "bg-muted"}`}>
+              <Bot className={`w-6 h-6 sm:w-7 sm:h-7 ${isSamsungIR ? "text-[#1428A0]" : modeColor}`} />
             </div>
             <div>
               <h3 className="font-medium text-xs sm:text-sm">{emptyState.title}</h3>

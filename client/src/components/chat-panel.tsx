@@ -430,7 +430,6 @@ export function ChatPanel({
                     key={q.label}
                     onClick={() => {
                       onSendManualMessage(q.text);
-                      setQuickButtonsExpanded(false);
                     }}
                     disabled={isLoading || isTyping}
                     className="px-2.5 py-1 rounded-full text-[11px] font-medium border border-[#1428A0]/30 text-[#1428A0] dark:text-[#3B5BDB] dark:border-[#3B5BDB]/30 bg-[#1428A0]/5 dark:bg-[#3B5BDB]/10 hover:bg-[#1428A0]/10 dark:hover:bg-[#3B5BDB]/20 transition-colors disabled:opacity-40"

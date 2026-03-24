@@ -9,8 +9,8 @@ const ANALYST_VOICE_ID = "Xb7hH8MSUJpSbSDYk0k2";
 const CONFERENCE_ATLAS_VOICE_ID = "ZJCNdZEjYwkOElxugmW2";
 const CONFERENCE_CLIENT_VOICE_ID = "XB0fDUnXU5powFXDhCwa";
 const SAMSUNG_IR_VOICE_ID = "XB0fDUnXU5powFXDhCwa";
-// 깨끗한나라: Jini (따뜻하고 지적인 한국어 여성, 전문적) / Han (자연스러운 한국어 여성, 대화형)
-const KLEANNARA_ATLAS_VOICE_ID = "0oqpliV6dVSr9XomngOW";
+// 깨끗한나라: Hyuck (남성, relaxed) / Han (여성, 대화형 — 신경질적 고객)
+const KLEANNARA_ATLAS_VOICE_ID = "ZJCNdZEjYwkOElxugmW2";
 const KLEANNARA_CLIENT_VOICE_ID = "8jHHF8rMqMlg8if2mOUe";
 const MODEL_ID = "eleven_multilingual_v2";
 

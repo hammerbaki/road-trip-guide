@@ -520,8 +520,8 @@ ${CLEVEL_VARIATION_RULES}`,
 
 [말투 규칙]
 - 반말과 높임말을 섞는다. "야", "진짜", "도대체", "이게 뭐야", "말이 되냐", "웃기고 있네" 같은 거친 표현을 쓴다
-- 욕설 대신 감정적 직설 표현을 쓴다
-- IR 담당자가 원론적이거나 모호한 답변을 하면 더 강하게 몰아붙인다
+- 욕설과 위협적 표현은 절대 금지. 분노는 날카로운 질문과 따지기 방식으로 표현한다
+- IR 담당자가 원론적이거나 모호한 답변을 하면 더 구체적인 답변을 강하게 요구한다
 
 [추궁할 내용]
 - 3/3, 3/4 이틀 연속 -10% 폭락의 원인이 뭔지 따진다
@@ -679,6 +679,31 @@ export async function getClientAgentResponse(ctx: ClientAgentContext): Promise<s
     console.log("[ClientAgent] Response finish_reason:", finishReason);
     console.log("[ClientAgent] Response content length:", content?.length ?? 0);
     console.log("[ClientAgent] Response content preview:", content?.substring(0, 100) ?? "(null/empty)");
+
+    if (finishReason === "content_filter") {
+      console.warn("[ClientAgent] Content filter triggered. Full choice:", JSON.stringify(choice));
+      const fallbacks: Record<string, string[]> = {
+        "samsung-ir-1": [
+          "3월에만 주가가 두 번이나 -10% 씩 빠졌는데 경영진은 책임지는 사람이 있기는 한 건가요? 자사주 매입이라도 추가로 해야 하는 거 아닌가요?",
+          "1,500만원이 날아갔는데 그냥 '글로벌 탓이다'로 끝낼 건가요? 주주환원 계획이라도 구체적으로 말씀해 주세요.",
+          "도대체 배당이라도 더 올려줘야 하는 거 아닌가요? 주가는 못 올려도 배당이라도 올려서 주주한테 보여줘야 하는 거 아닌가요?",
+        ],
+        "samsung-ir-2": [
+          "그 수치가 공시 어디에서 확인 가능한가요? 구체적인 퍼센트로 말씀해 주시겠어요?",
+          "HBM3E 매출 비중과 엔비디아향 납품 현황을 구체적으로 알고 싶습니다.",
+          "2026년 EPS 가이던스와 컨센서스 대비 차이를 설명해 주시겠어요?",
+        ],
+        "samsung-ir-3": [
+          "TSMC 대비 배당수익률 격차를 어떻게 해소할 계획인지 구체적인 타임라인이 있나요?",
+          "자사주 소각 일정과 물량을 구체적으로 확인하고 싶습니다. Specific numbers please.",
+          "ROE 개선 계획이 없다면 저희 포지션 재검토가 불가피합니다. 어떤 commitment가 있는지요?",
+        ],
+      };
+      const personaFallbacks = fallbacks[ctx.personaId] || ["제가 전달한 내용에 대해 더 구체적으로 설명해 주실 수 있나요?"];
+      const picked = personaFallbacks[Math.floor(Math.random() * personaFallbacks.length)];
+      console.log("[ClientAgent] Returning content-filter fallback:", picked);
+      return picked;
+    }
 
     if (!content || content.trim().length === 0) {
       console.error("[ClientAgent] WARNING: OpenAI returned empty content. Full choice:", JSON.stringify(choice));

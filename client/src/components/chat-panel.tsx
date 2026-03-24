@@ -272,7 +272,7 @@ export function ChatPanel({
   const renderMessageContent = (msg: SimMessage) => {
     const isConference = mode === "conference";
     const bubbleClass = `rounded-md px-3 py-2 text-sm leading-relaxed ${
-      msg.role === "client" ? "bg-muted" : isConference ? "bg-[#2E9E5A] text-white" : "bg-[#749a2b] text-white"
+      msg.role === "client" ? "bg-muted" : isConference ? "bg-[#2E9E5A] text-white" : isSamsungIR ? "bg-[#1428A0] text-white" : "bg-[#749a2b] text-white"
     }`;
 
     const rawContent = isConference ? stripCardTags(msg.content) : msg.content;
@@ -650,18 +650,18 @@ export function ChatPanel({
               >
                 <div className={`
                   w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shrink-0
-                  ${msg.role === "client" ? "bg-destructive/10" : "bg-[#749a2b]/10"}
+                  ${msg.role === "client" ? "bg-destructive/10" : isSamsungIR ? "bg-[#1428A0]/10" : "bg-[#749a2b]/10"}
                 `}>
                   {msg.role === "client" ? (
                     <User className="w-3 h-3 sm:w-4 sm:h-4 text-destructive" />
                   ) : (
-                    <Bot className="w-3 h-3 sm:w-4 sm:h-4 text-[#749a2b]" />
+                    <Bot className={`w-3 h-3 sm:w-4 sm:h-4 ${isSamsungIR ? "text-[#1428A0]" : "text-[#749a2b]"}`} />
                   )}
                 </div>
                 <div className="max-w-[85%] sm:max-w-[80%]">
                   <div className={`flex items-center gap-1.5 mb-1 ${msg.role === "client" ? "" : "flex-row-reverse"}`}>
                     <span className={`text-xs font-bold uppercase tracking-wider ${
-                      msg.role === "client" ? "text-destructive/70" : "text-[#749a2b] opacity-70"
+                      msg.role === "client" ? "text-destructive/70" : isSamsungIR ? "text-[#1428A0] opacity-70" : "text-[#749a2b] opacity-70"
                     }`}>
                       {msg.role === "client" ? getClientLabel() : (isConferenceMode ? "AI 비서" : "아틀라스")}
                     </span>

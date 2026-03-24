@@ -627,7 +627,12 @@ export function ChatPanel({
                 <span className="font-medium text-foreground">{stockSummary.exhaustion_rate}</span>
               </div>
             )}
-            <span className="text-muted-foreground/60 shrink-0 ml-auto">{stockSummary.as_of?.replace(/^[\d.\s]+/, "").trim() ?? ""} 기준</span>
+            <span className="text-muted-foreground/60 shrink-0 ml-auto">
+              {stockSummary.market_status && stockSummary.market_status !== "장중"
+                ? stockSummary.market_status
+                : stockSummary.as_of?.replace(/^[\d.\s]+/, "").trim() ?? ""}
+              {stockSummary.market_status === "장중" ? " 기준" : ""}
+            </span>
           </div>
         );
       })()}

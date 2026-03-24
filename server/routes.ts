@@ -496,6 +496,8 @@ export async function registerRoutes(
         market_cap: cleanWs(cap.market_cap),
         exhaustion_rate: foreign.exhaustion_rate && foreign.exhaustion_rate !== "조회 불가" ? foreign.exhaustion_rate : "",
         as_of: price.as_of,
+        as_of_spoken: price.as_of_spoken ?? "",
+        market_status: price.market_status ?? "",
       };
       stockSummaryCache = { data, timestamp: Date.now() };
       return res.json(data);

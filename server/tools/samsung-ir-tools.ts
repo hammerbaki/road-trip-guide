@@ -9,6 +9,30 @@ const NAVER_HEADERS = {
 
 const KRX_BASE = "http://data-dbg.krx.co.kr/svc/apis";
 
+let stockPriceCache: { data: Record<string, string>; timestamp: number } | null = null;
+const STOCK_PRICE_CACHE_MS = 2 * 60 * 1000;
+
+function formatTimeForTTS(): string {
+  const now = new Date();
+  const kst = new Date(now.getTime() + 9 * 60 * 60 * 1000);
+  const hours = kst.getUTCHours();
+  const minutes = kst.getUTCMinutes();
+  const ampm = hours < 12 ? "오전" : "오후";
+  const h12 = hours % 12 || 12;
+  return `${ampm} ${h12}시 ${minutes < 10 ? "0" : ""}${minutes}분`;
+}
+
+function getMarketStatus(): string {
+  const now = new Date();
+  const kst = new Date(now.getTime() + 9 * 60 * 60 * 1000);
+  const day = kst.getUTCDay();
+  const totalMinutes = kst.getUTCHours() * 60 + kst.getUTCMinutes();
+  if (day === 0 || day === 6) return "주말 (전주 종가 기준)";
+  if (totalMinutes < 9 * 60) return "개장 전 (전일 종가 기준)";
+  if (totalMinutes >= 15 * 60 + 30) return "장 마감 (15:30 기준)";
+  return "장중";
+}
+
 function cleanNum(s: string): string {
   return s.replace(/[,\s]/g, "").trim();
 }
@@ -113,6 +137,11 @@ async function getMarketCapFromKRX(stockCode: string): Promise<Record<string, st
 // ─── 공개 함수 ─────────────────────────────────────────────────────────────
 
 export async function getStockPrice(stockCode = "005930"): Promise<Record<string, string>> {
+  if (stockCode === "005930" && stockPriceCache && Date.now() - stockPriceCache.timestamp < STOCK_PRICE_CACHE_MS) {
+    const ageSeconds = Math.floor((Date.now() - stockPriceCache.timestamp) / 1000);
+    console.log(`[Tool] get_stock_price: cache hit (age: ${ageSeconds}s)`);
+    return stockPriceCache.data;
+  }
   try {
     const url = `https://finance.naver.com/item/main.naver?code=${stockCode}`;
     const { data } = await axios.get(url, { headers: NAVER_HEADERS, timeout: 10000 });
@@ -139,9 +168,14 @@ export async function getStockPrice(stockCode = "005930"): Promise<Record<string
       low,
       source: "Naver Finance",
       as_of: new Date().toLocaleString("ko-KR", { timeZone: "Asia/Seoul" }),
+      as_of_spoken: formatTimeForTTS(),
+      market_status: getMarketStatus(),
     };
 
-    console.log(`[Tool] get_stock_price: ${JSON.stringify(result).substring(0, 120)}`);
+    if (stockCode === "005930") {
+      stockPriceCache = { data: result, timestamp: Date.now() };
+    }
+    console.log(`[Tool] get_stock_price: fetched fresh (${result.as_of_spoken}, ${result.market_status})`);
     return result;
   } catch (e: unknown) {
     console.error("[Tool] get_stock_price error:", e instanceof Error ? e.message : e);

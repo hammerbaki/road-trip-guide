@@ -2,41 +2,90 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import multer from "multer";
 import OpenAI from "openai";
-import { chatTurnSchema, evaluateSessionSchema, createSessionSchema, updateMessagesSchema, evaluationResultSchema, type AgentMode, type BrandType } from "../shared/schema";
+import {
+  chatTurnSchema,
+  evaluateSessionSchema,
+  createSessionSchema,
+  updateMessagesSchema,
+  evaluationResultSchema,
+  type AgentMode,
+  type BrandType,
+} from "../shared/schema";
 import { getClientAgentResponse } from "./agents/client-agent";
-import { getBrandAtlasResponse, getBrandAgentContext } from "./agents/brand-agent";
-import { getCareerAtlasResponse, getCareerAgentContext } from "./agents/career-agent";
-import { getCLevelAtlasResponse, getCLevelAgentContext, saveCLevelFile } from "./agents/clevel-agent";
-import { getConferenceAtlasResponse, getConferenceAgentContext, saveConferenceFile } from "./agents/conference-agent";
-import { getSamsungIRResponse, getSamsungIRAgentContext, saveSamsungIRFile } from "./agents/samsung-ir-agent";
-import { getStockPrice, getMarketCap, getForeignTrading } from "./tools/samsung-ir-tools";
+import {
+  getBrandAtlasResponse,
+  getBrandAgentContext,
+} from "./agents/brand-agent";
+import {
+  getCareerAtlasResponse,
+  getCareerAgentContext,
+} from "./agents/career-agent";
+import {
+  getCLevelAtlasResponse,
+  getCLevelAgentContext,
+  saveCLevelFile,
+} from "./agents/clevel-agent";
+import {
+  getConferenceAtlasResponse,
+  getConferenceAgentContext,
+  saveConferenceFile,
+} from "./agents/conference-agent";
+import {
+  getSamsungIRResponse,
+  getSamsungIRAgentContext,
+  saveSamsungIRFile,
+} from "./agents/samsung-ir-agent";
+import {
+  getStockPrice,
+  getMarketCap,
+  getForeignTrading,
+} from "./tools/samsung-ir-tools";
 import { evaluateSession } from "./agents/evaluator";
 import { storage } from "./storage";
-import { synthesizeSpeech, synthesizeSpeechStream, getVoiceIdForRole } from "./tts/elevenlabs";
+import {
+  synthesizeSpeech,
+  synthesizeSpeechStream,
+  getVoiceIdForRole,
+} from "./tts/elevenlabs";
 import { getLatestLessons } from "./memory/lessons-store";
 
-const sttUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 25 * 1024 * 1024 } });
+const sttUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 25 * 1024 * 1024 },
+});
 
-let stockSummaryCache: { data: Record<string, string>; timestamp: number } | null = null;
+let stockSummaryCache: {
+  data: Record<string, string>;
+  timestamp: number;
+} | null = null;
 const STOCK_SUMMARY_CACHE_MS = 5 * 60 * 1000;
 const sttOpenai = new OpenAI({
   apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
   baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
 });
 const ALLOWED_STT_MIMES = new Set([
-  "audio/webm", "audio/mp4", "audio/mpeg", "audio/wav",
-  "audio/ogg", "audio/x-wav", "application/octet-stream",
+  "audio/webm",
+  "audio/mp4",
+  "audio/mpeg",
+  "audio/wav",
+  "audio/ogg",
+  "audio/x-wav",
+  "application/octet-stream",
 ]);
 
-async function generateDynamicGreeting(mode: AgentMode, brand: BrandType): Promise<string> {
-  const greetingInstruction = "첫 인사를 건네세요. 자신의 역할을 간단히 소개하고, 상대방이 어떤 도움을 받을 수 있는지 자연스럽게 안내해 주세요.";
+async function generateDynamicGreeting(
+  mode: AgentMode,
+  brand: BrandType,
+): Promise<string> {
+  const greetingInstruction =
+    "첫 인사를 건네세요. 자신의 역할을 간단히 소개하고, 상대방이 어떤 도움을 받을 수 있는지 자연스럽게 안내해 주세요.";
 
   if (mode === "conference") {
     return "안녕하세요. 환경재단과 매일경제가 주최하는 제1기 AI 리더십 과정 AI 비서입니다. 커리큘럼, 교수진, 중국 현장 워크숍 등 궁금하신 사항을 편하게 말씀해 주십시오. [CARD:card_main]";
   }
 
   if (mode === "samsung-ir") {
-    return "안녕하세요, 삼성전자 투자자관계 담당입니다. 주주님의 소중한 의견을 듣고, 궁금하신 사항에 대해 안내드리겠습니다. 어떤 사항이 궁금하신지 말씀해 주십시오.";
+    return "안녕하세요, 삼성전자 투자자관계 담당 아틀라스입니다. 궁금하신 사항을 말씀해 주시면 안내드리겠습니다.";
   }
 
   try {
@@ -61,13 +110,16 @@ async function generateDynamicGreeting(mode: AgentMode, brand: BrandType): Promi
       });
     }
   } catch (error: any) {
-    console.warn("[Greeting] Dynamic greeting failed, using fallback:", error.message);
+    console.warn(
+      "[Greeting] Dynamic greeting failed, using fallback:",
+      error.message,
+    );
     if (mode === "brand") {
       return brand === "kaim"
         ? "안녕하세요. AI 건강 상담 도우미입니다. 궁금하신 점이 있으시면 편하게 말씀해 주세요."
         : brand === "kleannara"
-        ? "안녕하세요! 깨끗한나라 AI 상담사입니다. 어떤 점을 도와드릴까요?"
-        : "안녕하세요! 블랙야크 AI 브랜드 매니저입니다. 오늘 어떤 제품을 찾아오셨나요?";
+          ? "안녕하세요! 깨끗한나라 AI 상담사입니다. 어떤 점을 도와드릴까요?"
+          : "안녕하세요! 블랙야크 AI 브랜드 매니저입니다. 오늘 어떤 제품을 찾아오셨나요?";
     }
     if (mode === "clevel") {
       return "안녕하세요. AI 전략 참모입니다. 어떤 사안에 대해 보고드릴까요?";
@@ -78,24 +130,44 @@ async function generateDynamicGreeting(mode: AgentMode, brand: BrandType): Promi
 
 export async function registerRoutes(
   httpServer: Server,
-  app: Express
+  app: Express,
 ): Promise<Server> {
-
   app.post("/api/chat/turn", async (req, res) => {
     try {
       const parsed = chatTurnSchema.safeParse(req.body);
       if (!parsed.success) {
-        return res.status(400).json({ message: "Invalid request body", errors: parsed.error.errors });
+        return res
+          .status(400)
+          .json({
+            message: "Invalid request body",
+            errors: parsed.error.errors,
+          });
       }
 
-      const { mode, brand, personaId, conversationHistory, user_message } = parsed.data;
+      const { mode, brand, personaId, conversationHistory, user_message } =
+        parsed.data;
       const effectiveBrand = brand || "blackyak";
 
-      console.log("[ChatTurn] Starting turn - mode:", mode, "brand:", effectiveBrand, "persona:", personaId, "history:", conversationHistory.length, "messages", "user_message:", user_message ? "present" : "none");
+      console.log(
+        "[ChatTurn] Starting turn - mode:",
+        mode,
+        "brand:",
+        effectiveBrand,
+        "persona:",
+        personaId,
+        "history:",
+        conversationHistory.length,
+        "messages",
+        "user_message:",
+        user_message ? "present" : "none",
+      );
 
       if (conversationHistory.length === 0) {
         const greeting = await generateDynamicGreeting(mode, effectiveBrand);
-        console.log("[ChatTurn] First turn - returning dynamic greeting:", greeting.substring(0, 80));
+        console.log(
+          "[ChatTurn] First turn - returning dynamic greeting:",
+          greeting.substring(0, 80),
+        );
         return res.json({
           client_message: null,
           atlas_message: greeting,
@@ -105,7 +177,10 @@ export async function registerRoutes(
       let clientMessage: string;
 
       if (user_message) {
-        console.log("[ChatTurn] Manual mode - using user_message as client message:", user_message.substring(0, 80));
+        console.log(
+          "[ChatTurn] Manual mode - using user_message as client message:",
+          user_message.substring(0, 80),
+        );
         clientMessage = user_message;
       } else {
         clientMessage = await getClientAgentResponse({
@@ -114,7 +189,10 @@ export async function registerRoutes(
           personaId: personaId || "unknown",
           conversationHistory,
         });
-        console.log("[ChatTurn] Auto mode - Client message generated:", clientMessage.substring(0, 80));
+        console.log(
+          "[ChatTurn] Auto mode - Client message generated:",
+          clientMessage.substring(0, 80),
+        );
       }
 
       const updatedHistory = [
@@ -160,7 +238,11 @@ export async function registerRoutes(
         });
       }
 
-      console.log("[ChatTurn] Atlas message generated:", atlasMessage.substring(0, 80), functionCalling ? "[FUNCTION_CALLING]" : "");
+      console.log(
+        "[ChatTurn] Atlas message generated:",
+        atlasMessage.substring(0, 80),
+        functionCalling ? "[FUNCTION_CALLING]" : "",
+      );
 
       return res.json({
         client_message: clientMessage,
@@ -169,7 +251,9 @@ export async function registerRoutes(
       });
     } catch (error: any) {
       console.error("[ChatTurn] Error:", error.message || error);
-      return res.status(500).json({ message: error.message || "Internal server error" });
+      return res
+        .status(500)
+        .json({ message: error.message || "Internal server error" });
     }
   });
 
@@ -182,21 +266,24 @@ export async function registerRoutes(
       }
 
       if (text.length > 1000) {
-        return res.status(400).json({ message: "text exceeds 1000 character limit" });
+        return res
+          .status(400)
+          .json({ message: "text exceeds 1000 character limit" });
       }
 
-      const cleanedText = text.trim()
-        .replace(/\*\*([^*]+)\*\*/g, '$1')
-        .replace(/\*([^*]+)\*/g, '$1')
-        .replace(/__([^_]+)__/g, '$1')
-        .replace(/_([^_]+)_/g, '$1')
-        .replace(/^#{1,6}\s+/gm, '')
-        .replace(/`([^`]+)`/g, '$1')
-        .replace(/```[\s\S]*?```/g, '')
-        .replace(/^>\s+/gm, '')
-        .replace(/^---+$/gm, '')
-        .replace(/([가-힣])\([A-Za-z\s]+\)/g, '$1')
-        .replace(/\n{3,}/g, '\n\n')
+      const cleanedText = text
+        .trim()
+        .replace(/\*\*([^*]+)\*\*/g, "$1")
+        .replace(/\*([^*]+)\*/g, "$1")
+        .replace(/__([^_]+)__/g, "$1")
+        .replace(/_([^_]+)_/g, "$1")
+        .replace(/^#{1,6}\s+/gm, "")
+        .replace(/`([^`]+)`/g, "$1")
+        .replace(/```[\s\S]*?```/g, "")
+        .replace(/^>\s+/gm, "")
+        .replace(/^---+$/gm, "")
+        .replace(/([가-힣])\([A-Za-z\s]+\)/g, "$1")
+        .replace(/\n{3,}/g, "\n\n")
         .trim();
 
       const resolvedVoiceId = voiceId || getVoiceIdForRole(role);
@@ -210,7 +297,9 @@ export async function registerRoutes(
       return res.send(audioBuffer);
     } catch (error: any) {
       console.error("[TTS] Error:", error.message || error);
-      return res.status(500).json({ message: error.message || "TTS synthesis failed" });
+      return res
+        .status(500)
+        .json({ message: error.message || "TTS synthesis failed" });
     }
   });
 
@@ -222,22 +311,26 @@ export async function registerRoutes(
         return res.status(400).json({ message: "text is required" });
       }
 
-      const cleanedText = text.trim()
-        .replace(/\*\*([^*]+)\*\*/g, '$1')
-        .replace(/\*([^*]+)\*/g, '$1')
-        .replace(/__([^_]+)__/g, '$1')
-        .replace(/_([^_]+)_/g, '$1')
-        .replace(/^#{1,6}\s+/gm, '')
-        .replace(/`([^`]+)`/g, '$1')
-        .replace(/```[\s\S]*?```/g, '')
-        .replace(/^>\s+/gm, '')
-        .replace(/^---+$/gm, '')
-        .replace(/([가-힣])\([A-Za-z\s]+\)/g, '$1')
-        .replace(/\n{3,}/g, '\n\n')
+      const cleanedText = text
+        .trim()
+        .replace(/\*\*([^*]+)\*\*/g, "$1")
+        .replace(/\*([^*]+)\*/g, "$1")
+        .replace(/__([^_]+)__/g, "$1")
+        .replace(/_([^_]+)_/g, "$1")
+        .replace(/^#{1,6}\s+/gm, "")
+        .replace(/`([^`]+)`/g, "$1")
+        .replace(/```[\s\S]*?```/g, "")
+        .replace(/^>\s+/gm, "")
+        .replace(/^---+$/gm, "")
+        .replace(/([가-힣])\([A-Za-z\s]+\)/g, "$1")
+        .replace(/\n{3,}/g, "\n\n")
         .trim();
 
       const resolvedVoiceId = voiceId || getVoiceIdForRole(role);
-      const { body, contentType } = await synthesizeSpeechStream(cleanedText, resolvedVoiceId);
+      const { body, contentType } = await synthesizeSpeechStream(
+        cleanedText,
+        resolvedVoiceId,
+      );
 
       if (!body) {
         return res.status(500).json({ message: "No stream body received" });
@@ -262,7 +355,9 @@ export async function registerRoutes(
     } catch (error: any) {
       console.error("[TTS-Stream] Error:", error.message || error);
       if (!res.headersSent) {
-        return res.status(500).json({ message: error.message || "TTS streaming failed" });
+        return res
+          .status(500)
+          .json({ message: error.message || "TTS streaming failed" });
       }
       res.end();
     }
@@ -277,11 +372,23 @@ export async function registerRoutes(
 
       const mime = (file.mimetype || "").split(";")[0].trim();
       if (!ALLOWED_STT_MIMES.has(mime)) {
-        return res.status(400).json({ message: `지원하지 않는 오디오 형식입니다: ${mime}` });
+        return res
+          .status(400)
+          .json({ message: `지원하지 않는 오디오 형식입니다: ${mime}` });
       }
 
-      const ext = mime.includes("mp4") ? "mp4" : mime.includes("wav") || mime.includes("x-wav") ? "wav" : mime.includes("ogg") ? "ogg" : mime.includes("mpeg") ? "mp3" : "webm";
-      const audioFile = new File([file.buffer], `recording.${ext}`, { type: mime });
+      const ext = mime.includes("mp4")
+        ? "mp4"
+        : mime.includes("wav") || mime.includes("x-wav")
+          ? "wav"
+          : mime.includes("ogg")
+            ? "ogg"
+            : mime.includes("mpeg")
+              ? "mp3"
+              : "webm";
+      const audioFile = new File([file.buffer], `recording.${ext}`, {
+        type: mime,
+      });
 
       const transcription = await sttOpenai.audio.transcriptions.create({
         model: "gpt-4o-mini-transcribe",
@@ -292,12 +399,17 @@ export async function registerRoutes(
       return res.json({ text: transcription.text || "" });
     } catch (error: any) {
       console.error("[STT] Error:", error.message || error);
-      if (error.message?.includes("model") || error.code === "model_not_found") {
+      if (
+        error.message?.includes("model") ||
+        error.code === "model_not_found"
+      ) {
         try {
           const file = (req as any).file;
           const mime = (file.mimetype || "").split(";")[0].trim();
           const ext = mime.includes("mp4") ? "mp4" : "webm";
-          const audioFile = new File([file.buffer], `recording.${ext}`, { type: mime });
+          const audioFile = new File([file.buffer], `recording.${ext}`, {
+            type: mime,
+          });
           const transcription = await sttOpenai.audio.transcriptions.create({
             model: "whisper-1",
             file: audioFile,
@@ -309,7 +421,9 @@ export async function registerRoutes(
           return res.status(500).json({ message: "음성 변환에 실패했습니다." });
         }
       }
-      return res.status(500).json({ message: error.message || "음성 변환에 실패했습니다." });
+      return res
+        .status(500)
+        .json({ message: error.message || "음성 변환에 실패했습니다." });
     }
   });
 
@@ -317,7 +431,12 @@ export async function registerRoutes(
     try {
       const parsed = evaluateSessionSchema.safeParse(req.body);
       if (!parsed.success) {
-        return res.status(400).json({ message: "Invalid request body", errors: parsed.error.errors });
+        return res
+          .status(400)
+          .json({
+            message: "Invalid request body",
+            errors: parsed.error.errors,
+          });
       }
 
       const result = await evaluateSession(parsed.data);
@@ -341,9 +460,11 @@ export async function registerRoutes(
   app.get("/api/sessions/:id", async (req, res) => {
     try {
       const id = parseInt(req.params.id, 10);
-      if (isNaN(id)) return res.status(400).json({ message: "Invalid session ID" });
+      if (isNaN(id))
+        return res.status(400).json({ message: "Invalid session ID" });
       const session = await storage.getSession(id);
-      if (!session) return res.status(404).json({ message: "Session not found" });
+      if (!session)
+        return res.status(404).json({ message: "Session not found" });
       return res.json(session);
     } catch (error: any) {
       console.error("[Sessions] Get error:", error.message);
@@ -355,7 +476,12 @@ export async function registerRoutes(
     try {
       const parsed = createSessionSchema.safeParse(req.body);
       if (!parsed.success) {
-        return res.status(400).json({ message: "Invalid request body", errors: parsed.error.errors });
+        return res
+          .status(400)
+          .json({
+            message: "Invalid request body",
+            errors: parsed.error.errors,
+          });
       }
       const data = parsed.data;
       const session = await storage.createSession({
@@ -377,10 +503,16 @@ export async function registerRoutes(
   app.patch("/api/sessions/:id/messages", async (req, res) => {
     try {
       const id = parseInt(req.params.id, 10);
-      if (isNaN(id)) return res.status(400).json({ message: "Invalid session ID" });
+      if (isNaN(id))
+        return res.status(400).json({ message: "Invalid session ID" });
       const parsed = updateMessagesSchema.safeParse(req.body);
       if (!parsed.success) {
-        return res.status(400).json({ message: "Invalid request body", errors: parsed.error.errors });
+        return res
+          .status(400)
+          .json({
+            message: "Invalid request body",
+            errors: parsed.error.errors,
+          });
       }
       await storage.updateSessionMessages(id, parsed.data.messages);
       return res.json({ success: true });
@@ -393,10 +525,16 @@ export async function registerRoutes(
   app.patch("/api/sessions/:id/evaluation", async (req, res) => {
     try {
       const id = parseInt(req.params.id, 10);
-      if (isNaN(id)) return res.status(400).json({ message: "Invalid session ID" });
+      if (isNaN(id))
+        return res.status(400).json({ message: "Invalid session ID" });
       const parsed = evaluationResultSchema.safeParse(req.body);
       if (!parsed.success) {
-        return res.status(400).json({ message: "Invalid request body", errors: parsed.error.errors });
+        return res
+          .status(400)
+          .json({
+            message: "Invalid request body",
+            errors: parsed.error.errors,
+          });
       }
       await storage.updateSessionEvaluation(id, parsed.data);
       return res.json({ success: true });
@@ -437,16 +575,27 @@ export async function registerRoutes(
     try {
       const { mode, type, content } = req.body;
       if (mode !== "clevel" && mode !== "conference" && mode !== "samsung-ir") {
-        return res.status(400).json({ message: "Only clevel, conference, and samsung-ir mode editing is supported" });
+        return res
+          .status(400)
+          .json({
+            message:
+              "Only clevel, conference, and samsung-ir mode editing is supported",
+          });
       }
       if (type !== "system_prompt" && type !== "rag_knowledge") {
-        return res.status(400).json({ message: "Invalid type. Must be system_prompt or rag_knowledge" });
+        return res
+          .status(400)
+          .json({
+            message: "Invalid type. Must be system_prompt or rag_knowledge",
+          });
       }
       if (typeof content !== "string" || content.trim().length === 0) {
         return res.status(400).json({ message: "Content cannot be empty" });
       }
       if (content.length > 500000) {
-        return res.status(400).json({ message: "Content too large (max 500KB)" });
+        return res
+          .status(400)
+          .json({ message: "Content too large (max 500KB)" });
       }
       if (mode === "conference") {
         saveConferenceFile(type, content);
@@ -477,7 +626,10 @@ export async function registerRoutes(
 
   app.get("/api/stock-summary", async (req, res) => {
     try {
-      if (stockSummaryCache && Date.now() - stockSummaryCache.timestamp < STOCK_SUMMARY_CACHE_MS) {
+      if (
+        stockSummaryCache &&
+        Date.now() - stockSummaryCache.timestamp < STOCK_SUMMARY_CACHE_MS
+      ) {
         return res.json(stockSummaryCache.data);
       }
       const [price, cap, foreign] = await Promise.all([
@@ -488,13 +640,20 @@ export async function registerRoutes(
       if (price.error || cap.error) {
         return res.status(503).json({ error: "조회 불가" });
       }
-      const cleanWs = (s: string) => s.replace(/[\n\t\r]+\s*/g, " ").replace(/\s{2,}/g, " ").trim();
+      const cleanWs = (s: string) =>
+        s
+          .replace(/[\n\t\r]+\s*/g, " ")
+          .replace(/\s{2,}/g, " ")
+          .trim();
       const data: Record<string, string> = {
         current_price: price.current_price,
         change: price.change,
         change_rate: price.change_rate,
         market_cap: cleanWs(cap.market_cap),
-        exhaustion_rate: foreign.exhaustion_rate && foreign.exhaustion_rate !== "조회 불가" ? foreign.exhaustion_rate : "",
+        exhaustion_rate:
+          foreign.exhaustion_rate && foreign.exhaustion_rate !== "조회 불가"
+            ? foreign.exhaustion_rate
+            : "",
         as_of: price.as_of,
         as_of_spoken: price.as_of_spoken ?? "",
         market_status: price.market_status ?? "",
@@ -510,7 +669,8 @@ export async function registerRoutes(
   app.delete("/api/sessions/:id", async (req, res) => {
     try {
       const id = parseInt(req.params.id, 10);
-      if (isNaN(id)) return res.status(400).json({ message: "Invalid session ID" });
+      if (isNaN(id))
+        return res.status(400).json({ message: "Invalid session ID" });
       await storage.deleteSession(id);
       return res.json({ success: true });
     } catch (error: any) {

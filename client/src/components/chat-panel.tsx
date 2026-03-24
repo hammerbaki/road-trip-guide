@@ -258,8 +258,8 @@ export function ChatPanel({
       title: "AI 자동 시뮬레이션",
       description: persona
         ? isSamsungIR
-          ? `"${persona.name}" 페르소나로 AI 주주와 IR 아틀라스의 자동 대화를 시작합니다. 아래 버튼을 클릭하세요.`
-          : `"${persona.name}" 페르소나로 AI 원우와 AI 비서의 자동 대화를 시작합니다. 아래 버튼을 클릭하세요.`
+          ? `"${persona.name}" 페르소나로 AI 주주와 IR 아틀라스의 자동 대화를 시작합니다.\n아래 버튼을 클릭하세요.`
+          : `"${persona.name}" 페르소나로 AI 원우와 AI 비서의 자동 대화를 시작합니다.\n아래 버튼을 클릭하세요.`
         : "먼저 페르소나를 선택해주세요.",
     };
   };
@@ -639,7 +639,7 @@ export function ChatPanel({
             </div>
             <div>
               <h3 className="font-medium text-xs sm:text-sm">{emptyState.title}</h3>
-              <p className="text-[11px] sm:text-xs text-muted-foreground mt-1 max-w-[280px]">
+              <p className="text-[11px] sm:text-xs text-muted-foreground mt-1 max-w-[280px] whitespace-pre-line">
                 {emptyState.description}
               </p>
             </div>

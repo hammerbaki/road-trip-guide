@@ -157,6 +157,8 @@ export default function Dashboard() {
 
   const modeRef = useRef(mode);
   modeRef.current = mode;
+  const brandRef = useRef(brand);
+  brandRef.current = brand;
 
   const playTTS = useCallback((text: string, role: string = "atlas"): Promise<void> => {
     stopAudio();
@@ -476,6 +478,9 @@ export default function Dashboard() {
     }
     if (modeRef.current === "samsung-ir") {
       return messageRole === "atlas" ? "samsung-ir-atlas" : "client";
+    }
+    if (modeRef.current === "brand" && brandRef.current === "kleannara") {
+      return messageRole === "atlas" ? "kleannara-atlas" : "kleannara-client";
     }
     return messageRole;
   }, []);

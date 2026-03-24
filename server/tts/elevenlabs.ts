@@ -9,6 +9,9 @@ const ANALYST_VOICE_ID = "Xb7hH8MSUJpSbSDYk0k2";
 const CONFERENCE_ATLAS_VOICE_ID = "ZJCNdZEjYwkOElxugmW2";
 const CONFERENCE_CLIENT_VOICE_ID = "XB0fDUnXU5powFXDhCwa";
 const SAMSUNG_IR_VOICE_ID = "XB0fDUnXU5powFXDhCwa";
+// 깨끗한나라: Jini (따뜻하고 지적인 한국어 여성, 전문적) / Han (자연스러운 한국어 여성, 대화형)
+const KLEANNARA_ATLAS_VOICE_ID = "0oqpliV6dVSr9XomngOW";
+const KLEANNARA_CLIENT_VOICE_ID = "8jHHF8rMqMlg8if2mOUe";
 const MODEL_ID = "eleven_multilingual_v2";
 
 export function getVoiceIdForRole(role?: string): string {
@@ -19,6 +22,8 @@ export function getVoiceIdForRole(role?: string): string {
   if (role === "conference-atlas") return CONFERENCE_ATLAS_VOICE_ID;
   if (role === "conference-client") return CONFERENCE_CLIENT_VOICE_ID;
   if (role === "samsung-ir-atlas") return SAMSUNG_IR_VOICE_ID;
+  if (role === "kleannara-atlas") return KLEANNARA_ATLAS_VOICE_ID;
+  if (role === "kleannara-client") return KLEANNARA_CLIENT_VOICE_ID;
   return ATLAS_VOICE_ID;
 }
 

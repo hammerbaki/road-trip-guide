@@ -149,44 +149,87 @@ export async function getStockPrice(stockCode = "005930"): Promise<Record<string
   }
 }
 
+/**
+ * Naver Finance 투자지표 테이블에서 PER/PBR/EPS/BPS/배당수익률 파싱.
+ * 셀렉터: th.th_cop_anal{N} 행의 첫 번째 td 값 (가장 최근 연도 기준).
+ */
+async function getNaverValuation(stockCode: string): Promise<Record<string, string>> {
+  const url = `https://finance.naver.com/item/main.naver?code=${stockCode}`;
+  const { data } = await axios.get(url, { headers: NAVER_HEADERS, timeout: 10000 });
+  const $ = cheerio.load(data);
+
+  const getMetric = (cls: string) =>
+    $(`th.${cls}`).closest("tr").find("td").first()
+      .text().replace(/[\s\n\t\xa0]+/g, "").trim();
+
+  // 시가총액: em#_market_sum → "1,124조\n\t7,312\n\t억원" → 정규화
+  const mktSumRaw = $("#_market_sum").text().replace(/[\s\n\t]+/g, " ").trim();
+  // "1,124조 7,312 억원" → "1,124조 7,312억 원"
+  const marketCap = mktSumRaw
+    ? mktSumRaw.replace(/(\d)\s+(\d)/g, "$1$2").replace(/조\s+/, "조 ").replace(/\s*억원/, "억 원")
+    : "";
+
+  return {
+    market_cap_naver: marketCap,
+    eps: getMetric("th_cop_anal17"),      // EPS(원)
+    bps: getMetric("th_cop_anal18"),      // BPS(원)
+    per: getMetric("th_cop_anal20"),      // PER(배)
+    pbr: getMetric("th_cop_anal21"),      // PBR(배)
+    div_yield: getMetric("th_cop_anal22"), // 시가배당률(%)
+  };
+}
+
 export async function getMarketCap(stockCode = "005930"): Promise<Record<string, string>> {
-  // 1순위: KRX Open API
-  const krxResult = await getMarketCapFromKRX(stockCode);
-  if (krxResult) {
-    console.log(`[Tool] get_market_cap (KRX): ${JSON.stringify(krxResult).substring(0, 140)}`);
-    return krxResult;
-  }
+  const now = new Date().toLocaleString("ko-KR", { timeZone: "Asia/Seoul" });
 
-  // 2순위: Naver Finance fallback
   try {
-    const url = `https://finance.naver.com/item/main.naver?code=${stockCode}`;
-    const { data } = await axios.get(url, { headers: NAVER_HEADERS, timeout: 10000 });
-    const $ = cheerio.load(data);
+    // KRX(시가총액·상장주식수) + Naver(PER/PBR/EPS/BPS) 병렬 조회
+    const [krxResult, naverVal] = await Promise.allSettled([
+      getMarketCapFromKRX(stockCode),
+      getNaverValuation(stockCode),
+    ]);
 
-    const table = $(".tab_con1").first();
-    const rows: Record<string, string> = {};
-    table.find("tr").each((_: number, tr: cheerio.Element) => {
-      const cells = $(tr).find("th, td");
-      for (let i = 0; i < cells.length - 1; i += 2) {
-        const key = $(cells[i]).text().trim();
-        // 공백/탭/개행 정규화
-        const val = $(cells[i + 1]).text().replace(/[\s\n\t]+/g, " ").trim();
-        if (key) rows[key] = val;
-      }
-    });
+    const krx = krxResult.status === "fulfilled" ? krxResult.value : null;
+    const naver = naverVal.status === "fulfilled" ? naverVal.value : null;
 
+    const per = naver?.per || "조회 불가";
+    const pbr = naver?.pbr || "조회 불가";
+    const eps = naver?.eps || "조회 불가";
+    const bps = naver?.bps || "조회 불가";
+    const divYield = naver?.div_yield || "";
+
+    if (krx) {
+      // KRX 시가총액 + Naver PER/PBR 병합
+      const result: Record<string, string> = {
+        stock_code: stockCode,
+        market_cap: krx.market_cap,
+        close_price_t1: krx.close_price_t1 || "",
+        listed_shares: krx.listed_shares || "",
+        per: per !== "조회 불가" ? `${per}배` : per,
+        pbr: pbr !== "조회 불가" ? `${pbr}배` : pbr,
+        eps: eps !== "조회 불가" ? `${eps}원` : eps,
+        bps: bps !== "조회 불가" ? `${bps}원` : bps,
+        div_yield: divYield ? `${divYield}%` : "",
+        source: "KRX + Naver Finance",
+        as_of: `KRX ${krx.as_of} / Naver ${now}`,
+      };
+      console.log(`[Tool] get_market_cap (KRX+Naver): ${JSON.stringify(result).substring(0, 180)}`);
+      return result;
+    }
+
+    // KRX 실패 → Naver 단독
     const result: Record<string, string> = {
       stock_code: stockCode,
-      market_cap: rows["시가총액"] || "조회 불가",
-      per: rows["PER"] || "조회 불가",
-      pbr: rows["PBR"] || "조회 불가",
-      eps: rows["EPS"] || "조회 불가",
-      bps: rows["BPS"] || "조회 불가",
+      market_cap: naver?.market_cap_naver || "조회 불가",
+      per: per !== "조회 불가" ? `${per}배` : per,
+      pbr: pbr !== "조회 불가" ? `${pbr}배` : pbr,
+      eps: eps !== "조회 불가" ? `${eps}원` : eps,
+      bps: bps !== "조회 불가" ? `${bps}원` : bps,
+      div_yield: divYield ? `${divYield}%` : "",
       source: "Naver Finance",
-      as_of: new Date().toLocaleString("ko-KR", { timeZone: "Asia/Seoul" }),
+      as_of: now,
     };
-
-    console.log(`[Tool] get_market_cap (Naver): ${JSON.stringify(result).substring(0, 140)}`);
+    console.log(`[Tool] get_market_cap (Naver only): ${JSON.stringify(result).substring(0, 180)}`);
     return result;
   } catch (e: unknown) {
     console.error("[Tool] get_market_cap error:", e instanceof Error ? e.message : e);

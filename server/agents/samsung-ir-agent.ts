@@ -23,12 +23,119 @@ export interface StockPricePoint {
   price: number;
 }
 
+export interface ComparisonStock {
+  code: string;
+  name: string;
+  color: string;
+}
+
 export interface ChartData {
-  type: "stock_price";
+  type: "stock_price" | "stock_comparison";
   title: string;
   subtitle?: string;
   period?: string;
-  data: StockPricePoint[];
+  stocks?: ComparisonStock[];
+  data: StockPricePoint[] | Record<string, string | number>[];
+}
+
+const STOCK_COLORS = ["#f87171", "#60a5fa", "#34d399", "#fbbf24", "#a78bfa"];
+
+const STOCK_NAMES: Record<string, string> = {
+  "005930": "삼성전자",
+  "000660": "SK하이닉스",
+  "066570": "LG전자",
+  "005380": "현대차",
+  "000270": "기아",
+  "035720": "카카오",
+  "035420": "NAVER",
+  "207940": "삼성바이오로직스",
+  "006400": "삼성SDI",
+  "051910": "LG화학",
+};
+
+function getStockName(code: string): string {
+  return STOCK_NAMES[code] || code;
+}
+
+function getPeriodLabel(period: string): string {
+  const map: Record<string, string> = { "1week": "1주", "1month": "1개월", "3month": "3개월", "6month": "6개월", "1year": "1년" };
+  return map[period] || "1개월";
+}
+
+interface StockHistory {
+  code: string;
+  period: string;
+  records: { date: string; close: number }[];
+}
+
+function buildChartData(histories: StockHistory[]): ChartData | undefined {
+  if (histories.length === 0) return undefined;
+
+  if (histories.length === 1) {
+    const h = histories[0];
+    const name = getStockName(h.code);
+    return {
+      type: "stock_price",
+      title: `${name} 주가 추이`,
+      subtitle: `${h.code} · ${getPeriodLabel(h.period)} 기준`,
+      period: h.period,
+      data: h.records
+        .slice()
+        .reverse()
+        .map((r) => ({
+          date: r.date,
+          price: typeof r.close === "number" ? r.close : Number(String(r.close).replace(/,/g, "")),
+        })),
+    };
+  }
+
+  const stocks: ComparisonStock[] = histories.map((h, i) => ({
+    code: h.code,
+    name: getStockName(h.code),
+    color: STOCK_COLORS[i % STOCK_COLORS.length],
+  }));
+
+  const allDates = new Set<string>();
+  const lookups = histories.map((h) => {
+    const map = new Map<string, number>();
+    h.records.forEach((r) => {
+      const price = typeof r.close === "number" ? r.close : Number(String(r.close).replace(/,/g, ""));
+      map.set(r.date, price);
+      allDates.add(r.date);
+    });
+    return { code: h.code, map };
+  });
+
+  const dates = Array.from(allDates).sort();
+
+  const baseValues = lookups.map((l) => {
+    const firstDate = dates.find((d) => l.map.has(d));
+    return firstDate ? l.map.get(firstDate)! : 1;
+  });
+
+  const data: Record<string, string | number>[] = dates.map((date) => {
+    const point: Record<string, string | number> = { date };
+    lookups.forEach((l, i) => {
+      const price = l.map.get(date);
+      if (price !== undefined) {
+        const pct = ((price / baseValues[i]) - 1) * 100;
+        point[l.code] = Math.round(pct * 100) / 100;
+      }
+    });
+    return point;
+  });
+
+  const names = stocks.map((s) => s.name).join(" vs ");
+  const periodLabel = getPeriodLabel(histories[0].period);
+
+  return {
+    type: "stock_comparison",
+    title: `${names} 주가 비교`,
+    subtitle: `${periodLabel} 기준 · 기준일 대비 등락률 (%)`,
+    period: histories[0].period,
+    stocks,
+    data,
+  };
 }
 
 export interface SamsungIRResponse {
@@ -160,7 +267,7 @@ export async function getSamsungIRResponse(ctx: SamsungIRChatContext): Promise<S
   );
 
   let usedFunctionCalling = false;
-  let capturedChartData: ChartData | undefined;
+  const capturedHistories: StockHistory[] = [];
   const MAX_TOOL_ROUNDS = 5;
 
   for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
@@ -199,21 +306,14 @@ export async function getSamsungIRResponse(ctx: SamsungIRChatContext): Promise<S
 
         if (fnName === "get_stock_history" && toolResult && typeof toolResult === "object" && !("error" in (toolResult as object))) {
           const result = toolResult as { records?: { date: string; close: number }[]; period?: string };
+          const stockCode = (fnArgs.stock_code as string) || "005930";
+          const period = (fnArgs.period as string) || "1month";
           if (result.records && result.records.length > 0) {
-            const periodLabel = (fnArgs.period as string) === "1week" ? "1주" : (fnArgs.period as string) === "3month" ? "3개월" : (fnArgs.period as string) === "6month" ? "6개월" : (fnArgs.period as string) === "1year" ? "1년" : "1개월";
-            capturedChartData = {
-              type: "stock_price",
-              title: "삼성전자 주가 추이",
-              subtitle: `005930 · ${periodLabel} 기준`,
-              period: fnArgs.period as string,
-              data: result.records
-                .slice()
-                .reverse()
-                .map((r) => ({
-                  date: r.date,
-                  price: typeof r.close === "number" ? r.close : Number(String(r.close).replace(/,/g, "")),
-                })),
-            };
+            const alreadyCaptured = capturedHistories.some((h) => h.code === stockCode);
+            if (!alreadyCaptured) {
+              capturedHistories.push({ code: stockCode, period, records: result.records });
+              console.log(`[SamsungIR] Captured stock history: ${stockCode} (${period}), ${result.records.length} records`);
+            }
           }
         }
 
@@ -232,7 +332,8 @@ export async function getSamsungIRResponse(ctx: SamsungIRChatContext): Promise<S
       console.log(`[SamsungIR] WARNING: empty content at round ${round + 1}. finish_reason=${finishReason}`);
     }
     console.log(`[SamsungIR] Final response (round ${round + 1}): ${reply.substring(0, 120)}`);
-    return { reply, usedFunctionCalling, chartData: capturedChartData };
+    const chartData = buildChartData(capturedHistories);
+    return { reply, usedFunctionCalling, chartData };
   }
 
   console.log("[SamsungIR] Reached max tool rounds without final answer");

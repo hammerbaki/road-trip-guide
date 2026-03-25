@@ -24,18 +24,20 @@ export interface SuggestChipData {
   cardId: string;
 }
 
-export type ChartDataType = "stock_price" | "performance" | "segment";
+export type ChartDataType = "stock_price" | "stock_comparison" | "performance" | "segment";
 
 export interface StockPricePoint { date: string; price: number; }
 export interface PerfPoint { year: string; revenue: number; operatingProfit: number; }
 export interface SegmentPoint { name: string; value: number; color: string; }
+export interface ComparisonStock { code: string; name: string; color: string; }
 
 export interface ChartData {
   type: ChartDataType;
   title: string;
   subtitle?: string;
   period?: string;
-  data: StockPricePoint[] | PerfPoint[] | SegmentPoint[];
+  stocks?: ComparisonStock[];
+  data: StockPricePoint[] | PerfPoint[] | SegmentPoint[] | Record<string, string | number>[];
 }
 
 export interface SimMessage {
@@ -95,6 +97,70 @@ function ChartCard({ chart }: { chart: ChartData }) {
             <Line type="monotone" dataKey="price" stroke={isUp ? "#f87171" : "#60a5fa"} strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
           </LineChart>
         </ResponsiveContainer>
+      </div>
+    );
+  }
+
+  if (chart.type === "stock_comparison") {
+    const stocks = chart.stocks || [];
+    const data = chart.data as Record<string, string | number>[];
+    const formatDate = (d: string) => {
+      if (!d) return "";
+      const parts = String(d).replace(/\./g, "-").split("-");
+      if (parts.length >= 3) return `${parts[1]}/${parts[2]}`;
+      return String(d);
+    };
+    const formatPct = (v: number) => `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`;
+    const latestRow = data[data.length - 1] || {};
+    return (
+      <div className="mt-2 rounded-2xl overflow-hidden border border-white/10 bg-[#0B1628]">
+        <div className="px-4 pt-3 pb-1">
+          <div className="text-xs font-bold text-white/90 tracking-wide">{chart.title}</div>
+          {chart.subtitle && <div className="text-[10px] text-white/40 mt-0.5">{chart.subtitle}</div>}
+          <div className="flex items-center gap-3 mt-1.5">
+            {stocks.map((s) => {
+              const v = typeof latestRow[s.code] === "number" ? (latestRow[s.code] as number) : null;
+              return (
+                <div key={s.code} className="flex items-center gap-1">
+                  <span className="text-[10px] font-semibold" style={{ color: s.color }}>{s.name}</span>
+                  {v !== null && (
+                    <span className="text-[10px]" style={{ color: v >= 0 ? "#f87171" : "#60a5fa" }}>
+                      {formatPct(v)}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        <ResponsiveContainer width="100%" height={150}>
+          <LineChart data={data} margin={{ top: 4, right: 12, left: -16, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+            <XAxis dataKey="date" tickFormatter={formatDate} tick={{ fontSize: 9, fill: "rgba(255,255,255,0.4)" }} interval="preserveStartEnd" />
+            <YAxis tick={{ fontSize: 9, fill: "rgba(255,255,255,0.4)" }} tickFormatter={(v) => `${v >= 0 ? "+" : ""}${v.toFixed(0)}%`} />
+            <Tooltip
+              contentStyle={{ background: "#1a2540", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, fontSize: 11 }}
+              itemStyle={{ color: "#fff" }}
+              labelStyle={{ color: "rgba(255,255,255,0.55)", marginBottom: 2 }}
+              formatter={(v: number, key: string) => {
+                const st = stocks.find((s) => s.code === key);
+                return [formatPct(v), st ? st.name : key];
+              }}
+              labelFormatter={formatDate}
+            />
+            {stocks.map((s) => (
+              <Line key={s.code} type="monotone" dataKey={s.code} stroke={s.color} strokeWidth={2} dot={false} activeDot={{ r: 4 }} connectNulls />
+            ))}
+          </LineChart>
+        </ResponsiveContainer>
+        <div className="flex items-center justify-center gap-4 pb-3">
+          {stocks.map((s) => (
+            <div key={s.code} className="flex items-center gap-1.5">
+              <div className="w-3 h-0.5 rounded-full" style={{ background: s.color }} />
+              <span className="text-[10px] text-white/70">{s.name}</span>
+            </div>
+          ))}
+        </div>
       </div>
     );
   }

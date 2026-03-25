@@ -810,7 +810,7 @@ export default function Dashboard() {
       }
 
       const resolvedChart = data.chart_data ?? detectStaticChart(text);
-      if (data.chart_data?.type === "stock_price") {
+      if (data.chart_data?.type === "stock_price" || data.chart_data?.type === "stock_comparison") {
         lastStockChartRef.current = data.chart_data;
       }
       const atlasMsg: SimMessage = {

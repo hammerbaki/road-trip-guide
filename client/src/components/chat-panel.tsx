@@ -251,38 +251,55 @@ function ChartCard({ chart }: { chart: ChartData }) {
 
   if (chart.type === "segment") {
     const data = chart.data as SegmentPoint[];
-    const total = data.reduce((s, d) => s + d.value, 0);
+    const RADIAN = Math.PI / 180;
+    const renderLabel = ({ cx, cy, midAngle, outerRadius, percent }: { cx: number; cy: number; midAngle: number; outerRadius: number; percent: number }) => {
+      if (percent < 0.08) return null;
+      const r = outerRadius + 14;
+      const x = cx + r * Math.cos(-midAngle * RADIAN);
+      const y = cy + r * Math.sin(-midAngle * RADIAN);
+      return (
+        <text x={x} y={y} fill="rgba(255,255,255,0.75)" textAnchor="middle" dominantBaseline="central" fontSize={9} fontWeight={600}>
+          {`${(percent * 100).toFixed(0)}%`}
+        </text>
+      );
+    };
     return (
       <div className="mt-2 rounded-2xl overflow-hidden border border-white/10 bg-[#0B1628]">
-        <div className="px-4 pt-3 pb-1">
+        <div className="px-4 pt-3 pb-0">
           <div className="text-xs font-bold text-white/90 tracking-wide">{chart.title}</div>
           {chart.subtitle && <div className="text-[10px] text-white/40 mt-0.5">{chart.subtitle}</div>}
         </div>
-        <div className="flex items-center gap-2 px-4 pb-3">
-          <ResponsiveContainer width={140} height={140}>
-            <PieChart>
-              <Pie data={data} cx="50%" cy="50%" innerRadius={38} outerRadius={58} dataKey="value" paddingAngle={2}>
-                {data.map((entry, i) => <Cell key={i} fill={entry.color} />)}
-              </Pie>
-              <Tooltip
-                contentStyle={{ background: "#1a2540", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, fontSize: 11 }}
-                itemStyle={{ color: "#fff" }}
-                labelStyle={{ color: "rgba(255,255,255,0.55)" }}
-                formatter={(v: number) => [`${v}조 원`, ""]}
-              />
-            </PieChart>
-          </ResponsiveContainer>
-          <div className="flex flex-col gap-1.5 flex-1">
-            {data.map((d, i) => (
-              <div key={i} className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5">
-                  <div className="w-2.5 h-2.5 rounded-sm flex-shrink-0" style={{ background: d.color }} />
-                  <span className="text-[10px] text-white/70">{d.name}</span>
-                </div>
-                <span className="text-[10px] text-white/90 font-semibold">{((d.value / total) * 100).toFixed(0)}%</span>
-              </div>
-            ))}
-          </div>
+        <ResponsiveContainer width="100%" height={170}>
+          <PieChart>
+            <Pie
+              data={data}
+              cx="50%"
+              cy="50%"
+              innerRadius={42}
+              outerRadius={62}
+              dataKey="value"
+              paddingAngle={2}
+              labelLine={false}
+              label={renderLabel}
+            >
+              {data.map((entry, i) => <Cell key={i} fill={entry.color} />)}
+            </Pie>
+            <Tooltip
+              contentStyle={{ background: "#1a2540", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, fontSize: 11 }}
+              itemStyle={{ color: "#fff" }}
+              labelStyle={{ color: "rgba(255,255,255,0.55)" }}
+              formatter={(v: number, _: string, props: { payload?: { name?: string } }) => [`${v}조 원`, props?.payload?.name ?? ""]}
+            />
+          </PieChart>
+        </ResponsiveContainer>
+        <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 px-4 pb-3">
+          {data.map((d, i) => (
+            <div key={i} className="flex items-center gap-1.5 min-w-0">
+              <div className="w-2 h-2 rounded-sm flex-shrink-0" style={{ background: d.color }} />
+              <span className="text-[9px] text-white/65 whitespace-nowrap">{d.name}</span>
+              <span className="text-[9px] text-white/45">{d.value}조</span>
+            </div>
+          ))}
         </div>
       </div>
     );

@@ -62,6 +62,15 @@ export interface SimMessage {
 }
 
 function ChartCard({ chart }: { chart: ChartData }) {
+  const tickStyle = { fontSize: 9, fill: "rgba(255,255,255,0.65)" };
+  const tooltipStyle = {
+    contentStyle: { background: "#1a2540", border: "1px solid rgba(255,255,255,0.15)", borderRadius: 8, fontSize: 11 },
+    itemStyle: { color: "#fff" },
+    labelStyle: { color: "rgba(255,255,255,0.8)", marginBottom: 2 },
+  };
+  const Subtitle = ({ text }: { text?: string }) =>
+    text ? <div className="text-[10px] text-white/65 mt-0.5">{text}</div> : null;
+
   if (chart.type === "stock_price") {
     const data = chart.data as StockPricePoint[];
     const prices = data.map((d) => d.price);
@@ -81,8 +90,8 @@ function ChartCard({ chart }: { chart: ChartData }) {
     return (
       <div className="mt-2 rounded-2xl overflow-hidden border border-white/10 bg-[#0B1628]">
         <div className="px-4 pt-3 pb-1">
-          <div className="text-xs font-bold text-white/90 tracking-wide">{chart.title}</div>
-          {chart.subtitle && <div className="text-[10px] text-white/40 mt-0.5">{chart.subtitle}</div>}
+          <div className="text-xs font-bold text-white tracking-wide">{chart.title}</div>
+          <Subtitle text={chart.subtitle} />
           <div className="flex items-baseline gap-2 mt-1">
             <span className="text-xl font-bold text-white">{latest.toLocaleString()}원</span>
             <span className={`text-xs font-semibold ${isUp ? "text-red-400" : "text-blue-400"}`}>
@@ -92,16 +101,10 @@ function ChartCard({ chart }: { chart: ChartData }) {
         </div>
         <ResponsiveContainer width="100%" height={140}>
           <LineChart data={data} margin={{ top: 4, right: 12, left: -20, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-            <XAxis dataKey="date" tickFormatter={formatDate} tick={{ fontSize: 9, fill: "rgba(255,255,255,0.4)" }} interval="preserveStartEnd" />
-            <YAxis domain={[minP * 0.98, maxP * 1.02]} tick={{ fontSize: 9, fill: "rgba(255,255,255,0.4)" }} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
-            <Tooltip
-              contentStyle={{ background: "#1a2540", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, fontSize: 11 }}
-              itemStyle={{ color: "#fff" }}
-              labelStyle={{ color: "rgba(255,255,255,0.55)", marginBottom: 2 }}
-              formatter={(v: number) => [`${v.toLocaleString()}원`, "주가"]}
-              labelFormatter={formatDate}
-            />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.07)" />
+            <XAxis dataKey="date" tickFormatter={formatDate} tick={tickStyle} interval="preserveStartEnd" />
+            <YAxis domain={[minP * 0.98, maxP * 1.02]} tick={tickStyle} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
+            <Tooltip {...tooltipStyle} formatter={(v: number) => [`${v.toLocaleString()}원`, "주가"]} labelFormatter={formatDate} />
             <Line type="monotone" dataKey="price" stroke={isUp ? "#f87171" : "#60a5fa"} strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
           </LineChart>
         </ResponsiveContainer>
@@ -123,8 +126,8 @@ function ChartCard({ chart }: { chart: ChartData }) {
     return (
       <div className="mt-2 rounded-2xl overflow-hidden border border-white/10 bg-[#0B1628]">
         <div className="px-4 pt-3 pb-1">
-          <div className="text-xs font-bold text-white/90 tracking-wide">{chart.title}</div>
-          {chart.subtitle && <div className="text-[10px] text-white/40 mt-0.5">{chart.subtitle}</div>}
+          <div className="text-xs font-bold text-white tracking-wide">{chart.title}</div>
+          <Subtitle text={chart.subtitle} />
           <div className="flex items-center gap-3 mt-1.5">
             {stocks.map((s) => {
               const v = typeof latestRow[s.code] === "number" ? (latestRow[s.code] as number) : null;
@@ -132,7 +135,7 @@ function ChartCard({ chart }: { chart: ChartData }) {
                 <div key={s.code} className="flex items-center gap-1">
                   <span className="text-[10px] font-semibold" style={{ color: s.color }}>{s.name}</span>
                   {v !== null && (
-                    <span className="text-[10px]" style={{ color: v >= 0 ? "#f87171" : "#60a5fa" }}>
+                    <span className="text-[10px] font-medium" style={{ color: v >= 0 ? "#f87171" : "#60a5fa" }}>
                       {formatPct(v)}
                     </span>
                   )}
@@ -143,13 +146,11 @@ function ChartCard({ chart }: { chart: ChartData }) {
         </div>
         <ResponsiveContainer width="100%" height={150}>
           <LineChart data={data} margin={{ top: 4, right: 12, left: -16, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-            <XAxis dataKey="date" tickFormatter={formatDate} tick={{ fontSize: 9, fill: "rgba(255,255,255,0.4)" }} interval="preserveStartEnd" />
-            <YAxis tick={{ fontSize: 9, fill: "rgba(255,255,255,0.4)" }} tickFormatter={(v) => `${v >= 0 ? "+" : ""}${v.toFixed(0)}%`} />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.07)" />
+            <XAxis dataKey="date" tickFormatter={formatDate} tick={tickStyle} interval="preserveStartEnd" />
+            <YAxis tick={tickStyle} tickFormatter={(v) => `${v >= 0 ? "+" : ""}${v.toFixed(0)}%`} />
             <Tooltip
-              contentStyle={{ background: "#1a2540", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, fontSize: 11 }}
-              itemStyle={{ color: "#fff" }}
-              labelStyle={{ color: "rgba(255,255,255,0.55)", marginBottom: 2 }}
+              {...tooltipStyle}
               formatter={(v: number, key: string) => {
                 const st = stocks.find((s) => s.code === key);
                 return [formatPct(v), st ? st.name : key];
@@ -165,7 +166,7 @@ function ChartCard({ chart }: { chart: ChartData }) {
           {stocks.map((s) => (
             <div key={s.code} className="flex items-center gap-1.5">
               <div className="w-3 h-0.5 rounded-full" style={{ background: s.color }} />
-              <span className="text-[10px] text-white/70">{s.name}</span>
+              <span className="text-[10px] text-white/85">{s.name}</span>
             </div>
           ))}
         </div>
@@ -179,8 +180,8 @@ function ChartCard({ chart }: { chart: ChartData }) {
     return (
       <div className="mt-2 rounded-2xl overflow-hidden border border-white/10 bg-[#0B1628]">
         <div className="px-4 pt-3 pb-2">
-          <div className="text-xs font-bold text-white/90 tracking-wide">{chart.title}</div>
-          {chart.subtitle && <div className="text-[10px] text-white/40 mt-0.5">{chart.subtitle}</div>}
+          <div className="text-xs font-bold text-white tracking-wide">{chart.title}</div>
+          <Subtitle text={chart.subtitle} />
         </div>
         <div className="px-4 pb-4 flex flex-col gap-3">
           {stocks.map((s) => {
@@ -191,8 +192,8 @@ function ChartCard({ chart }: { chart: ChartData }) {
                 <div className="flex items-center justify-between mb-1">
                   <div className="flex items-center gap-1.5">
                     <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: s.color }} />
-                    <span className="text-[11px] font-semibold text-white/80">{s.name}</span>
-                    <span className="text-[10px] text-white/40">{s.code}</span>
+                    <span className="text-[11px] font-semibold text-white/90">{s.name}</span>
+                    <span className="text-[10px] text-white/55">{s.code}</span>
                   </div>
                   <div className="flex items-baseline gap-1.5">
                     <span className="text-sm font-bold text-white">{(s.price ?? 0).toLocaleString()}원</span>
@@ -201,8 +202,8 @@ function ChartCard({ chart }: { chart: ChartData }) {
                     </span>
                   </div>
                 </div>
-                <div className="h-2 rounded-full bg-white/5 overflow-hidden">
-                  <div className="h-full rounded-full transition-all" style={{ width: `${barPct}%`, background: s.color, opacity: 0.8 }} />
+                <div className="h-2 rounded-full bg-white/8 overflow-hidden">
+                  <div className="h-full rounded-full transition-all" style={{ width: `${barPct}%`, background: s.color, opacity: 0.85 }} />
                 </div>
               </div>
             );
@@ -217,20 +218,15 @@ function ChartCard({ chart }: { chart: ChartData }) {
     return (
       <div className="mt-2 rounded-2xl overflow-hidden border border-white/10 bg-[#0B1628]">
         <div className="px-4 pt-3 pb-1">
-          <div className="text-xs font-bold text-white/90 tracking-wide">{chart.title}</div>
-          {chart.subtitle && <div className="text-[10px] text-white/40 mt-0.5">{chart.subtitle}</div>}
+          <div className="text-xs font-bold text-white tracking-wide">{chart.title}</div>
+          <Subtitle text={chart.subtitle} />
         </div>
         <ResponsiveContainer width="100%" height={150}>
           <BarChart data={data} margin={{ top: 4, right: 12, left: -20, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-            <XAxis dataKey="year" tick={{ fontSize: 9, fill: "rgba(255,255,255,0.4)" }} />
-            <YAxis tick={{ fontSize: 9, fill: "rgba(255,255,255,0.4)" }} tickFormatter={(v) => `${v}조`} />
-            <Tooltip
-              contentStyle={{ background: "#1a2540", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, fontSize: 11 }}
-              itemStyle={{ color: "#fff" }}
-              labelStyle={{ color: "rgba(255,255,255,0.55)", marginBottom: 2 }}
-              formatter={(v: number, name: string) => [`${v}조 원`, name === "revenue" ? "매출" : "영업이익"]}
-            />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.07)" />
+            <XAxis dataKey="year" tick={tickStyle} />
+            <YAxis tick={tickStyle} tickFormatter={(v) => `${v}조`} />
+            <Tooltip {...tooltipStyle} formatter={(v: number, name: string) => [`${v}조 원`, name === "revenue" ? "매출" : "영업이익"]} />
             <Bar dataKey="revenue" fill="#2563EB" radius={[3, 3, 0, 0]} />
             <Bar dataKey="operatingProfit" fill="#60A5FA" radius={[3, 3, 0, 0]} />
           </BarChart>
@@ -238,11 +234,11 @@ function ChartCard({ chart }: { chart: ChartData }) {
         <div className="flex items-center justify-center gap-4 pb-3">
           <div className="flex items-center gap-1.5">
             <div className="w-3 h-2.5 rounded-sm bg-[#2563EB]" />
-            <span className="text-[10px] text-white/70">매출</span>
+            <span className="text-[10px] text-white/85">매출</span>
           </div>
           <div className="flex items-center gap-1.5">
             <div className="w-3 h-2.5 rounded-sm bg-[#60A5FA]" />
-            <span className="text-[10px] text-white/70">영업이익</span>
+            <span className="text-[10px] text-white/85">영업이익</span>
           </div>
         </div>
       </div>
@@ -258,7 +254,7 @@ function ChartCard({ chart }: { chart: ChartData }) {
       const x = cx + r * Math.cos(-midAngle * RADIAN);
       const y = cy + r * Math.sin(-midAngle * RADIAN);
       return (
-        <text x={x} y={y} fill="rgba(255,255,255,0.75)" textAnchor="middle" dominantBaseline="central" fontSize={9} fontWeight={600}>
+        <text x={x} y={y} fill="rgba(255,255,255,0.9)" textAnchor="middle" dominantBaseline="central" fontSize={9} fontWeight={600}>
           {`${(percent * 100).toFixed(0)}%`}
         </text>
       );
@@ -266,8 +262,8 @@ function ChartCard({ chart }: { chart: ChartData }) {
     return (
       <div className="mt-2 rounded-2xl overflow-hidden border border-white/10 bg-[#0B1628]">
         <div className="px-4 pt-3 pb-0">
-          <div className="text-xs font-bold text-white/90 tracking-wide">{chart.title}</div>
-          {chart.subtitle && <div className="text-[10px] text-white/40 mt-0.5">{chart.subtitle}</div>}
+          <div className="text-xs font-bold text-white tracking-wide">{chart.title}</div>
+          <Subtitle text={chart.subtitle} />
         </div>
         <ResponsiveContainer width="100%" height={170}>
           <PieChart>
@@ -285,9 +281,7 @@ function ChartCard({ chart }: { chart: ChartData }) {
               {data.map((entry, i) => <Cell key={i} fill={entry.color} />)}
             </Pie>
             <Tooltip
-              contentStyle={{ background: "#1a2540", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, fontSize: 11 }}
-              itemStyle={{ color: "#fff" }}
-              labelStyle={{ color: "rgba(255,255,255,0.55)" }}
+              {...tooltipStyle}
               formatter={(v: number, _: string, props: { payload?: { name?: string } }) => [`${v}조 원`, props?.payload?.name ?? ""]}
             />
           </PieChart>
@@ -296,8 +290,8 @@ function ChartCard({ chart }: { chart: ChartData }) {
           {data.map((d, i) => (
             <div key={i} className="flex items-center gap-1.5 min-w-0">
               <div className="w-2 h-2 rounded-sm flex-shrink-0" style={{ background: d.color }} />
-              <span className="text-[9px] text-white/65 whitespace-nowrap">{d.name}</span>
-              <span className="text-[9px] text-white/45">{d.value}조</span>
+              <span className="text-[9px] text-white/80 whitespace-nowrap">{d.name}</span>
+              <span className="text-[9px] text-white/60">{d.value}조</span>
             </div>
           ))}
         </div>

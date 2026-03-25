@@ -726,6 +726,40 @@ export default function Dashboard() {
     }
   }, [mode, brand, personaId, messages, sessionId, saveSession, toast, stopAudio, maybePlayTTS]);
 
+  const detectStaticChart = useCallback((userText: string) => {
+    const t = userText.toLowerCase();
+    const perfKeywords = ["실적", "매출", "영업이익", "연간", "분기", "revenue", "profit", "어닝", "재무"];
+    const segKeywords = ["사업부문", "세그먼트", "dx", "ds", "부문별", "매출 구조", "사업 구조", "비중"];
+    if (perfKeywords.some((k) => t.includes(k))) {
+      return {
+        type: "performance" as const,
+        title: "삼성전자 연간 실적",
+        subtitle: "2020~2025년 (조 원)",
+        data: [
+          { year: "2020", revenue: 236.8, operatingProfit: 35.9 },
+          { year: "2021", revenue: 279.6, operatingProfit: 51.6 },
+          { year: "2022", revenue: 302.2, operatingProfit: 43.4 },
+          { year: "2023", revenue: 258.9, operatingProfit: 6.6 },
+          { year: "2024", revenue: 333.6, operatingProfit: 32.7 },
+        ],
+      };
+    }
+    if (segKeywords.some((k) => t.includes(k))) {
+      return {
+        type: "segment" as const,
+        title: "삼성전자 사업부문 매출",
+        subtitle: "2024년 기준",
+        data: [
+          { name: "DX부문", value: 173.8, color: "#1428A0" },
+          { name: "DS부문", value: 114.4, color: "#2563EB" },
+          { name: "SDC", value: 34.7, color: "#60A5FA" },
+          { name: "Harman", value: 15.4, color: "#93C5FD" },
+        ],
+      };
+    }
+    return undefined;
+  }, []);
+
   const handleSendManualMessage = useCallback(async (text: string) => {
     if (isLoading) return;
 
@@ -777,6 +811,7 @@ export default function Dashboard() {
         timestamp: now + 1,
         fadeIn: true,
         functionCalling: data.function_calling === true,
+        chartData: data.chart_data ?? detectStaticChart(text),
       };
       const allMsgs = [...withClient, atlasMsg];
       setMessages(allMsgs);
@@ -798,7 +833,7 @@ export default function Dashboard() {
       setIsTyping(false);
       setTypingMessageId(null);
     }
-  }, [mode, brand, messages, isLoading, isTyping, sessionId, personaId, saveSession, toast, stopAudio, maybePlayTTS, resolveTTSRole, unlockAudio]);
+  }, [mode, brand, messages, isLoading, isTyping, sessionId, personaId, saveSession, toast, stopAudio, maybePlayTTS, resolveTTSRole, unlockAudio, detectStaticChart]);
 
   const handleEvaluate = useCallback(async () => {
     if (messages.length === 0) return;

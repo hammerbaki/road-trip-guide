@@ -18,9 +18,23 @@ interface SamsungIRChatContext {
   conversationHistory: { role: string; content: string }[];
 }
 
+export interface StockPricePoint {
+  date: string;
+  price: number;
+}
+
+export interface ChartData {
+  type: "stock_price";
+  title: string;
+  subtitle?: string;
+  period?: string;
+  data: StockPricePoint[];
+}
+
 export interface SamsungIRResponse {
   reply: string;
   usedFunctionCalling: boolean;
+  chartData?: ChartData;
 }
 
 function loadFile(filename: string): string | null {
@@ -146,6 +160,7 @@ export async function getSamsungIRResponse(ctx: SamsungIRChatContext): Promise<S
   );
 
   let usedFunctionCalling = false;
+  let capturedChartData: ChartData | undefined;
   const MAX_TOOL_ROUNDS = 5;
 
   for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
@@ -182,6 +197,26 @@ export async function getSamsungIRResponse(ctx: SamsungIRChatContext): Promise<S
           toolResult = { error: `함수 실행 실패: ${e instanceof Error ? e.message : "알 수 없는 오류"}` };
         }
 
+        if (fnName === "get_stock_history" && toolResult && typeof toolResult === "object" && !("error" in (toolResult as object))) {
+          const result = toolResult as { records?: { date: string; close: number }[]; period?: string };
+          if (result.records && result.records.length > 0) {
+            const periodLabel = (fnArgs.period as string) === "1week" ? "1주" : (fnArgs.period as string) === "3month" ? "3개월" : (fnArgs.period as string) === "6month" ? "6개월" : (fnArgs.period as string) === "1year" ? "1년" : "1개월";
+            capturedChartData = {
+              type: "stock_price",
+              title: "삼성전자 주가 추이",
+              subtitle: `005930 · ${periodLabel} 기준`,
+              period: fnArgs.period as string,
+              data: result.records
+                .slice()
+                .reverse()
+                .map((r) => ({
+                  date: r.date,
+                  price: typeof r.close === "number" ? r.close : Number(String(r.close).replace(/,/g, "")),
+                })),
+            };
+          }
+        }
+
         messages.push({
           role: "tool",
           tool_call_id: toolCall.id,
@@ -197,7 +232,7 @@ export async function getSamsungIRResponse(ctx: SamsungIRChatContext): Promise<S
       console.log(`[SamsungIR] WARNING: empty content at round ${round + 1}. finish_reason=${finishReason}`);
     }
     console.log(`[SamsungIR] Final response (round ${round + 1}): ${reply.substring(0, 120)}`);
-    return { reply, usedFunctionCalling };
+    return { reply, usedFunctionCalling, chartData: capturedChartData };
   }
 
   console.log("[SamsungIR] Reached max tool rounds without final answer");

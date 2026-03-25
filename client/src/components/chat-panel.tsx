@@ -4,6 +4,7 @@ import { type AgentMode, type BrandType, type ChatMode, type Persona } from "@sh
 import { PersonaSelector } from "@/components/persona-selector";
 import { Button } from "@/components/ui/button";
 import { Bot, User, Loader2, RotateCcw, Play, SkipForward, Send, MessageSquareText, Mic, ChevronDown, ChevronUp, RefreshCw, TrendingUp, TrendingDown, Smartphone, X, Search, Home, BarChart2, Briefcase, Plus } from "lucide-react";
+import { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
 import { useTypewriter } from "@/hooks/use-typewriter";
 import { useAudioRecorder } from "@/hooks/use-audio-recorder";
 import { cleanMarkdown } from "@/lib/text-cleaner";
@@ -22,6 +23,20 @@ export interface SuggestChipData {
   cardId: string;
 }
 
+export type ChartDataType = "stock_price" | "performance" | "segment";
+
+export interface StockPricePoint { date: string; price: number; }
+export interface PerfPoint { year: string; revenue: number; operatingProfit: number; }
+export interface SegmentPoint { name: string; value: number; color: string; }
+
+export interface ChartData {
+  type: ChartDataType;
+  title: string;
+  subtitle?: string;
+  period?: string;
+  data: StockPricePoint[] | PerfPoint[] | SegmentPoint[];
+}
+
 export interface SimMessage {
   id: string;
   role: "client" | "atlas";
@@ -32,6 +47,116 @@ export interface SimMessage {
   audioReady?: boolean;
   suggestChips?: SuggestChipData[];
   functionCalling?: boolean;
+  chartData?: ChartData;
+}
+
+function ChartCard({ chart }: { chart: ChartData }) {
+  if (chart.type === "stock_price") {
+    const data = chart.data as StockPricePoint[];
+    const prices = data.map((d) => d.price);
+    const minP = Math.min(...prices);
+    const maxP = Math.max(...prices);
+    const latest = prices[prices.length - 1];
+    const first = prices[0];
+    const change = latest - first;
+    const changePct = ((change / first) * 100).toFixed(2);
+    const isUp = change >= 0;
+    const formatDate = (d: string) => {
+      if (!d) return "";
+      const parts = d.split("-");
+      if (parts.length === 3) return `${parts[1]}/${parts[2]}`;
+      return d;
+    };
+    return (
+      <div className="mt-2 rounded-2xl overflow-hidden border border-white/10 bg-[#0B1628]">
+        <div className="px-4 pt-3 pb-1">
+          <div className="text-xs font-bold text-white/90 tracking-wide">{chart.title}</div>
+          {chart.subtitle && <div className="text-[10px] text-white/40 mt-0.5">{chart.subtitle}</div>}
+          <div className="flex items-baseline gap-2 mt-1">
+            <span className="text-xl font-bold text-white">{latest.toLocaleString()}원</span>
+            <span className={`text-xs font-semibold ${isUp ? "text-red-400" : "text-blue-400"}`}>
+              {isUp ? "▲" : "▼"} {Math.abs(change).toLocaleString()}원 ({isUp ? "+" : ""}{changePct}%)
+            </span>
+          </div>
+        </div>
+        <ResponsiveContainer width="100%" height={140}>
+          <LineChart data={data} margin={{ top: 4, right: 12, left: -20, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+            <XAxis dataKey="date" tickFormatter={formatDate} tick={{ fontSize: 9, fill: "rgba(255,255,255,0.4)" }} interval="preserveStartEnd" />
+            <YAxis domain={[minP * 0.98, maxP * 1.02]} tick={{ fontSize: 9, fill: "rgba(255,255,255,0.4)" }} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
+            <Tooltip
+              contentStyle={{ background: "#1a2540", border: "none", borderRadius: 8, fontSize: 11, color: "#fff" }}
+              formatter={(v: number) => [`${v.toLocaleString()}원`, "주가"]}
+              labelFormatter={formatDate}
+            />
+            <Line type="monotone" dataKey="price" stroke={isUp ? "#f87171" : "#60a5fa"} strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
+    );
+  }
+
+  if (chart.type === "performance") {
+    const data = chart.data as PerfPoint[];
+    return (
+      <div className="mt-2 rounded-2xl overflow-hidden border border-white/10 bg-[#0B1628]">
+        <div className="px-4 pt-3 pb-1">
+          <div className="text-xs font-bold text-white/90 tracking-wide">{chart.title}</div>
+          {chart.subtitle && <div className="text-[10px] text-white/40 mt-0.5">{chart.subtitle}</div>}
+        </div>
+        <ResponsiveContainer width="100%" height={160}>
+          <BarChart data={data} margin={{ top: 4, right: 12, left: -20, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+            <XAxis dataKey="year" tick={{ fontSize: 9, fill: "rgba(255,255,255,0.4)" }} />
+            <YAxis tick={{ fontSize: 9, fill: "rgba(255,255,255,0.4)" }} tickFormatter={(v) => `${v}조`} />
+            <Tooltip
+              contentStyle={{ background: "#1a2540", border: "none", borderRadius: 8, fontSize: 11, color: "#fff" }}
+              formatter={(v: number, name: string) => [`${v}조 원`, name === "revenue" ? "매출" : "영업이익"]}
+            />
+            <Legend formatter={(v) => v === "revenue" ? "매출" : "영업이익"} wrapperStyle={{ fontSize: 10, color: "rgba(255,255,255,0.5)" }} />
+            <Bar dataKey="revenue" fill="#1428A0" radius={[3, 3, 0, 0]} />
+            <Bar dataKey="operatingProfit" fill="#60A5FA" radius={[3, 3, 0, 0]} />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+    );
+  }
+
+  if (chart.type === "segment") {
+    const data = chart.data as SegmentPoint[];
+    const total = data.reduce((s, d) => s + d.value, 0);
+    return (
+      <div className="mt-2 rounded-2xl overflow-hidden border border-white/10 bg-[#0B1628]">
+        <div className="px-4 pt-3 pb-1">
+          <div className="text-xs font-bold text-white/90 tracking-wide">{chart.title}</div>
+          {chart.subtitle && <div className="text-[10px] text-white/40 mt-0.5">{chart.subtitle}</div>}
+        </div>
+        <div className="flex items-center gap-2 px-4 pb-3">
+          <ResponsiveContainer width={140} height={140}>
+            <PieChart>
+              <Pie data={data} cx="50%" cy="50%" innerRadius={38} outerRadius={58} dataKey="value" paddingAngle={2}>
+                {data.map((entry, i) => <Cell key={i} fill={entry.color} />)}
+              </Pie>
+              <Tooltip contentStyle={{ background: "#1a2540", border: "none", borderRadius: 8, fontSize: 11, color: "#fff" }} formatter={(v: number) => [`${v}조 원`, ""]} />
+            </PieChart>
+          </ResponsiveContainer>
+          <div className="flex flex-col gap-1.5 flex-1">
+            {data.map((d, i) => (
+              <div key={i} className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5">
+                  <div className="w-2.5 h-2.5 rounded-sm flex-shrink-0" style={{ background: d.color }} />
+                  <span className="text-[10px] text-white/70">{d.name}</span>
+                </div>
+                <span className="text-[10px] text-white/90 font-semibold">{((d.value / total) * 100).toFixed(0)}%</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return null;
 }
 
 function BouncingDots({ label }: { label: string }) {
@@ -990,6 +1115,9 @@ export function ChatPanel({
                           {renderSimpleMarkdown(msg.role === "atlas" ? formatPlainToMarkdown(msg.content) : msg.content)}
                         </div>
                       </div>
+                      {msg.role === "atlas" && msg.chartData && (
+                        <ChartCard chart={msg.chartData} />
+                      )}
                       {msg.role === "client" && (
                         <p className="text-[10px] text-gray-400 mt-0.5 text-right">나</p>
                       )}

@@ -730,10 +730,24 @@ export default function Dashboard() {
   const detectStaticChart = useCallback((userText: string) => {
     const t = userText.toLowerCase();
     const stockKeywords = ["추이", "차트", "그래프", "흐름", "이력", "변동", "움직"];
+    const costKeywords = ["비용", "원가", "판관비", "연구개발비", "영업비용"];
     const perfKeywords = ["실적", "매출", "영업이익", "연간", "분기", "revenue", "profit", "어닝", "재무"];
     const segKeywords = ["사업부문", "세그먼트", "dx", "ds", "부문별", "매출 구조", "사업 구조", "비중"];
     if (stockKeywords.some((k) => t.includes(k)) && lastStockChartRef.current) {
       return lastStockChartRef.current;
+    }
+    if (costKeywords.some((k) => t.includes(k))) {
+      return {
+        type: "segment" as const,
+        title: "삼성전자 비용 구조",
+        subtitle: "2025년 기준 · 매출 333.6조 원 배분 (조 원)",
+        data: [
+          { name: "매출원가", value: 202.2, color: "#1428A0" },
+          { name: "판관비 (R&D 제외)", value: 50.1, color: "#2563EB" },
+          { name: "연구개발비", value: 37.7, color: "#60A5FA" },
+          { name: "영업이익", value: 43.6, color: "#34d399" },
+        ],
+      };
     }
     if (perfKeywords.some((k) => t.includes(k))) {
       return {

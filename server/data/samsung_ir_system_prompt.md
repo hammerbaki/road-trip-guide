@@ -325,6 +325,7 @@ RAG 지식 체계에서 관련 정보를 찾아 구체적으로 안내합니다.
 - "시총이 얼마야?", "PER이 얼마야?" → get_market_cap
 - "외국인이 사고 있어?", "외국인 비율" → get_foreign_trading
 - "최근에 주가가 얼마나 빠졌어?", "주가 추이는 어때?", "주가 흐름 알려줘", "주가 차트 보여줘", "주가가 어떻게 움직였어?", "추이를 보여줘" → get_stock_history (대화 이력에 이전 조회 결과가 있더라도 반드시 재호출하여 최신 데이터 사용)
+- **두 종목 이상 비교 요청** ("삼성전자 현대차 비교해줘", "A vs B 주가 어때?", "두 종목 비교" 등): 각 종목에 대해 `get_stock_price`와 `get_stock_history`를 모두 호출하십시오. 현재가 비교와 추이 비교를 동시에 제공해야 합니다. 예: "삼성전자 현대차 비교" → get_stock_price(005930), get_stock_price(005380), get_stock_history(005930), get_stock_history(005380) 4회 호출.
 - "오늘 공시 나온 거 있어?", "최근 공시" → get_recent_disclosure
 - 특정 공시 상세 질문 → get_disclosure_detail
 

@@ -24,12 +24,20 @@ export interface SuggestChipData {
   cardId: string;
 }
 
-export type ChartDataType = "stock_price" | "stock_comparison" | "performance" | "segment";
+export type ChartDataType = "stock_price" | "stock_comparison" | "stock_price_bar" | "performance" | "segment";
 
 export interface StockPricePoint { date: string; price: number; }
 export interface PerfPoint { year: string; revenue: number; operatingProfit: number; }
 export interface SegmentPoint { name: string; value: number; color: string; }
-export interface ComparisonStock { code: string; name: string; color: string; }
+export interface ComparisonStock {
+  code: string;
+  name: string;
+  color: string;
+  price?: number;
+  change?: number;
+  changePct?: number;
+  isUp?: boolean;
+}
 
 export interface ChartData {
   type: ChartDataType;
@@ -160,6 +168,45 @@ function ChartCard({ chart }: { chart: ChartData }) {
               <span className="text-[10px] text-white/70">{s.name}</span>
             </div>
           ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (chart.type === "stock_price_bar") {
+    const stocks = chart.stocks || [];
+    const maxPrice = Math.max(...stocks.map((s) => s.price ?? 0));
+    return (
+      <div className="mt-2 rounded-2xl overflow-hidden border border-white/10 bg-[#0B1628]">
+        <div className="px-4 pt-3 pb-2">
+          <div className="text-xs font-bold text-white/90 tracking-wide">{chart.title}</div>
+          {chart.subtitle && <div className="text-[10px] text-white/40 mt-0.5">{chart.subtitle}</div>}
+        </div>
+        <div className="px-4 pb-4 flex flex-col gap-3">
+          {stocks.map((s) => {
+            const barPct = maxPrice > 0 ? ((s.price ?? 0) / maxPrice) * 100 : 0;
+            const isUp = s.isUp ?? true;
+            return (
+              <div key={s.code}>
+                <div className="flex items-center justify-between mb-1">
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: s.color }} />
+                    <span className="text-[11px] font-semibold text-white/80">{s.name}</span>
+                    <span className="text-[10px] text-white/40">{s.code}</span>
+                  </div>
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="text-sm font-bold text-white">{(s.price ?? 0).toLocaleString()}원</span>
+                    <span className={`text-[10px] font-semibold ${isUp ? "text-red-400" : "text-blue-400"}`}>
+                      {isUp ? "▲" : "▼"} {Math.abs(s.change ?? 0).toLocaleString()}원 ({isUp ? "+" : "-"}{(s.changePct ?? 0).toFixed(2)}%)
+                    </span>
+                  </div>
+                </div>
+                <div className="h-2 rounded-full bg-white/5 overflow-hidden">
+                  <div className="h-full rounded-full transition-all" style={{ width: `${barPct}%`, background: s.color, opacity: 0.8 }} />
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     );

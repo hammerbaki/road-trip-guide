@@ -27,10 +27,14 @@ export interface ComparisonStock {
   code: string;
   name: string;
   color: string;
+  price?: number;
+  change?: number;
+  changePct?: number;
+  isUp?: boolean;
 }
 
 export interface ChartData {
-  type: "stock_price" | "stock_comparison";
+  type: "stock_price" | "stock_comparison" | "stock_price_bar";
   title: string;
   subtitle?: string;
   period?: string;
@@ -66,6 +70,41 @@ interface StockHistory {
   code: string;
   period: string;
   records: { date: string; close: number }[];
+}
+
+interface CapturedPrice {
+  code: string;
+  price: number;
+  change: number;
+  changePct: number;
+  isUp: boolean;
+  asOf: string;
+}
+
+function parseKoreanNum(s: string): number {
+  return Number(String(s).replace(/[,\s원]/g, "")) || 0;
+}
+
+function buildPriceBarChart(prices: CapturedPrice[]): ChartData | undefined {
+  if (prices.length < 2) return undefined;
+  const stocks: ComparisonStock[] = prices.map((p, i) => ({
+    code: p.code,
+    name: getStockName(p.code),
+    color: STOCK_COLORS[i % STOCK_COLORS.length],
+    price: p.price,
+    change: p.change,
+    changePct: p.changePct,
+    isUp: p.isUp,
+  }));
+  const names = stocks.map((s) => s.name).join(" vs ");
+  const asOf = prices[0]?.asOf || "";
+  return {
+    type: "stock_price_bar",
+    title: `${names} 현재가 비교`,
+    subtitle: asOf ? `${asOf} 기준 실시간 현재가` : "실시간 현재가 기준",
+    stocks,
+    data: [],
+  };
 }
 
 function buildChartData(histories: StockHistory[]): ChartData | undefined {
@@ -268,6 +307,7 @@ export async function getSamsungIRResponse(ctx: SamsungIRChatContext): Promise<S
 
   let usedFunctionCalling = false;
   const capturedHistories: StockHistory[] = [];
+  const capturedPrices: CapturedPrice[] = [];
   const MAX_TOOL_ROUNDS = 5;
 
   for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
@@ -317,6 +357,21 @@ export async function getSamsungIRResponse(ctx: SamsungIRChatContext): Promise<S
           }
         }
 
+        if (fnName === "get_stock_price" && toolResult && typeof toolResult === "object" && !("error" in (toolResult as object))) {
+          const result = toolResult as { stock_code?: string; current_price?: string; change?: string; change_rate?: string; as_of_spoken?: string; as_of?: string };
+          const stockCode = result.stock_code || (fnArgs.stock_code as string) || "005930";
+          if (result.current_price && !capturedPrices.some((p) => p.code === stockCode)) {
+            const price = parseKoreanNum(result.current_price);
+            const change = parseKoreanNum(result.change || "0");
+            const rateStr = (result.change_rate || "0").replace(/[+%]/g, "").replace(",", ".");
+            const changePct = Math.abs(parseFloat(rateStr)) || 0;
+            const isUp = (result.change_rate || "").startsWith("+") || change > 0;
+            const asOf = result.as_of_spoken || result.as_of || "";
+            capturedPrices.push({ code: stockCode, price, change: isUp ? Math.abs(change) : -Math.abs(change), changePct, isUp, asOf });
+            console.log(`[SamsungIR] Captured stock price: ${stockCode} ${price}원 (${result.change_rate})`);
+          }
+        }
+
         messages.push({
           role: "tool",
           tool_call_id: toolCall.id,
@@ -332,7 +387,10 @@ export async function getSamsungIRResponse(ctx: SamsungIRChatContext): Promise<S
       console.log(`[SamsungIR] WARNING: empty content at round ${round + 1}. finish_reason=${finishReason}`);
     }
     console.log(`[SamsungIR] Final response (round ${round + 1}): ${reply.substring(0, 120)}`);
-    const chartData = buildChartData(capturedHistories);
+    const historyChart = buildChartData(capturedHistories);
+    const priceBarChart = capturedPrices.length >= 2 ? buildPriceBarChart(capturedPrices) : undefined;
+    const chartData = historyChart ?? priceBarChart;
+    console.log(`[SamsungIR] Chart: histories=${capturedHistories.length}, prices=${capturedPrices.length}, type=${chartData?.type ?? "none"}`);
     return { reply, usedFunctionCalling, chartData };
   }
 

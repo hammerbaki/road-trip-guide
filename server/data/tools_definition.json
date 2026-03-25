@@ -103,7 +103,7 @@
   },
   {
     "name": "get_kospi_index",
-    "description": "KOSPI 지수 시세를 조회합니다. KOSPI 종합지수, 전일대비, 등락률을 반환합니다. 투자자가 '시장 상황', '코스피 어때?', '지수가 얼마야' 등을 물을 때 호출합니다.",
+    "description": "KOSPI 지수 현재 시세를 조회합니다. KOSPI 종합지수, 전일대비, 등락률을 반환합니다. 투자자가 '시장 상황', '코스피 어때?', '지수가 얼마야' 등 현재 수치를 물을 때 호출합니다.",
     "input_schema": {
       "type": "object",
       "properties": {
@@ -111,6 +111,22 @@
           "type": "string",
           "description": "조회 날짜 (YYYYMMDD). 미지정 시 가장 최근 영업일 자동 조회",
           "default": ""
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "get_kospi_history",
+    "description": "KOSPI 지수의 일별 이력(추이)을 조회합니다. 지정 기간의 일별 종가 데이터를 반환하며 차트 시각화에 사용됩니다. 투자자가 '코스피 추이', '지수 흐름', '코스피 차트', '최근 시장 흐름', '코스피 1개월' 등 기간별 추이를 물을 때 반드시 호출합니다.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "period": {
+          "type": "string",
+          "enum": ["1week", "1month", "3months", "6months", "1year"],
+          "description": "조회 기간. 기본값 1month",
+          "default": "1month"
         }
       },
       "required": []

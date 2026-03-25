@@ -523,6 +523,59 @@ export async function getKospiIndex(date = ""): Promise<Record<string, string>> 
   }
 }
 
+/**
+ * KOSPI 지수 일별 이력 조회 (추이 차트용).
+ * Naver 모바일 API — m.stock.naver.com/api/index/KOSPI/price
+ */
+export async function getKospiHistory(period = "1month"): Promise<Record<string, unknown>> {
+  try {
+    const PERIOD_DAYS: Record<string, number> = {
+      "1week": 7, "1month": 30, "3months": 90, "6months": 180, "1year": 365,
+    };
+    const days = PERIOD_DAYS[period] ?? 30;
+
+    const now = new Date();
+    const kst = new Date(now.getTime() + 9 * 60 * 60 * 1000);
+
+    const fmt = (d: Date) =>
+      `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}`;
+
+    const endDate = fmt(kst);
+    const startKst = new Date(kst.getTime() - days * 24 * 60 * 60 * 1000);
+    const startDate = fmt(startKst);
+
+    const { data } = await axios.get("https://m.stock.naver.com/api/index/KOSPI/price", {
+      params: { startTime: startDate, endTime: endDate, timeframe: "day" },
+      headers: { "User-Agent": NAVER_HEADERS["User-Agent"] },
+      timeout: 10000,
+    });
+
+    const items: any[] = Array.isArray(data) ? data : [];
+    const records = items
+      .map((item: any) => {
+        const dateRaw: string = item.localDate ?? (item.localDatetime ?? "").substring(0, 8) ?? "";
+        const closeRaw: string = item.closePrice ?? "0";
+        const close = parseFloat(closeRaw.replace(/,/g, ""));
+        if (!dateRaw || close <= 0) return null;
+        return { date: dateRaw, close };
+      })
+      .filter(Boolean)
+      .reverse() as { date: string; close: number }[];
+
+    console.log(`[Tool] get_kospi_history (Naver): ${records.length} records for ${period}`);
+    return {
+      index_name: "KOSPI",
+      period,
+      records,
+      source: "Naver Finance",
+      as_of: new Date().toLocaleString("ko-KR", { timeZone: "Asia/Seoul" }),
+    };
+  } catch (e: unknown) {
+    console.error("[Tool] get_kospi_history error:", e instanceof Error ? e.message : e);
+    return { error: "KOSPI 지수 추이 조회가 일시적으로 어렵습니다. 잠시 후 다시 시도해 주세요." };
+  }
+}
+
 // ─── 디스패처 ───────────────────────────────────────────────────────────────
 
 export type ToolName =
@@ -532,7 +585,8 @@ export type ToolName =
   | "get_stock_history"
   | "get_recent_disclosure"
   | "get_disclosure_detail"
-  | "get_kospi_index";
+  | "get_kospi_index"
+  | "get_kospi_history";
 
 export async function dispatchTool(
   name: ToolName,
@@ -559,6 +613,8 @@ export async function dispatchTool(
       return getDisclosureDetail(args.rcept_no as string);
     case "get_kospi_index":
       return getKospiIndex((args.date as string) || "");
+    case "get_kospi_history":
+      return getKospiHistory((args.period as string) || "1month");
     default:
       return { error: `알 수 없는 함수: ${name}` };
   }

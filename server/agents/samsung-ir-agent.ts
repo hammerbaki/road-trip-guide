@@ -55,6 +55,7 @@ const STOCK_NAMES: Record<string, string> = {
   "207940": "삼성바이오로직스",
   "006400": "삼성SDI",
   "051910": "LG화학",
+  "KOSPI": "코스피",
 };
 
 function getStockName(code: string): string {
@@ -153,10 +154,11 @@ function buildChartData(histories: StockHistory[]): ChartData | undefined {
   if (histories.length === 1) {
     const h = histories[0];
     const name = getStockName(h.code);
+    const isIndex = h.code === "KOSPI";
     return {
       type: "stock_price",
-      title: `${name} 주가 추이`,
-      subtitle: `${h.code} · ${getPeriodLabel(h.period)} 기준`,
+      title: `${name} ${isIndex ? "지수" : "주가"} 추이`,
+      subtitle: isIndex ? `코스피 · ${getPeriodLabel(h.period)} 일별 종가` : `${h.code} · ${getPeriodLabel(h.period)} 기준`,
       period: h.period,
       data: h.records
         .slice()
@@ -393,6 +395,18 @@ export async function getSamsungIRResponse(ctx: SamsungIRChatContext): Promise<S
             if (!alreadyCaptured) {
               capturedHistories.push({ code: stockCode, period, records: result.records });
               console.log(`[SamsungIR] Captured stock history: ${stockCode} (${period}), ${result.records.length} records`);
+            }
+          }
+        }
+
+        if (fnName === "get_kospi_history" && toolResult && typeof toolResult === "object" && !("error" in (toolResult as object))) {
+          const result = toolResult as { records?: { date: string; close: number }[]; period?: string };
+          const period = (result.period as string) || (fnArgs.period as string) || "1month";
+          if (result.records && result.records.length > 0) {
+            const alreadyCaptured = capturedHistories.some((h) => h.code === "KOSPI");
+            if (!alreadyCaptured) {
+              capturedHistories.push({ code: "KOSPI", period, records: result.records });
+              console.log(`[SamsungIR] Captured KOSPI history: (${period}), ${result.records.length} records`);
             }
           }
         }

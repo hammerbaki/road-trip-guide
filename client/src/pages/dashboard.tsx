@@ -3,7 +3,7 @@ import { MessageCircle, ChevronDown } from "lucide-react";
 import { type AgentMode, type BrandType, type ChatMode, type EvaluationResult, type Persona, type Session, blackyakPersonas, kleannaraPersonas, kaimPersonas, careerPersonas, clevelPersonas, conferencePersonas, samsungIRPersonas } from "@shared/schema";
 import { ModeSwitcher } from "@/components/mode-switcher";
 import { BrandSelector } from "@/components/brand-selector";
-import { ChatPanel, type SimMessage, type VoiceMode } from "@/components/chat-panel";
+import { ChatPanel, type SimMessage, type VoiceMode, type ChartData } from "@/components/chat-panel";
 import { EvaluationDashboard } from "@/components/evaluation-dashboard";
 import { HistorySidebar } from "@/components/history-sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -53,6 +53,7 @@ export default function Dashboard() {
   const [typingMessageId, setTypingMessageId] = useState<string | null>(null);
   const [pendingChainMsgs, setPendingChainMsgs] = useState<SimMessage[]>([]);
   const [sessionId, setSessionId] = useState<number | null>(null);
+  const lastStockChartRef = useRef<ChartData | undefined>(undefined);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [viewingSession, setViewingSession] = useState<Session | null>(null);
   const greetingFetchedRef = useRef(false);
@@ -728,8 +729,12 @@ export default function Dashboard() {
 
   const detectStaticChart = useCallback((userText: string) => {
     const t = userText.toLowerCase();
+    const stockKeywords = ["추이", "차트", "그래프", "흐름", "이력", "변동", "움직"];
     const perfKeywords = ["실적", "매출", "영업이익", "연간", "분기", "revenue", "profit", "어닝", "재무"];
     const segKeywords = ["사업부문", "세그먼트", "dx", "ds", "부문별", "매출 구조", "사업 구조", "비중"];
+    if (stockKeywords.some((k) => t.includes(k)) && lastStockChartRef.current) {
+      return lastStockChartRef.current;
+    }
     if (perfKeywords.some((k) => t.includes(k))) {
       return {
         type: "performance" as const,
@@ -804,6 +809,10 @@ export default function Dashboard() {
         throw new Error("서버에서 응답을 생성하지 못했습니다.");
       }
 
+      const resolvedChart = data.chart_data ?? detectStaticChart(text);
+      if (data.chart_data?.type === "stock_price") {
+        lastStockChartRef.current = data.chart_data;
+      }
       const atlasMsg: SimMessage = {
         id: `${now + 1}-atlas`,
         role: "atlas",
@@ -811,7 +820,7 @@ export default function Dashboard() {
         timestamp: now + 1,
         fadeIn: true,
         functionCalling: data.function_calling === true,
-        chartData: data.chart_data ?? detectStaticChart(text),
+        chartData: resolvedChart,
       };
       const allMsgs = [...withClient, atlasMsg];
       setMessages(allMsgs);

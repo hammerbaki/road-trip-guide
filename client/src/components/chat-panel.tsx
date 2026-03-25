@@ -4,7 +4,7 @@ import { type AgentMode, type BrandType, type ChatMode, type Persona } from "@sh
 import { PersonaSelector } from "@/components/persona-selector";
 import { Button } from "@/components/ui/button";
 import { Bot, User, Loader2, RotateCcw, Play, SkipForward, Send, MessageSquareText, Mic, ChevronDown, ChevronUp, RefreshCw, TrendingUp, TrendingDown, Smartphone, X, Search, Home, BarChart2, Briefcase, Plus } from "lucide-react";
-import { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
+import { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { useTypewriter } from "@/hooks/use-typewriter";
 import { useAudioRecorder } from "@/hooks/use-audio-recorder";
 import { cleanMarkdown } from "@/lib/text-cleaner";
@@ -107,7 +107,7 @@ function ChartCard({ chart }: { chart: ChartData }) {
           <div className="text-xs font-bold text-white/90 tracking-wide">{chart.title}</div>
           {chart.subtitle && <div className="text-[10px] text-white/40 mt-0.5">{chart.subtitle}</div>}
         </div>
-        <ResponsiveContainer width="100%" height={160}>
+        <ResponsiveContainer width="100%" height={150}>
           <BarChart data={data} margin={{ top: 4, right: 12, left: -20, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
             <XAxis dataKey="year" tick={{ fontSize: 9, fill: "rgba(255,255,255,0.4)" }} />
@@ -118,11 +118,20 @@ function ChartCard({ chart }: { chart: ChartData }) {
               labelStyle={{ color: "rgba(255,255,255,0.55)", marginBottom: 2 }}
               formatter={(v: number, name: string) => [`${v}조 원`, name === "revenue" ? "매출" : "영업이익"]}
             />
-            <Legend formatter={(v) => v === "revenue" ? "매출" : "영업이익"} wrapperStyle={{ fontSize: 10 }} itemStyle={{ color: "rgba(255,255,255,0.7)" }} />
-            <Bar dataKey="revenue" fill="#1428A0" radius={[3, 3, 0, 0]} />
+            <Bar dataKey="revenue" fill="#2563EB" radius={[3, 3, 0, 0]} />
             <Bar dataKey="operatingProfit" fill="#60A5FA" radius={[3, 3, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
+        <div className="flex items-center justify-center gap-4 pb-3">
+          <div className="flex items-center gap-1.5">
+            <div className="w-3 h-2.5 rounded-sm bg-[#2563EB]" />
+            <span className="text-[10px] text-white/70">매출</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <div className="w-3 h-2.5 rounded-sm bg-[#60A5FA]" />
+            <span className="text-[10px] text-white/70">영업이익</span>
+          </div>
+        </div>
       </div>
     );
   }

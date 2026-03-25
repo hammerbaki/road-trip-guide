@@ -53,7 +53,7 @@ export default function Dashboard() {
   const [typingMessageId, setTypingMessageId] = useState<string | null>(null);
   const [pendingChainMsgs, setPendingChainMsgs] = useState<SimMessage[]>([]);
   const [sessionId, setSessionId] = useState<number | null>(null);
-  const lastStockChartRef = useRef<ChartData | undefined>(undefined);
+  const lastStockChartRef = useRef<ChartData[] | undefined>(undefined);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [viewingSession, setViewingSession] = useState<Session | null>(null);
   const greetingFetchedRef = useRef(false);
@@ -633,12 +633,14 @@ export default function Dashboard() {
         ];
 
         if (clientData.atlas_message) {
+          const initApiCharts: ChartData[] = Array.isArray(clientData.charts) ? clientData.charts : [];
           chainMsgs.push({
             id: `${now + 2}-atlas`,
             role: "atlas",
             content: clientData.atlas_message,
             timestamp: now + 2,
             fadeIn: true,
+            charts: initApiCharts.length > 0 ? initApiCharts : undefined,
           });
         }
 
@@ -700,12 +702,14 @@ export default function Dashboard() {
         });
       }
 
+      const autoApiCharts: ChartData[] = Array.isArray(data.charts) ? data.charts : [];
       chainMsgs.push({
         id: `${now + 1}-atlas`,
         role: "atlas",
         content: data.atlas_message,
         timestamp: now + 1,
         fadeIn: true,
+        charts: autoApiCharts.length > 0 ? autoApiCharts : undefined,
       });
 
       setPendingChainMsgs(chainMsgs);
@@ -737,7 +741,7 @@ export default function Dashboard() {
       return lastStockChartRef.current;
     }
     if (costKeywords.some((k) => t.includes(k))) {
-      return {
+      return [{
         type: "segment" as const,
         title: "삼성전자 비용 구조",
         subtitle: "2025년 기준 · 매출 333.6조 원 배분 (조 원)",
@@ -747,10 +751,10 @@ export default function Dashboard() {
           { name: "연구개발비", value: 37.7, color: "#60A5FA" },
           { name: "영업이익", value: 43.6, color: "#34d399" },
         ],
-      };
+      }];
     }
     if (perfKeywords.some((k) => t.includes(k))) {
-      return {
+      return [{
         type: "performance" as const,
         title: "삼성전자 연간 실적",
         subtitle: "2021~2025년 (조 원)",
@@ -761,10 +765,10 @@ export default function Dashboard() {
           { year: "2024", revenue: 300.9, operatingProfit: 32.7 },
           { year: "2025", revenue: 333.6, operatingProfit: 43.6 },
         ],
-      };
+      }];
     }
     if (segKeywords.some((k) => t.includes(k))) {
-      return {
+      return [{
         type: "segment" as const,
         title: "삼성전자 사업부문 매출",
         subtitle: "2025년 기준 (조 원)",
@@ -774,7 +778,7 @@ export default function Dashboard() {
           { name: "SDC", value: 29.8, color: "#60A5FA" },
           { name: "Harman", value: 15.8, color: "#93C5FD" },
         ],
-      };
+      }];
     }
     return undefined;
   }, []);
@@ -823,10 +827,11 @@ export default function Dashboard() {
         throw new Error("서버에서 응답을 생성하지 못했습니다.");
       }
 
-      const resolvedChart = data.chart_data ?? detectStaticChart(text);
-      if (data.chart_data?.type === "stock_price" || data.chart_data?.type === "stock_comparison" || data.chart_data?.type === "stock_price_bar") {
-        lastStockChartRef.current = data.chart_data;
-      }
+      const apiCharts: ChartData[] = Array.isArray(data.charts) ? data.charts : [];
+      const stockChartTypes = ["stock_price", "stock_comparison", "stock_price_bar"] as const;
+      const stockCharts = apiCharts.filter((c) => stockChartTypes.includes(c.type as (typeof stockChartTypes)[number]));
+      if (stockCharts.length > 0) lastStockChartRef.current = stockCharts;
+      const resolvedCharts = apiCharts.length > 0 ? apiCharts : (detectStaticChart(text) ?? []);
       const atlasMsg: SimMessage = {
         id: `${now + 1}-atlas`,
         role: "atlas",
@@ -834,7 +839,7 @@ export default function Dashboard() {
         timestamp: now + 1,
         fadeIn: true,
         functionCalling: data.function_calling === true,
-        chartData: resolvedChart,
+        charts: resolvedCharts.length > 0 ? resolvedCharts : undefined,
       };
       const allMsgs = [...withClient, atlasMsg];
       setMessages(allMsgs);

@@ -171,8 +171,8 @@ function buildChartData(histories: StockHistory[]): ChartData | undefined {
 
   return {
     type: "stock_comparison",
-    title: `${names} 주가 비교`,
-    subtitle: `${periodLabel} 기준 · 기준일 대비 등락률 (%)`,
+    title: `${names} 등락률 추이 비교`,
+    subtitle: `${periodLabel} 기준 · 기준일 대비 등락률 (%) — 절대 주가 아님`,
     period: histories[0].period,
     stocks,
     data,
@@ -182,7 +182,7 @@ function buildChartData(histories: StockHistory[]): ChartData | undefined {
 export interface SamsungIRResponse {
   reply: string;
   usedFunctionCalling: boolean;
-  chartData?: ChartData;
+  charts: ChartData[];
 }
 
 function loadFile(filename: string): string | null {
@@ -391,11 +391,13 @@ export async function getSamsungIRResponse(ctx: SamsungIRChatContext): Promise<S
     console.log(`[SamsungIR] Final response (round ${round + 1}): ${reply.substring(0, 120)}`);
     const historyChart = buildChartData(capturedHistories);
     const priceBarChart = capturedPrices.length >= 1 ? buildPriceBarChart(capturedPrices) : undefined;
-    const chartData = historyChart ?? priceBarChart;
-    console.log(`[SamsungIR] Chart: histories=${capturedHistories.length}, prices=${capturedPrices.length}, type=${chartData?.type ?? "none"}`);
-    return { reply, usedFunctionCalling, chartData };
+    const charts: ChartData[] = [];
+    if (historyChart) charts.push(historyChart);
+    if (priceBarChart) charts.push(priceBarChart);
+    console.log(`[SamsungIR] Charts: histories=${capturedHistories.length}, prices=${capturedPrices.length}, count=${charts.length}, types=${charts.map((c) => c.type).join("+") || "none"}`);
+    return { reply, usedFunctionCalling, charts };
   }
 
   console.log("[SamsungIR] Reached max tool rounds without final answer");
-  return { reply: "죄송합니다, 요청 처리 중 오류가 발생했습니다. 다시 시도해 주세요.", usedFunctionCalling };
+  return { reply: "죄송합니다, 요청 처리 중 오류가 발생했습니다. 다시 시도해 주세요.", usedFunctionCalling, charts: [] };
 }

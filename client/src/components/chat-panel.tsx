@@ -58,7 +58,7 @@ export interface SimMessage {
   audioReady?: boolean;
   suggestChips?: SuggestChipData[];
   functionCalling?: boolean;
-  chartData?: ChartData;
+  charts?: ChartData[];
 }
 
 function ChartCard({ chart }: { chart: ChartData }) {
@@ -1258,8 +1258,10 @@ export function ChatPanel({
                           {renderSimpleMarkdown(msg.role === "atlas" ? formatPlainToMarkdown(msg.content) : msg.content)}
                         </div>
                       </div>
-                      {msg.role === "atlas" && msg.chartData && (
-                        <ChartCard chart={msg.chartData} />
+                      {msg.role === "atlas" && msg.charts && msg.charts.length > 0 && (
+                        <div className="flex flex-col gap-2">
+                          {msg.charts.map((c, ci) => <ChartCard key={ci} chart={c} />)}
+                        </div>
                       )}
                       {msg.role === "client" && (
                         <p className="text-[10px] text-gray-400 mt-0.5 text-right">나</p>

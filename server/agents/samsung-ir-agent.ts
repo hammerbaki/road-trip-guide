@@ -210,7 +210,7 @@ function buildChartData(histories: StockHistory[]): ChartData | undefined {
   return {
     type: "stock_comparison",
     title: `${names} 등락률 추이 비교`,
-    subtitle: `${periodLabel} 기준 · 기준일 대비 등락률 (%) — 절대 주가 아님`,
+    subtitle: `${periodLabel} 기준 · 기준일 대비 등락률 (%) — 주가 추이가 아닙니다`,
     period: histories[0].period,
     stocks,
     data,
@@ -427,11 +427,9 @@ export async function getSamsungIRResponse(ctx: SamsungIRChatContext): Promise<S
       console.log(`[SamsungIR] WARNING: empty content at round ${round + 1}. finish_reason=${finishReason}`);
     }
     console.log(`[SamsungIR] Final response (round ${round + 1}): ${reply.substring(0, 120)}`);
-    const dualPriceChart = buildDualPriceChart(capturedHistories);
     const historyChart = buildChartData(capturedHistories);
     const priceBarChart = capturedPrices.length >= 1 ? buildPriceBarChart(capturedPrices) : undefined;
     const charts: ChartData[] = [];
-    if (dualPriceChart) charts.push(dualPriceChart);
     if (historyChart) charts.push(historyChart);
     if (priceBarChart) charts.push(priceBarChart);
     console.log(`[SamsungIR] Charts: histories=${capturedHistories.length}, prices=${capturedPrices.length}, count=${charts.length}, types=${charts.map((c) => c.type).join("+") || "none"}`);

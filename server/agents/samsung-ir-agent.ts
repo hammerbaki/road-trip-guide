@@ -142,7 +142,7 @@ export async function getSamsungIRResponse(ctx: SamsungIRChatContext): Promise<S
     0
   );
   console.log(
-    `[SamsungIR] PRE-FLIGHT: model=o4-mini, messages=${messages.length}, payload=${payloadSize} chars, tools=${tools.length}, history=${recentHistory.length}`
+    `[SamsungIR] PRE-FLIGHT: model=gpt-4.1, messages=${messages.length}, payload=${payloadSize} chars, tools=${tools.length}, history=${recentHistory.length}`
   );
 
   let usedFunctionCalling = false;
@@ -150,10 +150,10 @@ export async function getSamsungIRResponse(ctx: SamsungIRChatContext): Promise<S
 
   for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
     const response = await openai.chat.completions.create({
-      model: "o4-mini",
+      model: "gpt-4.1",
       messages,
       ...(tools.length > 0 ? { tools } : {}),
-      max_completion_tokens: 4096,
+      max_tokens: 4096,
     });
 
     const choice = response.choices[0];

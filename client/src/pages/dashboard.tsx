@@ -734,9 +734,8 @@ export default function Dashboard() {
       return {
         type: "performance" as const,
         title: "삼성전자 연간 실적",
-        subtitle: "2020~2025년 (조 원)",
+        subtitle: "2021~2025년 (조 원)",
         data: [
-          { year: "2020", revenue: 236.8, operatingProfit: 36.0 },
           { year: "2021", revenue: 279.6, operatingProfit: 51.6 },
           { year: "2022", revenue: 302.2, operatingProfit: 43.4 },
           { year: "2023", revenue: 258.9, operatingProfit: 6.6 },

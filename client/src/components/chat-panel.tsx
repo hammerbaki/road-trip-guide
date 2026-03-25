@@ -86,7 +86,9 @@ function ChartCard({ chart }: { chart: ChartData }) {
             <XAxis dataKey="date" tickFormatter={formatDate} tick={{ fontSize: 9, fill: "rgba(255,255,255,0.4)" }} interval="preserveStartEnd" />
             <YAxis domain={[minP * 0.98, maxP * 1.02]} tick={{ fontSize: 9, fill: "rgba(255,255,255,0.4)" }} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
             <Tooltip
-              contentStyle={{ background: "#1a2540", border: "none", borderRadius: 8, fontSize: 11, color: "#fff" }}
+              contentStyle={{ background: "#1a2540", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, fontSize: 11 }}
+              itemStyle={{ color: "#fff" }}
+              labelStyle={{ color: "rgba(255,255,255,0.55)", marginBottom: 2 }}
               formatter={(v: number) => [`${v.toLocaleString()}원`, "주가"]}
               labelFormatter={formatDate}
             />
@@ -111,10 +113,12 @@ function ChartCard({ chart }: { chart: ChartData }) {
             <XAxis dataKey="year" tick={{ fontSize: 9, fill: "rgba(255,255,255,0.4)" }} />
             <YAxis tick={{ fontSize: 9, fill: "rgba(255,255,255,0.4)" }} tickFormatter={(v) => `${v}조`} />
             <Tooltip
-              contentStyle={{ background: "#1a2540", border: "none", borderRadius: 8, fontSize: 11, color: "#fff" }}
+              contentStyle={{ background: "#1a2540", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, fontSize: 11 }}
+              itemStyle={{ color: "#fff" }}
+              labelStyle={{ color: "rgba(255,255,255,0.55)", marginBottom: 2 }}
               formatter={(v: number, name: string) => [`${v}조 원`, name === "revenue" ? "매출" : "영업이익"]}
             />
-            <Legend formatter={(v) => v === "revenue" ? "매출" : "영업이익"} wrapperStyle={{ fontSize: 10, color: "rgba(255,255,255,0.5)" }} />
+            <Legend formatter={(v) => v === "revenue" ? "매출" : "영업이익"} wrapperStyle={{ fontSize: 10 }} itemStyle={{ color: "rgba(255,255,255,0.7)" }} />
             <Bar dataKey="revenue" fill="#1428A0" radius={[3, 3, 0, 0]} />
             <Bar dataKey="operatingProfit" fill="#60A5FA" radius={[3, 3, 0, 0]} />
           </BarChart>
@@ -138,7 +142,12 @@ function ChartCard({ chart }: { chart: ChartData }) {
               <Pie data={data} cx="50%" cy="50%" innerRadius={38} outerRadius={58} dataKey="value" paddingAngle={2}>
                 {data.map((entry, i) => <Cell key={i} fill={entry.color} />)}
               </Pie>
-              <Tooltip contentStyle={{ background: "#1a2540", border: "none", borderRadius: 8, fontSize: 11, color: "#fff" }} formatter={(v: number) => [`${v}조 원`, ""]} />
+              <Tooltip
+                contentStyle={{ background: "#1a2540", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, fontSize: 11 }}
+                itemStyle={{ color: "#fff" }}
+                labelStyle={{ color: "rgba(255,255,255,0.55)" }}
+                formatter={(v: number) => [`${v}조 원`, ""]}
+              />
             </PieChart>
           </ResponsiveContainer>
           <div className="flex flex-col gap-1.5 flex-1">

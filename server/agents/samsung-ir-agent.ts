@@ -86,7 +86,7 @@ function parseKoreanNum(s: string): number {
 }
 
 function buildPriceBarChart(prices: CapturedPrice[]): ChartData | undefined {
-  if (prices.length < 2) return undefined;
+  if (prices.length < 1) return undefined;
   const stocks: ComparisonStock[] = prices.map((p, i) => ({
     code: p.code,
     name: getStockName(p.code),
@@ -96,11 +96,13 @@ function buildPriceBarChart(prices: CapturedPrice[]): ChartData | undefined {
     changePct: p.changePct,
     isUp: p.isUp,
   }));
-  const names = stocks.map((s) => s.name).join(" vs ");
   const asOf = prices[0]?.asOf || "";
+  const title = stocks.length === 1
+    ? `${stocks[0].name} 현재가`
+    : `${stocks.map((s) => s.name).join(" vs ")} 현재가 비교`;
   return {
     type: "stock_price_bar",
-    title: `${names} 현재가 비교`,
+    title,
     subtitle: asOf ? `${asOf} 기준 실시간 현재가` : "실시간 현재가 기준",
     stocks,
     data: [],
@@ -388,7 +390,7 @@ export async function getSamsungIRResponse(ctx: SamsungIRChatContext): Promise<S
     }
     console.log(`[SamsungIR] Final response (round ${round + 1}): ${reply.substring(0, 120)}`);
     const historyChart = buildChartData(capturedHistories);
-    const priceBarChart = capturedPrices.length >= 2 ? buildPriceBarChart(capturedPrices) : undefined;
+    const priceBarChart = capturedPrices.length >= 1 ? buildPriceBarChart(capturedPrices) : undefined;
     const chartData = historyChart ?? priceBarChart;
     console.log(`[SamsungIR] Chart: histories=${capturedHistories.length}, prices=${capturedPrices.length}, type=${chartData?.type ?? "none"}`);
     return { reply, usedFunctionCalling, chartData };

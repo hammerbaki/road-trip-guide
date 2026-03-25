@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { type AgentMode, type BrandType, type ChatMode, type Persona } from "@shared/schema";
 import { PersonaSelector } from "@/components/persona-selector";
 import { Button } from "@/components/ui/button";
-import { Bot, User, Loader2, RotateCcw, Play, SkipForward, Send, MessageSquareText, Mic, ChevronDown, ChevronUp, RefreshCw, TrendingUp, TrendingDown, Smartphone, X, Search, Home, BarChart2, Briefcase, Plus } from "lucide-react";
+import { Bot, User, Loader2, RotateCcw, Play, SkipForward, Send, MessageSquareText, Mic, ChevronDown, ChevronUp, RefreshCw, TrendingUp, TrendingDown, Smartphone, X, Search, Home, BarChart2, Briefcase, Plus, Square, Volume2 } from "lucide-react";
 import { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { useTypewriter } from "@/hooks/use-typewriter";
 import { useAudioRecorder } from "@/hooks/use-audio-recorder";
@@ -1357,8 +1357,54 @@ export function ChatPanel({
               </div>
             )}
 
+            {/* 음성 상태 배너 */}
+            {(isRecording || isTranscribing || isAgentSpeaking) && (
+              <div className={`px-4 py-2 shrink-0 flex items-center gap-2 ${
+                isRecording ? "bg-red-50 border-t border-red-200" :
+                isTranscribing ? "bg-blue-50 border-t border-blue-200" :
+                "bg-amber-50 border-t border-amber-200"
+              }`}>
+                {isRecording && (
+                  <>
+                    <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse shrink-0" />
+                    <span className="text-[12px] text-red-600 font-medium flex-1">🎤 듣고 있습니다... 버튼을 눌러 전송</span>
+                    <button
+                      onClick={handleMicClick}
+                      className="text-[11px] font-semibold text-red-500 border border-red-300 rounded-full px-2 py-0.5 hover:bg-red-100"
+                      data-testid="button-mobile-stop-record"
+                    >전송</button>
+                  </>
+                )}
+                {isTranscribing && (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 text-blue-500 animate-spin shrink-0" />
+                    <span className="text-[12px] text-blue-600 font-medium flex-1">⏳ 텍스트로 변환하는 중...</span>
+                  </>
+                )}
+                {isAgentSpeaking && !isRecording && !isTranscribing && (
+                  <>
+                    <Volume2 className="w-3.5 h-3.5 text-amber-500 animate-pulse shrink-0" />
+                    <span className="text-[12px] text-amber-600 font-medium flex-1">아틀라스가 말하는 중...</span>
+                    <button
+                      onClick={onStopAudio}
+                      className="flex items-center gap-1 text-[11px] font-semibold text-amber-600 border border-amber-400 rounded-full px-2 py-0.5 hover:bg-amber-100 active:bg-amber-200"
+                      data-testid="button-mobile-stop-audio"
+                    >
+                      <Square className="w-2.5 h-2.5 fill-amber-500" />중지
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+
+            {/* 입력바 */}
             <div className="bg-white border-t border-gray-100 px-3 py-2.5 shrink-0">
-              <div className="flex items-center gap-2 bg-[#F2F4F8] rounded-full px-3 py-2">
+              <div className={`flex items-center gap-2 rounded-full px-3 py-2 transition-all ${
+                isRecording ? "bg-red-50 ring-1 ring-red-300" :
+                isTranscribing ? "bg-blue-50 ring-1 ring-blue-300" :
+                isAgentSpeaking ? "bg-amber-50 ring-1 ring-amber-300" :
+                "bg-[#F2F4F8]"
+              }`}>
                 <button
                   className="text-gray-400 hover:text-[#1428A0] transition-colors shrink-0"
                   data-testid="button-mobile-attach"
@@ -1368,33 +1414,71 @@ export function ChatPanel({
                 <input
                   ref={mobileInputRef}
                   type="text"
-                  value={mobileInputText}
+                  value={isRecording ? "" : mobileInputText}
                   onChange={(e) => setMobileInputText(e.target.value)}
                   onKeyDown={handleMobileKeyDown}
-                  placeholder="삼성전자 IR에 질문하세요..."
-                  disabled={isLoading || isTyping}
-                  className="flex-1 bg-transparent text-[13px] text-gray-700 placeholder:text-gray-400 focus:outline-none disabled:opacity-50"
+                  placeholder={
+                    isRecording ? "🎤 녹음 중..." :
+                    isTranscribing ? "변환 중..." :
+                    isAgentSpeaking ? "아틀라스 응답 중..." :
+                    "삼성전자 IR에 질문하세요..."
+                  }
+                  disabled={isLoading || isTyping || isRecording || isTranscribing}
+                  readOnly={isRecording}
+                  className={`flex-1 bg-transparent text-[13px] placeholder:text-gray-400 focus:outline-none disabled:opacity-60 ${
+                    isRecording ? "text-red-500 font-medium" :
+                    isAgentSpeaking ? "text-amber-600" :
+                    "text-gray-700"
+                  }`}
                   data-testid="input-mobile-message"
                 />
+                {/* 마이크 버튼 - 상태에 따라 변화 */}
                 <button
                   onClick={handleMicClick}
-                  className="text-gray-400 hover:text-[#1428A0] transition-colors shrink-0"
+                  disabled={(isLoading && !isRecording) || isTranscribing}
+                  className={`relative w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-all ${
+                    isRecording
+                      ? "bg-red-500 text-white"
+                      : isTranscribing
+                      ? "bg-blue-400 text-white cursor-wait"
+                      : "text-gray-400 hover:text-[#1428A0]"
+                  }`}
                   data-testid="button-mobile-mic"
                 >
-                  <Mic className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={handleMobileSend}
-                  disabled={!mobileInputText.trim() || isLoading || isTyping}
-                  className="w-8 h-8 rounded-full bg-[#1428A0] flex items-center justify-center shrink-0 disabled:opacity-40 transition-opacity"
-                  data-testid="button-mobile-send"
-                >
-                  {(isLoading || isTyping) ? (
-                    <Loader2 className="w-3.5 h-3.5 text-white animate-spin" />
+                  {isRecording ? (
+                    <>
+                      <Send className="w-3.5 h-3.5" />
+                      <span className="absolute inset-0 rounded-full border-2 border-red-400 animate-ping opacity-60" />
+                    </>
+                  ) : isTranscribing ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   ) : (
-                    <Send className="w-3.5 h-3.5 text-white" />
+                    <Mic className="w-4 h-4" />
                   )}
                 </button>
+                {/* 전송 / 중지 버튼 */}
+                {isAgentSpeaking && !isRecording ? (
+                  <button
+                    onClick={onStopAudio}
+                    className="w-8 h-8 rounded-full bg-amber-500 flex items-center justify-center shrink-0 hover:bg-amber-600 transition-colors"
+                    data-testid="button-mobile-stop-speaking"
+                  >
+                    <Square className="w-3.5 h-3.5 text-white fill-white" />
+                  </button>
+                ) : (
+                  <button
+                    onClick={handleMobileSend}
+                    disabled={!mobileInputText.trim() || isLoading || isTyping || isRecording}
+                    className="w-8 h-8 rounded-full bg-[#1428A0] flex items-center justify-center shrink-0 disabled:opacity-40 transition-opacity"
+                    data-testid="button-mobile-send"
+                  >
+                    {(isLoading || isTyping) ? (
+                      <Loader2 className="w-3.5 h-3.5 text-white animate-spin" />
+                    ) : (
+                      <Send className="w-3.5 h-3.5 text-white" />
+                    )}
+                  </button>
+                )}
               </div>
             </div>
 

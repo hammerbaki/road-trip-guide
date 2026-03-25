@@ -525,48 +525,48 @@ export async function getKospiIndex(date = ""): Promise<Record<string, string>> 
 
 /**
  * KOSPI 지수 일별 이력 조회 (추이 차트용).
- * Naver 모바일 API — m.stock.naver.com/api/index/KOSPI/price
+ * Naver Finance sise_index_day 스크래핑 — 개별 종목 sise_day와 동일한 HTML 테이블 방식.
  */
 export async function getKospiHistory(period = "1month"): Promise<Record<string, unknown>> {
   try {
-    const PERIOD_DAYS: Record<string, number> = {
-      "1week": 7, "1month": 30, "3months": 90, "6months": 180, "1year": 365,
+    const PERIOD_PAGES: Record<string, number> = {
+      "1week": 1, "1month": 2, "3months": 5, "6months": 10, "1year": 20,
     };
-    const days = PERIOD_DAYS[period] ?? 30;
+    const pages = PERIOD_PAGES[period] ?? 2;
+    const records: { date: string; close: number }[] = [];
 
-    const now = new Date();
-    const kst = new Date(now.getTime() + 9 * 60 * 60 * 1000);
+    for (let page = 1; page <= pages; page++) {
+      const url = `https://finance.naver.com/sise/sise_index_day.naver?code=KOSPI&page=${page}`;
+      const { data } = await axios.get(url, {
+        headers: { ...NAVER_HEADERS, Referer: "https://finance.naver.com/sise/" },
+        timeout: 10000,
+      });
+      const $ = cheerio.load(data);
 
-    const fmt = (d: Date) =>
-      `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}`;
+      $("table.type_1 tr, table tr").each((_: number, tr: cheerio.Element) => {
+        const tds = $(tr).find("td");
+        if (tds.length < 2) return;
+        const dateText = $(tds[0]).text().trim();
+        const closeText = cleanNum($(tds[1]).text());
+        if (!dateText || !closeText) return;
+        // 날짜 형식: "2026.03.24" → "20260324"
+        const dateMatch = dateText.match(/(\d{4})\.(\d{2})\.(\d{2})/);
+        if (!dateMatch) return;
+        const dateKey = `${dateMatch[1]}${dateMatch[2]}${dateMatch[3]}`;
+        const close = parseFloat(closeText.replace(/,/g, ""));
+        if (close > 0 && !records.some((r) => r.date === dateKey)) {
+          records.push({ date: dateKey, close });
+        }
+      });
 
-    const endDate = fmt(kst);
-    const startKst = new Date(kst.getTime() - days * 24 * 60 * 60 * 1000);
-    const startDate = fmt(startKst);
+      if (page < pages) await new Promise((r) => setTimeout(r, 200));
+    }
 
-    const { data } = await axios.get("https://m.stock.naver.com/api/index/KOSPI/price", {
-      params: { startTime: startDate, endTime: endDate, timeframe: "day" },
-      headers: { "User-Agent": NAVER_HEADERS["User-Agent"] },
-      timeout: 10000,
-    });
-
-    const items: any[] = Array.isArray(data) ? data : [];
-    const records = items
-      .map((item: any) => {
-        const dateRaw: string = item.localDate ?? (item.localDatetime ?? "").substring(0, 8) ?? "";
-        const closeRaw: string = item.closePrice ?? "0";
-        const close = parseFloat(closeRaw.replace(/,/g, ""));
-        if (!dateRaw || close <= 0) return null;
-        return { date: dateRaw, close };
-      })
-      .filter(Boolean)
-      .reverse() as { date: string; close: number }[];
-
-    console.log(`[Tool] get_kospi_history (Naver): ${records.length} records for ${period}`);
+    console.log(`[Tool] get_kospi_history (Naver scrape): ${records.length} records for ${period}`);
     return {
       index_name: "KOSPI",
       period,
-      records,
+      records: records.slice(0, 60),
       source: "Naver Finance",
       as_of: new Date().toLocaleString("ko-KR", { timeZone: "Asia/Seoul" }),
     };

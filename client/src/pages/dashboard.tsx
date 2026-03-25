@@ -971,6 +971,7 @@ export default function Dashboard() {
       onTypingComplete={handleTypingComplete}
       onVoiceModeChange={handleVoiceModeChange}
       onStopAudio={stopAudio}
+      onUnlockAudio={unlockAudio}
       isAudioPaused={isAudioPaused}
       onPauseAudio={pauseAudio}
       onResumeAudio={resumeAudio}

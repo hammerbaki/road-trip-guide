@@ -452,13 +452,14 @@ interface ChatPanelProps {
   micDisabled?: boolean;
   activeCard?: string;
   onSelectCard?: (sectionId: string) => void;
+  onUnlockAudio?: () => void;
 }
 
 export function ChatPanel({
   mode, brand, chatMode, persona, personaId, messages, isLoading, isTyping, isAudioPlaying, typingMessageId,
   viewingSession, voiceMode, onChatModeChange, onPersonaChange, onStartSimulation, onNextTurn, onSendManualMessage, onReset, onTypingComplete, onVoiceModeChange, onStopAudio,
   isAudioPaused, onPauseAudio, onResumeAudio,
-  pendingPrompt, onPendingPromptConsumed, micDisabled, activeCard, onSelectCard,
+  pendingPrompt, onPendingPromptConsumed, micDisabled, activeCard, onSelectCard, onUnlockAudio,
 }: ChatPanelProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
@@ -469,7 +470,7 @@ export function ChatPanel({
   const [inputText, setInputText] = useState("");
   const [mobileInputText, setMobileInputText] = useState("");
   const [quickButtonsExpanded, setQuickButtonsExpanded] = useState(true);
-  const [showMobileView, setShowMobileView] = useState(false);
+  const [showMobileView, setShowMobileView] = useState(mode === "samsung-ir");
   const [mobileActiveTab, setMobileActiveTab] = useState<"home" | "chat" | "stocks" | "disclosure">("chat");
   const isSamsungIR = mode === "samsung-ir";
 
@@ -494,6 +495,7 @@ export function ChatPanel({
 
   const handleSttResult = useCallback((text: string) => {
     if (text.trim()) {
+      setMobileActiveTab("chat");
       onSendManualMessage(text.trim());
     }
   }, [onSendManualMessage]);
@@ -601,6 +603,7 @@ export function ChatPanel({
     if (isTranscribing) return;
     if (micDisabled) return;
     if (isLoading || isTyping) return;
+    onUnlockAudio?.();
     startRecording();
   };
 
@@ -941,7 +944,7 @@ export function ChatPanel({
           )}
           {isSamsungIR && !isConferenceMode && (
             <button
-              onClick={() => setShowMobileView(true)}
+              onClick={() => { onUnlockAudio?.(); setShowMobileView(true); }}
               data-testid="button-mobile-view"
               className="flex items-center gap-1 px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded text-[10px] sm:text-xs font-medium transition-all duration-200 whitespace-nowrap bg-[#1428A0]/10 text-[#1428A0] dark:bg-[#3B5BDB]/20 dark:text-[#3B5BDB] hover:bg-[#1428A0]/20 dark:hover:bg-[#3B5BDB]/30 border border-[#1428A0]/20 dark:border-[#3B5BDB]/30"
             >

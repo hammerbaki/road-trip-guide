@@ -998,7 +998,7 @@ export function ChatPanel({
             <div className="bg-[#1428A0] pt-8 pb-3 px-4 shrink-0">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <img src={samsungMobileLogo} alt="Samsung IR" className="h-8 object-contain rounded" />
+                  <img src={samsungMobileLogo} alt="Samsung IR" className="h-7 object-contain rounded" />
                 </div>
                 <div className="flex items-center gap-3">
                   <Search className="w-4 h-4 text-white/80" />

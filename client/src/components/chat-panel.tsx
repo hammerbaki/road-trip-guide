@@ -24,7 +24,7 @@ export interface SuggestChipData {
   cardId: string;
 }
 
-export type ChartDataType = "stock_price" | "stock_comparison" | "stock_price_bar" | "performance" | "segment";
+export type ChartDataType = "stock_price" | "stock_comparison" | "stock_price_dual" | "stock_price_bar" | "performance" | "segment";
 
 export interface StockPricePoint { date: string; price: number; }
 export interface PerfPoint { year: string; revenue: number; operatingProfit: number; }
@@ -169,6 +169,73 @@ function ChartCard({ chart }: { chart: ChartData }) {
               <span className="text-[10px] text-white/85">{s.name}</span>
             </div>
           ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (chart.type === "stock_price_dual") {
+    const stocks = chart.stocks || [];
+    const data = chart.data as Record<string, string | number>[];
+    const formatDate = (d: string) => {
+      if (!d) return "";
+      const parts = String(d).replace(/\./g, "-").split("-");
+      if (parts.length >= 3) return `${parts[1]}/${parts[2]}`;
+      return String(d);
+    };
+    const left = stocks[0];
+    const right = stocks[1];
+    const latestRow = data[data.length - 1] || {};
+    return (
+      <div className="mt-2 rounded-2xl overflow-hidden border border-white/10 bg-[#0B1628]">
+        <div className="px-4 pt-3 pb-1">
+          <div className="text-xs font-bold text-white tracking-wide">{chart.title}</div>
+          <Subtitle text={chart.subtitle} />
+          <div className="flex items-center gap-3 mt-1.5">
+            {stocks.map((s) => {
+              const v = typeof latestRow[s.code] === "number" ? (latestRow[s.code] as number) : null;
+              return (
+                <div key={s.code} className="flex items-center gap-1">
+                  <span className="text-[10px] font-semibold" style={{ color: s.color }}>{s.name}</span>
+                  {v !== null && (
+                    <span className="text-[10px] font-medium text-white/70">{v.toLocaleString()}원</span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        <ResponsiveContainer width="100%" height={160}>
+          <LineChart data={data} margin={{ top: 6, right: 36, left: -16, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.07)" />
+            <XAxis dataKey="date" tickFormatter={formatDate} tick={tickStyle} interval="preserveStartEnd" />
+            {left && <YAxis yAxisId="left" orientation="left" tick={tickStyle} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />}
+            {right && <YAxis yAxisId="right" orientation="right" tick={tickStyle} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />}
+            <Tooltip
+              {...tooltipStyle}
+              formatter={(v: number, key: string) => {
+                const st = stocks.find((s) => s.code === key);
+                return [`${v.toLocaleString()}원`, st ? st.name : key];
+              }}
+              labelFormatter={formatDate}
+            />
+            {left && <Line yAxisId="left" type="monotone" dataKey={left.code} stroke={left.color} strokeWidth={2} dot={false} activeDot={{ r: 4 }} connectNulls />}
+            {right && <Line yAxisId="right" type="monotone" dataKey={right.code} stroke={right.color} strokeWidth={2} dot={false} activeDot={{ r: 4 }} connectNulls strokeDasharray="5 3" />}
+          </LineChart>
+        </ResponsiveContainer>
+        <div className="flex items-center justify-center gap-4 pb-2">
+          {left && (
+            <div className="flex items-center gap-1.5">
+              <div className="w-3 h-0.5 rounded-full" style={{ background: left.color }} />
+              <span className="text-[9px] text-white/75">{left.name} (좌축)</span>
+            </div>
+          )}
+          {right && (
+            <div className="flex items-center gap-1.5">
+              <div className="w-5 h-0" style={{ borderTop: `2px dashed ${right.color}` }} />
+              <span className="text-[9px] text-white/75">{right.name} (우축)</span>
+            </div>
+          )}
         </div>
       </div>
     );

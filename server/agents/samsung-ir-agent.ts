@@ -34,7 +34,7 @@ export interface ComparisonStock {
 }
 
 export interface ChartData {
-  type: "stock_price" | "stock_comparison" | "stock_price_bar";
+  type: "stock_price" | "stock_comparison" | "stock_price_dual" | "stock_price_bar";
   title: string;
   subtitle?: string;
   period?: string;
@@ -106,6 +106,44 @@ function buildPriceBarChart(prices: CapturedPrice[]): ChartData | undefined {
     subtitle: asOf ? `${asOf} 기준 실시간 현재가` : "실시간 현재가 기준",
     stocks,
     data: [],
+  };
+}
+
+function buildDualPriceChart(histories: StockHistory[]): ChartData | undefined {
+  if (histories.length < 2) return undefined;
+  const stocks: ComparisonStock[] = histories.map((h, i) => ({
+    code: h.code,
+    name: getStockName(h.code),
+    color: STOCK_COLORS[i % STOCK_COLORS.length],
+  }));
+  const allDates = new Set<string>();
+  const lookups = histories.map((h) => {
+    const map = new Map<string, number>();
+    h.records.forEach((r) => {
+      const price = typeof r.close === "number" ? r.close : Number(String(r.close).replace(/,/g, ""));
+      map.set(r.date, price);
+      allDates.add(r.date);
+    });
+    return { code: h.code, map };
+  });
+  const dates = Array.from(allDates).sort();
+  const data: Record<string, string | number>[] = dates.map((date) => {
+    const point: Record<string, string | number> = { date };
+    lookups.forEach((l) => {
+      const price = l.map.get(date);
+      if (price !== undefined) point[l.code] = price;
+    });
+    return point;
+  });
+  const names = stocks.map((s) => s.name).join(" vs ");
+  const periodLabel = getPeriodLabel(histories[0].period);
+  return {
+    type: "stock_price_dual",
+    title: `${names} 실제 주가 추이`,
+    subtitle: `${periodLabel} · 스케일 다른 종목을 좌우 독립 축으로 표시`,
+    period: histories[0].period,
+    stocks,
+    data,
   };
 }
 
@@ -389,9 +427,11 @@ export async function getSamsungIRResponse(ctx: SamsungIRChatContext): Promise<S
       console.log(`[SamsungIR] WARNING: empty content at round ${round + 1}. finish_reason=${finishReason}`);
     }
     console.log(`[SamsungIR] Final response (round ${round + 1}): ${reply.substring(0, 120)}`);
+    const dualPriceChart = buildDualPriceChart(capturedHistories);
     const historyChart = buildChartData(capturedHistories);
     const priceBarChart = capturedPrices.length >= 1 ? buildPriceBarChart(capturedPrices) : undefined;
     const charts: ChartData[] = [];
+    if (dualPriceChart) charts.push(dualPriceChart);
     if (historyChart) charts.push(historyChart);
     if (priceBarChart) charts.push(priceBarChart);
     console.log(`[SamsungIR] Charts: histories=${capturedHistories.length}, prices=${capturedPrices.length}, count=${charts.length}, types=${charts.map((c) => c.type).join("+") || "none"}`);

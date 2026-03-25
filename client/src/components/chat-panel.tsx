@@ -15,6 +15,7 @@ import kleannaraLogo from "@assets/kleannara_logo_trimmed.png";
 import kaimLogo from "@assets/image_1771836807892.png";
 import careerLogo from "@assets/image_1771809784332.png";
 import samsungIRLogo from "@assets/image_1774398572960.png";
+import samsungMobileLogo from "@assets/image_1774399320518.png";
 
 export type VoiceMode = "text" | "voice";
 
@@ -693,7 +694,7 @@ export function ChatPanel({
                 alt={modeLabel}
                 className={`w-auto shrink-0 object-contain ${
                   mode === "samsung-ir"
-                    ? "h-[36px] sm:h-[46px] rounded"
+                    ? "h-[26px] sm:h-[34px] rounded"
                     : `h-7 sm:h-10 ${mode === "brand" && brand !== "kleannara" && brand !== "kaim" ? "dark:invert" : ""}`
                 }`}
                 data-testid="img-mode-logo"
@@ -997,7 +998,7 @@ export function ChatPanel({
             <div className="bg-[#1428A0] pt-8 pb-3 px-4 shrink-0">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <img src={samsungIRLogo} alt="Samsung IR" className="h-8 object-contain rounded" />
+                  <img src={samsungMobileLogo} alt="Samsung IR" className="h-12 object-contain rounded" />
                 </div>
                 <div className="flex items-center gap-3">
                   <Search className="w-4 h-4 text-white/80" />

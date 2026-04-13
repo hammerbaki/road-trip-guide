@@ -1394,7 +1394,10 @@ export function ChatPanel({
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   {isNamyeongdong ? (
-                    <img src={aidangilLogo} alt="AI단길" className="h-8 object-contain rounded-lg" />
+                    <>
+                      <img src={aidangilLogo} alt="AI단길" className="h-10 object-contain rounded-lg" />
+                      <span className="text-white font-bold text-[15px]">AI단길</span>
+                    </>
                   ) : (
                     <img src={samsungMobileLogo} alt="Samsung IR" className="h-7 object-contain rounded" />
                   )}
@@ -1406,11 +1409,7 @@ export function ChatPanel({
                   </button>
                 </div>
               </div>
-              {isNamyeongdong ? (
-                <div className="mt-2.5 flex items-center gap-2">
-                  <span className="text-white font-bold text-[13px]">AI단길</span>
-                </div>
-              ) : (
+              {isNamyeongdong ? null : (
                 stockSummary && !stockSummary.error && (
                   <div className="mt-2.5 flex items-center gap-2">
                     <span className="text-white/60 text-[11px]">삼성전자</span>

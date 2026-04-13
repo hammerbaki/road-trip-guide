@@ -1464,12 +1464,12 @@ export function ChatPanel({
                     </div>
                     <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
                       <p className="text-[11px] font-semibold text-gray-500 mb-2">검색 범위</p>
-                      <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+                      <div className="grid grid-cols-3 gap-2">
                         {Object.entries(AREA_CONFIGS).map(([key, area]) => (
                           <button
                             key={key}
                             onClick={() => setSelectedArea(key)}
-                            className={`shrink-0 px-4 py-2 rounded-full text-[12px] font-medium transition-all ${
+                            className={`px-3 py-2 rounded-full text-[12px] font-medium transition-all ${
                               selectedArea === key
                                 ? 'bg-[#F97316] text-white shadow-sm'
                                 : 'bg-white text-gray-500 border border-gray-200 hover:border-[#F97316]/40'
@@ -1480,7 +1480,7 @@ export function ChatPanel({
                           </button>
                         ))}
                       </div>
-                      <p className="text-[11px] text-gray-400 mt-1">카카오맵 기반 실시간 검색</p>
+                      <p className="text-[11px] text-gray-400 mt-2">카카오맵 기반 실시간 검색</p>
                     </div>
                   </>
                 ) : (

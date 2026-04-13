@@ -93,7 +93,7 @@ async function generateDynamicGreeting(
   }
 
   if (mode === "namyeongdong") {
-    return "안녕하세요! 저는 AI 아틀라스입니다. 남영동과 서울역, 용산역 주변의 맛있는 식당을 찾아드릴게요. 어떤 음식을 찾고 계세요?";
+    return "안녕하세요! 저는 AI 아틀라스입니다. 남영동, 서울역, 숙대입구, 용산역 주변의 맛있는 식당을 찾아드릴게요. 어떤 음식을 찾고 계세요?";
   }
 
   try {

@@ -9,7 +9,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 
-export type AgentMode = "brand" | "career" | "clevel" | "conference" | "samsung-ir";
+export type AgentMode = "brand" | "career" | "clevel" | "conference" | "samsung-ir" | "namyeongdong";
 export type BrandType = "blackyak" | "kleannara" | "kaim";
 
 export interface ChatMessage {

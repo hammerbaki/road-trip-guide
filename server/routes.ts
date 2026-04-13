@@ -36,6 +36,10 @@ import {
   saveSamsungIRFile,
 } from "./agents/samsung-ir-agent";
 import {
+  getNamyeongdongResponse,
+  getNamyeongdongAgentContext,
+} from "./agents/namyeongdong-agent";
+import {
   getStockPrice,
   getMarketCap,
   getForeignTrading,
@@ -86,6 +90,10 @@ async function generateDynamicGreeting(
 
   if (mode === "samsung-ir") {
     return "안녕하세요, 삼성전자 투자자관계 담당 아틀라스입니다. 궁금하신 사항을 말씀해 주시면 안내드리겠습니다.";
+  }
+
+  if (mode === "namyeongdong") {
+    return "안녕하세요! 저는 AI 아틀라스입니다. 남영동의 맛있는 식당을 찾아드릴게요. 어떤 음식을 찾고 계세요?";
   }
 
   try {
@@ -203,6 +211,7 @@ export async function registerRoutes(
       let atlasMessage: string;
       let functionCalling = false;
       let irCharts: import("./agents/samsung-ir-agent").ChartData[] = [];
+      let mapMarkers: import("./tools/namyeongdong-tools").MapMarker[] | null = null;
 
       if (mode === "brand") {
         atlasMessage = await getBrandAtlasResponse({
@@ -232,6 +241,15 @@ export async function registerRoutes(
         atlasMessage = irResult.reply;
         functionCalling = irResult.usedFunctionCalling;
         irCharts = irResult.charts;
+      } else if (mode === "namyeongdong") {
+        const ndResult = await getNamyeongdongResponse({
+          personaId: personaId || "manual",
+          message: clientMessage,
+          conversationHistory: updatedHistory,
+        });
+        atlasMessage = ndResult.reply;
+        functionCalling = ndResult.usedToolUse;
+        mapMarkers = ndResult.markers;
       } else {
         atlasMessage = await getCareerAtlasResponse({
           personaId: personaId || "manual",
@@ -251,6 +269,7 @@ export async function registerRoutes(
         atlas_message: atlasMessage,
         function_calling: functionCalling,
         charts: irCharts,
+        markers: mapMarkers,
       });
     } catch (error: any) {
       console.error("[ChatTurn] Error:", error.message || error);

@@ -1,0 +1,242 @@
+import Anthropic from "@anthropic-ai/sdk";
+import * as fs from "fs";
+import * as path from "path";
+import { fileURLToPath } from "url";
+import {
+  searchRestaurants,
+  type MapMarker,
+} from "../tools/namyeongdong-tools";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const anthropic = new Anthropic({
+  apiKey: process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY,
+  baseURL: process.env.AI_INTEGRATIONS_ANTHROPIC_BASE_URL,
+});
+
+const MAX_TOOL_ROUNDS = 3;
+const MODEL = "claude-sonnet-4-5";
+
+function loadFile(filename: string): string | null {
+  try {
+    const filePath = path.join(__dirname, "..", "data", filename);
+    const content = fs.readFileSync(filePath, "utf-8");
+    return content;
+  } catch {
+    return null;
+  }
+}
+
+let cachedSystemPrompt: string | null = null;
+let cachedKnowledge: string | null = null;
+let cachedDate: string | null = null;
+let cachedTools: Anthropic.Messages.Tool[] | null = null;
+
+function getSystemPrompt(): string {
+  const now = new Date();
+  const currentDate = `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일`;
+
+  if (!cachedSystemPrompt || cachedDate !== currentDate) {
+    let raw = loadFile("namyeongdong_system_prompt.md") || "";
+    raw = raw.replace(/\{\{current_date\}\}/g, currentDate);
+    cachedSystemPrompt = raw;
+    cachedDate = currentDate;
+    console.log(
+      `[Namyeongdong] Loaded namyeongdong_system_prompt.md: ${raw.length} chars`,
+    );
+  }
+  return cachedSystemPrompt;
+}
+
+function getKnowledge(): string | null {
+  const now = new Date();
+  const currentDate = `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일`;
+  if (cachedKnowledge === null || cachedDate !== currentDate) {
+    const raw = loadFile("namyeongdong_rag_knowledge.md");
+    cachedKnowledge = raw
+      ? raw.replace(/\{\{current_date\}\}/g, currentDate)
+      : null;
+    if (cachedKnowledge) {
+      console.log(
+        `[Namyeongdong] Loaded namyeongdong_rag_knowledge.md: ${cachedKnowledge.length} chars`,
+      );
+    }
+  }
+  return cachedKnowledge;
+}
+
+function getTools(): Anthropic.Messages.Tool[] {
+  if (cachedTools) return cachedTools;
+  try {
+    const raw = loadFile("namyeongdong_tools_definition.json");
+    if (!raw) return [];
+    const defs: { name: string; description: string; input_schema: object }[] =
+      JSON.parse(raw);
+    cachedTools = defs.map((d) => ({
+      name: d.name,
+      description: d.description,
+      input_schema: d.input_schema as Anthropic.Messages.Tool["input_schema"],
+    }));
+    console.log(`[Namyeongdong] Loaded ${cachedTools.length} tool definitions`);
+    return cachedTools;
+  } catch (e) {
+    console.error(
+      "[Namyeongdong] Failed to load namyeongdong_tools_definition.json:",
+      e,
+    );
+    return [];
+  }
+}
+
+export interface NamyeongdongChatContext {
+  personaId: string;
+  message: string;
+  conversationHistory: { role: string; content: string }[];
+}
+
+export interface NamyeongdongResponse {
+  reply: string;
+  usedToolUse: boolean;
+  markers: MapMarker[] | null;
+}
+
+export function clearNamyeongdongCache() {
+  cachedSystemPrompt = null;
+  cachedKnowledge = null;
+  cachedDate = null;
+  cachedTools = null;
+}
+
+export function getNamyeongdongAgentContext() {
+  const knowledge = getKnowledge();
+  return {
+    system_prompt: getSystemPrompt(),
+    rag_knowledge_loaded: knowledge ? "namyeongdong_rag_knowledge.md" : null,
+    rag_knowledge_chars: knowledge ? knowledge.length : 0,
+  };
+}
+
+export async function getNamyeongdongResponse(
+  ctx: NamyeongdongChatContext,
+): Promise<NamyeongdongResponse> {
+  const systemPrompt = getSystemPrompt();
+  const knowledge = getKnowledge();
+  const tools = getTools();
+
+  const recentHistory = ctx.conversationHistory.slice(-20);
+
+  const combinedSystem = knowledge
+    ? `${systemPrompt}\n\n---\n\n# RAG 지식체계\n\n${knowledge}`
+    : systemPrompt;
+
+  const messages: Anthropic.Messages.MessageParam[] = [];
+
+  for (const turn of recentHistory) {
+    if (turn.role === "client") {
+      messages.push({ role: "user", content: turn.content });
+    } else if (turn.role === "atlas") {
+      messages.push({ role: "assistant", content: turn.content });
+    }
+  }
+
+  messages.push({ role: "user", content: ctx.message });
+
+  console.log(
+    `[Namyeongdong] PRE-FLIGHT: model=${MODEL}, messages=${messages.length}, tools=${tools.length}, history=${recentHistory.length}`,
+  );
+
+  let usedToolUse = false;
+  let markers: MapMarker[] | null = null;
+
+  for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
+    const response = await anthropic.messages.create({
+      model: MODEL,
+      max_tokens: 8192,
+      system: combinedSystem,
+      ...(tools.length > 0 ? { tools } : {}),
+      messages,
+    });
+
+    console.log(
+      `[Namyeongdong] Round ${round + 1}: stop_reason=${response.stop_reason}`,
+    );
+
+    if (response.stop_reason === "tool_use") {
+      usedToolUse = true;
+
+      const toolBlock = response.content.find(
+        (b) => b.type === "tool_use",
+      ) as Anthropic.Messages.ToolUseBlock | undefined;
+      if (!toolBlock) break;
+
+      let toolResult: any;
+      if (toolBlock.name === "search_restaurants") {
+        try {
+          const input = toolBlock.input as {
+            query: string;
+            x?: number;
+            y?: number;
+            radius?: number;
+          };
+          const searchResult = await searchRestaurants(
+            input.query,
+            input.x ?? 126.9718,
+            input.y ?? 37.5413,
+            input.radius ?? 1000,
+          );
+          toolResult = searchResult;
+
+          if (searchResult.results?.length > 0) {
+            markers = searchResult.results.map((r) => ({
+              name: r.place_name,
+              lat: parseFloat(r.y),
+              lng: parseFloat(r.x),
+              category: r.category_name,
+              phone: r.phone || "",
+              place_url: r.place_url || "",
+              distance: r.distance || "",
+              address: r.road_address_name || r.address_name,
+            }));
+          }
+        } catch (err) {
+          toolResult = {
+            error: "카카오 API 호출 실패",
+            details: String(err),
+          };
+        }
+      } else {
+        toolResult = { error: `Unknown tool: ${toolBlock.name}` };
+      }
+
+      messages.push({ role: "assistant", content: response.content });
+      messages.push({
+        role: "user",
+        content: [
+          {
+            type: "tool_result",
+            tool_use_id: toolBlock.id,
+            content: JSON.stringify(toolResult),
+          },
+        ],
+      });
+
+      continue;
+    }
+
+    const textBlocks = response.content.filter((b) => b.type === "text") as Anthropic.Messages.TextBlock[];
+    const reply = textBlocks.map((b) => b.text).join("");
+
+    console.log(
+      `[Namyeongdong] Final response (round ${round + 1}): ${reply.substring(0, 100)}`,
+    );
+
+    return { reply, usedToolUse, markers };
+  }
+
+  return {
+    reply: "죄송합니다, 요청을 처리하는 중 문제가 발생했습니다. 다시 시도해 주세요.",
+    usedToolUse,
+    markers,
+  };
+}

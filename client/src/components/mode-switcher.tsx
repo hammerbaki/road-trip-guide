@@ -89,6 +89,18 @@ export function ModeSwitcher({ mode, onModeChange }: ModeSwitcherProps) {
           </span>
         </div>
       </button>
+      <button
+        onClick={() => onModeChange("namyeongdong")}
+        data-testid="button-mode-namyeongdong"
+        className={baseBtn("namyeongdong")}
+      >
+        <div className="flex flex-col items-start text-left min-w-0">
+          <span className="text-xs sm:text-sm font-bold leading-tight whitespace-nowrap">남영동 맛집</span>
+          <span className={`text-[9px] sm:text-[10px] leading-tight mt-0.5 whitespace-nowrap ${isClevelActive ? "opacity-60" : mode === "namyeongdong" ? "text-muted-foreground" : "text-muted-foreground/70"}`}>
+            AI 맛집 가이드
+          </span>
+        </div>
+      </button>
     </div>
   );
 }

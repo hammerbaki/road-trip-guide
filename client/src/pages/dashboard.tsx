@@ -430,7 +430,7 @@ export default function Dashboard() {
   const handleModeChange = useCallback((newMode: AgentMode) => {
     setMode(newMode);
     setPersonaId(null);
-    setChatMode(newMode === "conference" || newMode === "samsung-ir" ? "manual" : "auto");
+    setChatMode(newMode === "conference" || newMode === "samsung-ir" || newMode === "namyeongdong" ? "manual" : "auto");
     resetState();
   }, [resetState]);
 
@@ -478,6 +478,9 @@ export default function Dashboard() {
       return messageRole === "atlas" ? "conference-atlas" : "conference-client";
     }
     if (modeRef.current === "samsung-ir") {
+      return messageRole === "atlas" ? "samsung-ir-atlas" : "client";
+    }
+    if (modeRef.current === "namyeongdong") {
       return messageRole === "atlas" ? "samsung-ir-atlas" : "client";
     }
     if (modeRef.current === "brand" && brandRef.current === "kleannara") {
@@ -710,6 +713,7 @@ export default function Dashboard() {
         timestamp: now + 1,
         fadeIn: true,
         charts: autoApiCharts.length > 0 ? autoApiCharts : undefined,
+        markers: Array.isArray(data.markers) ? data.markers : undefined,
       });
 
       setPendingChainMsgs(chainMsgs);
@@ -840,6 +844,7 @@ export default function Dashboard() {
         fadeIn: true,
         functionCalling: data.function_calling === true,
         charts: resolvedCharts.length > 0 ? resolvedCharts : undefined,
+        markers: Array.isArray(data.markers) ? data.markers : undefined,
       };
       const allMsgs = [...withClient, atlasMsg];
       setMessages(allMsgs);

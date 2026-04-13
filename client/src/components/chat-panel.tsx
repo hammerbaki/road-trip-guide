@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { type AgentMode, type BrandType, type ChatMode, type Persona } from "@shared/schema";
 import { PersonaSelector } from "@/components/persona-selector";
 import { Button } from "@/components/ui/button";
-import { Bot, User, Loader2, RotateCcw, Play, SkipForward, Send, MessageSquareText, Mic, ChevronDown, ChevronUp, RefreshCw, TrendingUp, TrendingDown, Smartphone, X, Search, Home, BarChart2, Briefcase, Plus, Square, Volume2 } from "lucide-react";
+import { Bot, User, Loader2, RotateCcw, Play, SkipForward, Send, MessageSquareText, Mic, ChevronDown, ChevronUp, RefreshCw, TrendingUp, TrendingDown, Smartphone, X, Search, Home, BarChart2, Briefcase, Plus, Square, Volume2, MapPin, Phone, ExternalLink, Navigation } from "lucide-react";
 import { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { useTypewriter } from "@/hooks/use-typewriter";
 import { useAudioRecorder } from "@/hooks/use-audio-recorder";
@@ -48,6 +48,17 @@ export interface ChartData {
   data: StockPricePoint[] | PerfPoint[] | SegmentPoint[] | Record<string, string | number>[];
 }
 
+export interface MapMarker {
+  name: string;
+  lat: number;
+  lng: number;
+  category: string;
+  phone: string;
+  place_url: string;
+  distance: string;
+  address: string;
+}
+
 export interface SimMessage {
   id: string;
   role: "client" | "atlas";
@@ -59,6 +70,7 @@ export interface SimMessage {
   suggestChips?: SuggestChipData[];
   functionCalling?: boolean;
   charts?: ChartData[];
+  markers?: MapMarker[];
 }
 
 function ChartCard({ chart }: { chart: ChartData }) {
@@ -367,6 +379,62 @@ function ChartCard({ chart }: { chart: ChartData }) {
   }
 
   return null;
+}
+
+function RestaurantMarkerList({ markers }: { markers: MapMarker[] }) {
+  return (
+    <div className="mt-2 rounded-2xl overflow-hidden border border-orange-200 dark:border-orange-800/40 bg-gradient-to-b from-orange-50 to-white dark:from-orange-950/20 dark:to-[#0B1628]" data-testid="restaurant-marker-list">
+      <div className="px-4 pt-3 pb-2 flex items-center gap-2">
+        <MapPin className="w-4 h-4 text-orange-500" />
+        <span className="text-xs font-bold text-orange-700 dark:text-orange-300 tracking-wide">검색 결과 ({markers.length}곳)</span>
+      </div>
+      <div className="px-3 pb-3 flex flex-col gap-2">
+        {markers.map((m, i) => (
+          <div
+            key={`${m.name}-${i}`}
+            className="rounded-xl bg-white dark:bg-white/5 border border-gray-100 dark:border-white/10 px-3 py-2.5 hover:shadow-md transition-shadow"
+            data-testid={`card-restaurant-${i}`}
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[11px] font-bold text-orange-600 dark:text-orange-400 shrink-0">{i + 1}</span>
+                  <span className="text-[13px] font-semibold text-gray-900 dark:text-white truncate">{m.name}</span>
+                </div>
+                <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5 truncate">
+                  {m.category?.split(">").pop()?.trim() || "음식점"}
+                </p>
+              </div>
+              {m.distance && (
+                <span className="text-[10px] text-orange-500 font-medium shrink-0 flex items-center gap-0.5">
+                  <Navigation className="w-2.5 h-2.5" />
+                  {parseInt(m.distance) >= 1000
+                    ? `${(parseInt(m.distance) / 1000).toFixed(1)}km`
+                    : `${m.distance}m`
+                  }
+                </span>
+              )}
+            </div>
+            <div className="mt-1.5 flex items-center gap-3 flex-wrap">
+              {m.address && (
+                <span className="text-[10px] text-gray-400 dark:text-gray-500 truncate max-w-[180px]">{m.address}</span>
+              )}
+              {m.phone && (
+                <a href={`tel:${m.phone}`} className="text-[10px] text-blue-500 flex items-center gap-0.5 hover:underline shrink-0">
+                  <Phone className="w-2.5 h-2.5" />{m.phone}
+                </a>
+              )}
+              {m.place_url && (
+                <a href={m.place_url} target="_blank" rel="noopener noreferrer" className="text-[10px] text-orange-500 flex items-center gap-0.5 hover:underline shrink-0">
+                  <ExternalLink className="w-2.5 h-2.5" />카카오맵
+                </a>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 function BouncingDots({ label }: { label: string }) {
@@ -1332,6 +1400,9 @@ export function ChatPanel({
                         <div className="flex flex-col gap-2">
                           {msg.charts.map((c, ci) => <ChartCard key={ci} chart={c} />)}
                         </div>
+                      )}
+                      {msg.role === "atlas" && msg.markers && msg.markers.length > 0 && (
+                        <RestaurantMarkerList markers={msg.markers} />
                       )}
                       {msg.role === "client" && (
                         <p className="text-[10px] text-gray-400 mt-0.5 text-right">나</p>

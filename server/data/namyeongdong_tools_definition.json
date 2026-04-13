@@ -1,0 +1,28 @@
+[
+  {
+    "name": "search_restaurants",
+    "description": "남영동 주변 음식점을 카카오 Local API로 검색합니다. 사용자가 원하는 음식 종류나 식당명을 키워드로 검색하여, 거리순으로 정렬된 결과를 반환합니다. 결과에는 상호명, 카테고리, 전화번호, 주소, 거리, 카카오맵 링크가 포함됩니다.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "검색 키워드. 음식 종류(예: '삼겹살', '라멘', '카페', '중국집') 또는 식당 이름. '남영동'은 자동으로 포함되므로 별도 입력 불필요."
+        },
+        "radius": {
+          "type": "integer",
+          "description": "검색 반경 (미터 단위). 기본값 1000. '가까운 곳'이면 500, '넓게'면 2000."
+        },
+        "x": {
+          "type": "number",
+          "description": "검색 중심점 경도. 기본값 126.9718 (남영역)."
+        },
+        "y": {
+          "type": "number",
+          "description": "검색 중심점 위도. 기본값 37.5413 (남영역)."
+        }
+      },
+      "required": ["query"]
+    }
+  }
+]

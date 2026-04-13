@@ -1,0 +1,459 @@
+## 프로젝트 개요
+
+기존 Node.js/TypeScript 멀티 에이전트 대시보드에 "남영동 맛집 가이드" 모드를 추가해줘. 이미 samsung-ir, blackyak, kleannara 등 7개 에이전트 모드가 있고, 여기에 8번째 모드 `namyeongdong`을 추가하는 거야.
+
+핵심 기능:
+- 사용자가 텍스트를 입력하거나 음성으로 말하면, AI가 남영동 주변 맛집을 카카오 Local API로 실시간 검색해서 추천
+- AI 응답은 텍스트로 화면에 표시하면서 동시에 ElevenLabs TTS로 음성 출력 (기존 TTS 파이프라인 재사용)
+- 검색 결과는 카카오맵 SDK로 지도에 마커를 표시 (chat-panel에 지도 영역 추가)
+- 한국어 + 영어 지원
+- **기존 samsung-ir-agent.ts 패턴을 그대로 복제**하여 Tool Use 멀티 라운드 루프 구현
+
+## 기술 스택 (기존 플랫폼과 동일)
+
+- 백엔드: TypeScript + Express (기존 서버에 라우트 추가)
+- AI: Anthropic Claude API (claude-sonnet-4-20250514 모델) — Tool Use (Function Calling) 사용
+- 음성 입력(STT): 브라우저 Web Speech API (기존 구현 재사용)
+- 음성 출력(TTS): ElevenLabs TTS API (기존 구현 재사용)
+- 맛집 검색: 카카오 Local API (REST API) — **신규**
+- 지도: 카카오맵 JavaScript SDK — **신규**
+- 배포: Replit (기존 프로젝트)
+
+## 환경변수 (Secrets에 추가)
+
+```
+KAKAO_REST_API_KEY=your_kakao_rest_key
+KAKAO_JS_KEY=your_kakao_js_key
+```
+(ANTHROPIC_API_KEY, ELEVENLABS_API_KEY 등은 이미 설정되어 있음)
+
+## 추가/수정할 파일
+
+기존 프로젝트 구조에 아래 파일들을 추가해:
+
+```
+project/
+├── (기존 파일들 그대로 유지)
+│
+├── namyeongdong-agent.ts        # 신규: 맛집 가이드 에이전트 오케스트레이터
+├── namyeongdong-tools.ts        # 신규: 카카오 Local API Tool 구현
+├── namyeongdong_tools_definition.json  # 신규: Claude Tool Use 스키마
+├── namyeongdong_system_prompt.md       # 신규: 시스템 프롬프트 (런타임 로딩)
+├── namyeongdong_rag_knowledge.md       # 신규: RAG 지식체계 (런타임 로딩)
+│
+├── routes.ts                    # 수정: /api/namyeongdong/chat 라우트 추가
+├── dashboard.tsx                # 수정: namyeongdong 모드 추가
+└── chat-panel.tsx               # 수정: 카카오맵 마커 렌더러 추가
+```
+
+## 핵심 구현 사항
+
+### 1. namyeongdong-agent.ts — 에이전트 오케스트레이터
+
+samsung-ir-agent.ts 패턴을 그대로 복제해. 차이점은 AI 모델과 Tool이 다른 것뿐이야.
+
+```typescript
+import Anthropic from '@anthropic-ai/sdk';
+import { searchRestaurants } from './namyeongdong-tools';
+import toolsDefinition from './namyeongdong_tools_definition.json';
+import fs from 'fs';
+
+const MAX_TOOL_ROUNDS = 3;
+
+// 프롬프트 캐시
+let cachedPrompt: string | null = null;
+let promptLastModified = 0;
+
+function loadPrompt(): string {
+  const promptPath = './namyeongdong_system_prompt.md';
+  const ragPath = './namyeongdong_rag_knowledge.md';
+  
+  const stat = fs.statSync(promptPath);
+  if (cachedPrompt && stat.mtimeMs === promptLastModified) {
+    return cachedPrompt;
+  }
+  
+  const systemPrompt = fs.readFileSync(promptPath, 'utf-8');
+  const ragKnowledge = fs.readFileSync(ragPath, 'utf-8');
+  const currentDate = new Date().toISOString().split('T')[0];
+  
+  cachedPrompt = systemPrompt.replace('{{current_date}}', currentDate) + '\n\n' + ragKnowledge;
+  promptLastModified = stat.mtimeMs;
+  return cachedPrompt;
+}
+
+export interface NamyeongdongResponse {
+  reply: string;
+  usedToolUse: boolean;
+  markers: MapMarker[] | null;
+}
+
+export interface MapMarker {
+  name: string;
+  lat: number;
+  lng: number;
+  category: string;
+  phone: string;
+  place_url: string;
+}
+
+export async function handleNamyeongdongChat(
+  client: Anthropic,
+  messages: any[]
+): Promise<NamyeongdongResponse> {
+  const systemPrompt = loadPrompt();
+  let markers: MapMarker[] | null = null;
+  let usedToolUse = false;
+  
+  let response = await client.messages.create({
+    model: 'claude-sonnet-4-20250514',
+    max_tokens: 1024,
+    system: systemPrompt,
+    tools: toolsDefinition as any,
+    messages
+  });
+  
+  let rounds = 0;
+  while (response.stop_reason === 'tool_use' && rounds < MAX_TOOL_ROUNDS) {
+    usedToolUse = true;
+    rounds++;
+    
+    const toolBlock = response.content.find((b: any) => b.type === 'tool_use') as any;
+    if (!toolBlock) break;
+    
+    // Tool 실행
+    let toolResult: any;
+    if (toolBlock.name === 'search_restaurants') {
+      try {
+        toolResult = await searchRestaurants(
+          toolBlock.input.query,
+          toolBlock.input.x ?? 126.9718,
+          toolBlock.input.y ?? 37.5413,
+          toolBlock.input.radius ?? 1000
+        );
+        
+        // 마커 데이터 추출 (프론트엔드 지도용)
+        if (toolResult.results?.length > 0) {
+          markers = toolResult.results.map((r: any) => ({
+            name: r.place_name,
+            lat: parseFloat(r.y),
+            lng: parseFloat(r.x),
+            category: r.category_name,
+            phone: r.phone || '',
+            place_url: r.place_url || ''
+          }));
+        }
+      } catch (err) {
+        toolResult = { error: '카카오 API 호출 실패', details: String(err) };
+      }
+    } else {
+      toolResult = { error: `Unknown tool: ${toolBlock.name}` };
+    }
+    
+    // 대화 이력에 추가
+    messages.push({ role: 'assistant', content: response.content });
+    messages.push({
+      role: 'user',
+      content: [{
+        type: 'tool_result',
+        tool_use_id: toolBlock.id,
+        content: JSON.stringify(toolResult)
+      }]
+    });
+    
+    // 재호출
+    response = await client.messages.create({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1024,
+      system: systemPrompt,
+      tools: toolsDefinition as any,
+      messages
+    });
+  }
+  
+  // 텍스트 응답 추출
+  const reply = response.content
+    .filter((b: any) => b.type === 'text')
+    .map((b: any) => b.text)
+    .join('');
+  
+  messages.push({ role: 'assistant', content: response.content });
+  
+  return { reply, usedToolUse, markers };
+}
+```
+
+### 2. namyeongdong-tools.ts — 카카오 Local API
+
+```typescript
+import axios from 'axios';
+
+const KAKAO_REST_API_KEY = process.env.KAKAO_REST_API_KEY;
+const KAKAO_API_URL = 'https://dapi.kakao.com/v2/local/search/keyword.json';
+
+const CAFE_KEYWORDS = ['카페', '커피', '디저트', '베이커리', '케이크', '아이스크림'];
+
+export interface RestaurantResult {
+  place_name: string;
+  category_name: string;
+  phone: string;
+  address_name: string;
+  road_address_name: string;
+  x: string;
+  y: string;
+  distance: string;
+  place_url: string;
+}
+
+export interface SearchRestaurantsResponse {
+  results: RestaurantResult[];
+  total_count: number;
+  query_used: string;
+  radius_used: number;
+  center: { x: number; y: number };
+}
+
+export async function searchRestaurants(
+  query: string,
+  x: number = 126.9718,
+  y: number = 37.5413,
+  radius: number = 1000
+): Promise<SearchRestaurantsResponse> {
+  // 카페 키워드 감지
+  const isCafe = CAFE_KEYWORDS.some(kw => query.includes(kw));
+  const categoryCode = isCafe ? 'CE7' : 'FD6';
+  
+  const resp = await axios.get(KAKAO_API_URL, {
+    headers: {
+      Authorization: `KakaoAK ${KAKAO_REST_API_KEY}`
+    },
+    params: {
+      query: `남영동 ${query}`,
+      x, y, radius,
+      category_group_code: categoryCode,
+      sort: 'distance',
+      size: 5
+    },
+    timeout: 5000  // 5초 타임아웃
+  });
+  
+  const data = resp.data;
+  
+  const results: RestaurantResult[] = (data.documents || []).map((doc: any) => ({
+    place_name: doc.place_name,
+    category_name: doc.category_name,
+    phone: doc.phone || '',
+    address_name: doc.address_name,
+    road_address_name: doc.road_address_name || '',
+    x: doc.x,
+    y: doc.y,
+    distance: doc.distance,
+    place_url: doc.place_url
+  }));
+  
+  return {
+    results,
+    total_count: data.meta?.total_count || 0,
+    query_used: query,
+    radius_used: radius,
+    center: { x, y }
+  };
+}
+```
+
+### 3. namyeongdong_tools_definition.json — Tool 스키마
+
+```json
+[
+  {
+    "name": "search_restaurants",
+    "description": "남영동 주변 음식점을 카카오 Local API로 검색합니다. 사용자가 원하는 음식 종류나 식당명을 키워드로 검색하여, 거리순으로 정렬된 결과를 반환합니다.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "검색 키워드. 음식 종류(예: '삼겹살', '라멘', '카페') 또는 식당 이름. '남영동'은 자동으로 포함되므로 별도 입력 불필요."
+        },
+        "radius": {
+          "type": "integer",
+          "description": "검색 반경 (미터 단위). 기본값 1000. '가까운 곳'이면 500, '넓게'면 2000."
+        },
+        "x": {
+          "type": "number",
+          "description": "검색 중심점 경도. 기본값 126.9718 (남영역)."
+        },
+        "y": {
+          "type": "number",
+          "description": "검색 중심점 위도. 기본값 37.5413 (남영역)."
+        }
+      },
+      "required": ["query"]
+    }
+  }
+]
+```
+
+### 4. routes.ts — API 라우트 추가
+
+기존 routes.ts에 남영동 맛집 엔드포인트를 추가해:
+
+```typescript
+// === 기존 라우트들 유지 ===
+
+// 남영동 맛집 가이드 라우트 추가
+import { handleNamyeongdongChat, NamyeongdongResponse } from './namyeongdong-agent';
+
+// 세션별 대화 이력 관리 (samsung-ir과 동일 패턴)
+const namyeongdongSessions: Map<string, any[]> = new Map();
+
+app.post('/api/namyeongdong/chat', async (req, res) => {
+  try {
+    const { message, session_id } = req.body;
+    
+    if (!namyeongdongSessions.has(session_id)) {
+      namyeongdongSessions.set(session_id, []);
+    }
+    const messages = namyeongdongSessions.get(session_id)!;
+    messages.push({ role: 'user', content: message });
+    
+    const result: NamyeongdongResponse = await handleNamyeongdongChat(client, messages);
+    
+    // TTS 생성 (기존 TTS 함수 재사용)
+    let audioUrl = null;
+    if (result.reply) {
+      audioUrl = await generateTTS(result.reply);
+    }
+    
+    res.json({
+      text: result.reply,
+      audio_url: audioUrl,
+      markers: result.markers,
+      used_tool_use: result.usedToolUse
+    });
+  } catch (err) {
+    console.error('Namyeongdong chat error:', err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+```
+
+### 5. dashboard.tsx — 모드 추가
+
+기존 AgentMode 타입에 namyeongdong을 추가해:
+
+```typescript
+// 기존 코드:
+// type AgentMode = 'blackyak' | 'kleannara' | 'kaim' | 'career' | 'clevel' | 'conference' | 'samsung-ir';
+
+// 변경:
+type AgentMode = 'blackyak' | 'kleannara' | 'kaim' | 'career' | 'clevel' | 'conference' | 'samsung-ir' | 'namyeongdong';
+
+// 모드 설정에 추가:
+const agentConfigs: Record<AgentMode, AgentConfig> = {
+  // ... 기존 7개 모드 유지 ...
+  'namyeongdong': {
+    name: 'AI 아틀라스',
+    subtitle: '남영동 맛집 가이드',
+    endpoint: '/api/namyeongdong/chat',
+    greeting: '안녕하세요! 저는 AI 아틀라스입니다. 남영동의 맛있는 식당을 찾아드릴게요. 어떤 음식을 찾고 계세요?',
+    color: '#F97316'  // 오렌지 계열 (음식 테마)
+  }
+};
+```
+
+### 6. chat-panel.tsx — 카카오맵 마커 렌더링
+
+기존 chat-panel.tsx의 차트 렌더링 영역 아래에 카카오맵 마커 렌더링을 추가해. namyeongdong 모드일 때만 지도가 표시돼야 해.
+
+```typescript
+// 메시지 인터페이스에 markers 추가
+interface SimMessage {
+  role: 'user' | 'assistant';
+  content: string;
+  charts?: ChartData[];  // 기존 (samsung-ir용)
+  markers?: MapMarker[]; // 신규 (namyeongdong용)
+}
+
+interface MapMarker {
+  name: string;
+  lat: number;
+  lng: number;
+  category: string;
+  phone: string;
+  place_url: string;
+}
+
+// 카카오맵 컴포넌트 (namyeongdong 모드에서만 렌더링)
+function KakaoMapView({ markers }: { markers: MapMarker[] }) {
+  const mapRef = useRef<HTMLDivElement>(null);
+  
+  useEffect(() => {
+    if (!mapRef.current || !window.kakao?.maps || markers.length === 0) return;
+    
+    const map = new window.kakao.maps.Map(mapRef.current, {
+      center: new window.kakao.maps.LatLng(markers[0].lat, markers[0].lng),
+      level: 4
+    });
+    
+    const bounds = new window.kakao.maps.LatLngBounds();
+    
+    markers.forEach(m => {
+      const position = new window.kakao.maps.LatLng(m.lat, m.lng);
+      const marker = new window.kakao.maps.Marker({ position, map });
+      
+      const infoContent = `
+        <div style="padding:8px;font-size:13px;min-width:150px;">
+          <strong>${m.name}</strong><br/>
+          <span style="color:#666">${m.category.split('>').pop()?.trim()}</span>
+          ${m.phone ? `<br/>${m.phone}` : ''}
+          ${m.place_url ? `<br/><a href="${m.place_url}" target="_blank" style="color:#2563EB">카카오맵에서 보기</a>` : ''}
+        </div>
+      `;
+      const infoWindow = new window.kakao.maps.InfoWindow({ content: infoContent });
+      window.kakao.maps.event.addListener(marker, 'click', () => infoWindow.open(map, marker));
+      
+      bounds.extend(position);
+    });
+    
+    if (markers.length > 1) {
+      map.setBounds(bounds);
+    }
+  }, [markers]);
+  
+  return (
+    <div ref={mapRef} style={{ width: '100%', height: '300px', borderRadius: '12px', marginTop: '8px' }} />
+  );
+}
+```
+
+카카오맵 SDK를 로드하기 위해 index.html의 <head>에 추가:
+```html
+<script src="//dapi.kakao.com/v2/maps/sdk.js?appkey=KAKAO_JS_KEY_HERE&libraries=services"></script>
+```
+KAKAO_JS_KEY는 서버에서 환경변수로 주입해줘.
+
+### 7. 시스템 프롬프트 & RAG 파일
+
+`namyeongdong_system_prompt.md`와 `namyeongdong_rag_knowledge.md`는 별도로 제공하는 문서 내용을 그대로 복사해서 넣어. samsung-ir과 동일하게 서버 런타임에 파일을 읽어서 Claude system prompt로 주입하는 방식이야.
+
+## 디자인 가이드
+
+- 기존 대시보드 UI 톤을 유지하되, namyeongdong 모드의 주 색상은 오렌지 계열 (#F97316)
+- 채팅 영역 + 카카오맵 지도 영역을 좌우 분할 (데스크톱) 또는 상하 분할 (모바일 768px 이하)
+- 카카오맵 지도는 namyeongdong 모드에서만 표시, 다른 모드에서는 숨김
+- 마커 클릭 시 InfoWindow로 식당 이름, 카테고리, 전화번호, 카카오맵 링크 표시
+
+## 중요 주의사항
+
+1. **samsung-ir-agent.ts 패턴을 따라가.** Tool Use 멀티 라운드 루프, 파일 기반 프롬프트 로딩, 캐싱, 에러 처리 모두 동일 패턴.
+2. **기존 코드를 건드리지 마.** 새 파일을 추가하고, routes.ts와 dashboard.tsx만 최소한으로 수정해.
+3. **카카오맵 SDK의 JavaScript 키**는 카카오 디벨로퍼스에서 `*.replit.app` 도메인을 등록해야 동작해.
+4. **ElevenLabs TTS는 기존 함수를 재사용**해. 새로 구현하지 마.
+5. **Web Speech API(STT)도 기존 구현 재사용.** chat-panel.tsx의 STT 토글 버튼이 namyeongdong 모드에서도 동일하게 동작해야 해.
+6. **세션 관리**는 samsung-ir과 동일하게 Map 기반으로. 일정 시간 후 자동 삭제 로직은 기존 것이 있으면 공유.
+7. Anthropic Claude 모델은 `claude-sonnet-4-20250514`를 사용해. OpenAI가 아니라 Anthropic이야.
+
+---
+
+*End of Replit Prompt v1.0 (Node.js/TypeScript)*

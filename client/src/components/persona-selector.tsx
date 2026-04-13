@@ -31,6 +31,8 @@ export function PersonaSelector({ mode, brand, selectedPersonaId, onPersonaChang
     personas = conferencePersonas;
   } else if (mode === "samsung-ir") {
     personas = samsungIRPersonas;
+  } else if (mode === "namyeongdong") {
+    personas = [];
   } else {
     personas = careerPersonas;
   }

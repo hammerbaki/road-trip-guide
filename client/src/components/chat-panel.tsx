@@ -1445,9 +1445,9 @@ export function ChatPanel({
                       <div className="grid grid-cols-2 gap-2">
                         {[
                           { label: "오늘 점심", icon: <Clock className="w-4 h-4" />, text: "오늘 점심 뭐 먹을까? 추천해줘" },
-                          { label: "카페 추천", icon: <Coffee className="w-4 h-4" />, text: "근처 분위기 좋은 카페 알려줘" },
-                          { label: "맛집 검색", icon: <UtensilsCrossed className="w-4 h-4" />, text: "남영동 맛집 추천해줘" },
-                          { label: "회식 장소", icon: <Users className="w-4 h-4" />, text: "회식하기 좋은 곳 추천해줘" },
+                          { label: "카페 추천", icon: <Coffee className="w-4 h-4" />, text: `${AREA_CONFIGS[selectedArea].name} 근처 분위기 좋은 카페 알려줘` },
+                          { label: "맛집 검색", icon: <UtensilsCrossed className="w-4 h-4" />, text: `${AREA_CONFIGS[selectedArea].name} 맛집 추천해줘` },
+                          { label: "회식 장소", icon: <Users className="w-4 h-4" />, text: `${AREA_CONFIGS[selectedArea].name} 근처 회식하기 좋은 곳 추천해줘` },
                         ].map((item) => (
                           <button
                             key={item.label}
@@ -1763,7 +1763,7 @@ export function ChatPanel({
                       <span className={`text-[9px] ${mobileActiveTab === "chat" ? "text-[#FF7043] font-semibold" : "text-gray-400"}`}>AI챗</span>
                     </button>
                     <button
-                      onClick={() => { sendWithArea("남영동 맛집 추천해줘"); setMobileActiveTab("chat"); }}
+                      onClick={() => { sendWithArea(`${AREA_CONFIGS[selectedArea].name} 맛집 추천해줘`); setMobileActiveTab("chat"); }}
                       disabled={isLoading || isTyping}
                       className="flex flex-col items-center gap-0.5 px-3 py-1 disabled:opacity-40"
                       data-testid="mobile-nav-food"
@@ -1772,7 +1772,7 @@ export function ChatPanel({
                       <span className={`text-[9px] ${mobileActiveTab === "stocks" ? "text-[#FF7043] font-semibold" : "text-gray-400"}`}>맛집</span>
                     </button>
                     <button
-                      onClick={() => { sendWithArea("근처 카페 추천해줘"); setMobileActiveTab("chat"); }}
+                      onClick={() => { sendWithArea(`${AREA_CONFIGS[selectedArea].name} 근처 카페 추천해줘`); setMobileActiveTab("chat"); }}
                       disabled={isLoading || isTyping}
                       className="flex flex-col items-center gap-0.5 px-3 py-1 disabled:opacity-40"
                       data-testid="mobile-nav-cafe"

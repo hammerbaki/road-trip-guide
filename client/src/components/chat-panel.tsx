@@ -16,7 +16,7 @@ import kaimLogo from "@assets/image_1771836807892.png";
 import careerLogo from "@assets/image_1771809784332.png";
 import samsungIRLogo from "@assets/image_1774254007864.png";
 import samsungMobileLogo from "@assets/image_1774399320518.png";
-import aidangilLogo from "@assets/image_1776052740303.png";
+import aidangilLogo from "@assets/image_1776062412564.png";
 
 export type VoiceMode = "text" | "voice";
 
@@ -409,7 +409,7 @@ if(markers&&markers.length){
   L.control.zoom({position:'bottomright'}).addTo(map);
   var group=[];
   markers.forEach(function(m,i){
-    var icon=L.divIcon({className:'',html:'<div style="background:#FF7043;color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:10px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.25);border:2px solid #fff;text-align:center;">'+(i+1)+'</div>',iconSize:[24,24],iconAnchor:[12,12]});
+    var icon=L.divIcon({className:'',html:'<div style="background:#C8852B;color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:10px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.25);border:2px solid #fff;text-align:center;">'+(i+1)+'</div>',iconSize:[24,24],iconAnchor:[12,12]});
     var mk=L.marker([m.lat,m.lng],{icon:icon}).addTo(map);
     mk.bindTooltip(m.name,{permanent:true,direction:'top',offset:[0,-14],className:'custom-tip'});
     if(m.place_url)mk.on('click',function(){window.open(m.place_url,'_blank');});
@@ -811,7 +811,7 @@ export function ChatPanel({
   const renderMessageContent = (msg: SimMessage) => {
     const isConference = mode === "conference";
     const bubbleClass = `rounded-md px-3 py-2 text-sm leading-relaxed ${
-      msg.role === "client" ? "bg-muted" : isConference ? "bg-[#2E9E5A] text-white" : isNamyeongdong ? "bg-[#FF7043] text-white" : isSamsungIR ? "bg-[#1428A0] text-white" : "bg-[#749a2b] text-white"
+      msg.role === "client" ? "bg-muted" : isConference ? "bg-[#2E9E5A] text-white" : isNamyeongdong ? "bg-[#C8852B] text-white" : isSamsungIR ? "bg-[#1428A0] text-white" : "bg-[#749a2b] text-white"
     }`;
 
     const rawContent = isConference ? stripCardTags(msg.content) : msg.content;
@@ -974,7 +974,7 @@ export function ChatPanel({
                     disabled={isLoading || isTyping}
                     className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors disabled:opacity-40 ${
                       isNamyeongdong
-                        ? "border-[#FF7043]/30 text-[#E64A19] bg-[#FF7043]/5 hover:bg-[#FF7043]/10"
+                        ? "border-[#C8852B]/30 text-[#A66B1F] bg-[#C8852B]/5 hover:bg-[#C8852B]/10"
                         : "border-[#1428A0]/30 text-[#1428A0] dark:text-[#3B5BDB] dark:border-[#3B5BDB]/30 bg-[#1428A0]/5 dark:bg-[#3B5BDB]/10 hover:bg-[#1428A0]/10 dark:hover:bg-[#3B5BDB]/20"
                     }`}
                     data-testid={`button-quick-${q.label}`}
@@ -1125,7 +1125,7 @@ export function ChatPanel({
               data-testid="button-mobile-view"
               className={`flex items-center gap-1 px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded text-[10px] sm:text-xs font-medium transition-all duration-200 whitespace-nowrap border ${
                 isNamyeongdong
-                  ? "bg-[#FF7043]/10 text-[#E64A19] hover:bg-[#FF7043]/20 border-[#FF7043]/20"
+                  ? "bg-[#C8852B]/10 text-[#A66B1F] hover:bg-[#C8852B]/20 border-[#C8852B]/20"
                   : "bg-[#1428A0]/10 text-[#1428A0] dark:bg-[#3B5BDB]/20 dark:text-[#3B5BDB] hover:bg-[#1428A0]/20 dark:hover:bg-[#3B5BDB]/30 border-[#1428A0]/20 dark:border-[#3B5BDB]/30"
               }`}
             >
@@ -1196,8 +1196,8 @@ export function ChatPanel({
       <div ref={messagesContainerRef} className="flex-1 overflow-y-auto p-2 sm:p-4">
         {messages.length === 0 && !isLoading && !isTyping ? (
           <div className="flex flex-col items-center justify-center h-full min-h-[200px] sm:min-h-[300px] text-center gap-3">
-            <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center ${isNamyeongdong ? "bg-[#FF7043]/10" : isSamsungIR ? "bg-[#1428A0]/10" : "bg-muted"}`}>
-              <Bot className={`w-6 h-6 sm:w-7 sm:h-7 ${isNamyeongdong ? "text-[#FF7043]" : isSamsungIR ? "text-[#1428A0]" : modeColor}`} />
+            <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center ${isNamyeongdong ? "bg-[#C8852B]/10" : isSamsungIR ? "bg-[#1428A0]/10" : "bg-muted"}`}>
+              <Bot className={`w-6 h-6 sm:w-7 sm:h-7 ${isNamyeongdong ? "text-[#C8852B]" : isSamsungIR ? "text-[#1428A0]" : modeColor}`} />
             </div>
             <div>
               <h3 className="font-medium text-xs sm:text-sm">{emptyState.title}</h3>
@@ -1216,23 +1216,23 @@ export function ChatPanel({
               >
                 <div className={`
                   w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shrink-0
-                  ${msg.role === "client" ? "bg-destructive/10" : isNamyeongdong ? "bg-[#FF7043]/10" : isSamsungIR ? "bg-[#1428A0]/10" : "bg-[#749a2b]/10"}
+                  ${msg.role === "client" ? "bg-destructive/10" : isNamyeongdong ? "bg-[#C8852B]/10" : isSamsungIR ? "bg-[#1428A0]/10" : "bg-[#749a2b]/10"}
                 `}>
                   {msg.role === "client" ? (
                     <User className="w-3 h-3 sm:w-4 sm:h-4 text-destructive" />
                   ) : (
-                    <Bot className={`w-3 h-3 sm:w-4 sm:h-4 ${isNamyeongdong ? "text-[#FF7043]" : isSamsungIR ? "text-[#1428A0]" : "text-[#749a2b]"}`} />
+                    <Bot className={`w-3 h-3 sm:w-4 sm:h-4 ${isNamyeongdong ? "text-[#C8852B]" : isSamsungIR ? "text-[#1428A0]" : "text-[#749a2b]"}`} />
                   )}
                 </div>
                 <div className="max-w-[85%] sm:max-w-[80%]">
                   <div className={`flex items-center gap-1.5 mb-1 ${msg.role === "client" ? "" : "flex-row-reverse"}`}>
                     <span className={`text-xs font-bold uppercase tracking-wider ${
-                      msg.role === "client" ? "text-destructive/70" : isNamyeongdong ? "text-[#FF7043] opacity-70" : isSamsungIR ? "text-[#1428A0] opacity-70" : "text-[#749a2b] opacity-70"
+                      msg.role === "client" ? "text-destructive/70" : isNamyeongdong ? "text-[#C8852B] opacity-70" : isSamsungIR ? "text-[#1428A0] opacity-70" : "text-[#749a2b] opacity-70"
                     }`}>
                       {msg.role === "client" ? getClientLabel() : (isConferenceMode ? "AI 비서" : isNamyeongdong ? "AI단길" : "아틀라스")}
                     </span>
                     {msg.role === "atlas" && msg.functionCalling && (
-                      <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded border shrink-0 ${isNamyeongdong ? "bg-[#FF7043]/10 text-[#E64A19] border-[#FF7043]/20" : "bg-[#1428A0]/10 text-[#1428A0] dark:bg-[#1428A0]/20 dark:text-blue-300 border-[#1428A0]/20"}`} data-testid="badge-realtime">
+                      <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded border shrink-0 ${isNamyeongdong ? "bg-[#C8852B]/10 text-[#A66B1F] border-[#C8852B]/20" : "bg-[#1428A0]/10 text-[#1428A0] dark:bg-[#1428A0]/20 dark:text-blue-300 border-[#1428A0]/20"}`} data-testid="badge-realtime">
                         {isNamyeongdong ? "카카오맵" : "실시간"}
                       </span>
                     )}
@@ -1390,11 +1390,11 @@ export function ChatPanel({
               <div className="w-16 h-1.5 bg-[#333] rounded-full" />
             </div>
 
-            <div className={`${isNamyeongdong ? "bg-gradient-to-r from-[#FF7043] to-[#FF9A76]" : "bg-[#1428A0]"} pt-8 pb-3 px-4 shrink-0`}>
+            <div className={`${isNamyeongdong ? "bg-gradient-to-r from-[#C8852B] to-[#D9A04E]" : "bg-[#1428A0]"} pt-8 pb-3 px-4 shrink-0`}>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   {isNamyeongdong ? (
-                    <img src={aidangilLogo} alt="AI단길" className="h-7 object-contain rounded bg-white/90 px-1.5 py-0.5" />
+                    <img src={aidangilLogo} alt="AI단길" className="h-8 object-contain rounded-lg" />
                   ) : (
                     <img src={samsungMobileLogo} alt="Samsung IR" className="h-7 object-contain rounded" />
                   )}
@@ -1424,15 +1424,15 @@ export function ChatPanel({
               )}
             </div>
 
-            <div className={`${isNamyeongdong ? "bg-[#FFF3E0]" : "bg-[#E8EBF2]"} px-4 py-1.5 shrink-0`}>
-              <p className={`text-[10px] text-center ${isNamyeongdong ? "text-[#E64A19]/60" : "text-[#1428A0]/60"}`}>{isNamyeongdong ? "남영동 · 서울역 · 숙대입구 · 남산 · 용산 맛집 가이드" : "IR 아틀라스 · 삼성전자 투자자관계"}</p>
+            <div className={`${isNamyeongdong ? "bg-[#FFF8F0]" : "bg-[#E8EBF2]"} px-4 py-1.5 shrink-0`}>
+              <p className={`text-[10px] text-center ${isNamyeongdong ? "text-[#A66B1F]/60" : "text-[#1428A0]/60"}`}>{isNamyeongdong ? "남영동 · 서울역 · 숙대입구 · 남산 · 용산 맛집 가이드" : "IR 아틀라스 · 삼성전자 투자자관계"}</p>
             </div>
 
             {mobileActiveTab === "home" ? (
               <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4" data-testid="mobile-home-tab">
                 {isNamyeongdong ? (
                   <>
-                    <div className="bg-gradient-to-br from-[#FF7043] to-[#FF9A76] rounded-2xl p-4 text-white">
+                    <div className="bg-gradient-to-br from-[#C8852B] to-[#D9A04E] rounded-2xl p-4 text-white">
                       <div className="flex items-end gap-2">
                         <span className="text-xl font-bold">AI단길</span>
                       </div>
@@ -1453,10 +1453,10 @@ export function ChatPanel({
                             key={item.label}
                             onClick={() => { sendWithArea(item.text); setMobileActiveTab("chat"); }}
                             disabled={isLoading || isTyping}
-                            className="flex items-center gap-2 bg-white rounded-xl px-3 py-3 text-left shadow-sm border border-gray-100 hover:border-[#FF7043]/30 hover:bg-orange-50/50 transition-all disabled:opacity-40"
+                            className="flex items-center gap-2 bg-white rounded-xl px-3 py-3 text-left shadow-sm border border-gray-100 hover:border-[#C8852B]/30 hover:bg-amber-50/50 transition-all disabled:opacity-40"
                             data-testid={`mobile-home-quick-${item.label}`}
                           >
-                            <span className="text-[#FF7043]">{item.icon}</span>
+                            <span className="text-[#C8852B]">{item.icon}</span>
                             <span className="text-[12px] font-medium text-gray-700">{item.label}</span>
                           </button>
                         ))}
@@ -1471,8 +1471,8 @@ export function ChatPanel({
                             onClick={() => setSelectedArea(key)}
                             className={`px-3 py-2 rounded-full text-[12px] font-medium transition-all ${
                               selectedArea === key
-                                ? 'bg-[#F97316] text-white shadow-sm'
-                                : 'bg-white text-gray-500 border border-gray-200 hover:border-[#F97316]/40'
+                                ? 'bg-[#C8852B] text-white shadow-sm'
+                                : 'bg-white text-gray-500 border border-gray-200 hover:border-[#C8852B]/40'
                             }`}
                             data-testid={`area-chip-${key}`}
                           >
@@ -1538,14 +1538,14 @@ export function ChatPanel({
               <div ref={mobileMessagesRef} className="flex-1 overflow-y-auto px-3 py-3 space-y-3" style={{ overscrollBehavior: "contain" }}>
                 {isNamyeongdong && (
                   <div className="flex items-center justify-center gap-1.5 py-1.5">
-                    <MapPin className="w-3 h-3 text-[#F97316]" />
+                    <MapPin className="w-3 h-3 text-[#C8852B]" />
                     <span className="text-[11px] text-gray-500">{AREA_CONFIGS[selectedArea]?.name} 기준 검색 중</span>
                   </div>
                 )}
                 {messages.length === 0 && !isLoading && (
                   <div className="flex flex-col items-center justify-center h-full gap-3 text-center">
-                    <div className={`w-12 h-12 rounded-full flex items-center justify-center ${isNamyeongdong ? "bg-[#FF7043]/10" : "bg-[#1428A0]/10"}`}>
-                      <Bot className={`w-6 h-6 ${isNamyeongdong ? "text-[#FF7043]" : "text-[#1428A0]"}`} />
+                    <div className={`w-12 h-12 rounded-full flex items-center justify-center ${isNamyeongdong ? "bg-[#C8852B]/10" : "bg-[#1428A0]/10"}`}>
+                      <Bot className={`w-6 h-6 ${isNamyeongdong ? "text-[#C8852B]" : "text-[#1428A0]"}`} />
                     </div>
                     <div>
                       <p className="text-xs font-medium text-gray-700">{isNamyeongdong ? "AI단길 맛집 가이드" : "삼성전자 IR 아틀라스"}</p>
@@ -1560,23 +1560,23 @@ export function ChatPanel({
                     data-testid={`mobile-message-${msg.id}`}
                   >
                     {msg.role === "atlas" && (
-                      <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 mr-2 mt-1 ${isNamyeongdong ? "bg-[#FF7043]" : "bg-[#1428A0]"}`}>
+                      <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 mr-2 mt-1 ${isNamyeongdong ? "bg-[#C8852B]" : "bg-[#1428A0]"}`}>
                         <Bot className="w-3.5 h-3.5 text-white" />
                       </div>
                     )}
                     <div className="max-w-[78%]">
                       {msg.role === "atlas" && (
                         <div className="flex items-center gap-1.5 mb-1">
-                          <span className={`text-[10px] font-bold ${isNamyeongdong ? "text-[#FF7043]" : "text-[#1428A0]"}`}>{isNamyeongdong ? "AI단길" : "IR 아틀라스"}</span>
+                          <span className={`text-[10px] font-bold ${isNamyeongdong ? "text-[#C8852B]" : "text-[#1428A0]"}`}>{isNamyeongdong ? "AI단길" : "IR 아틀라스"}</span>
                           {msg.functionCalling && (
-                            <span className={`text-[9px] font-semibold px-1.5 py-0.5 rounded-full border ${isNamyeongdong ? "bg-[#FF7043]/10 text-[#E64A19] border-[#FF7043]/20" : "bg-[#1428A0]/10 text-[#1428A0] border-[#1428A0]/20"}`}>{isNamyeongdong ? "카카오맵" : "실시간"}</span>
+                            <span className={`text-[9px] font-semibold px-1.5 py-0.5 rounded-full border ${isNamyeongdong ? "bg-[#C8852B]/10 text-[#A66B1F] border-[#C8852B]/20" : "bg-[#1428A0]/10 text-[#1428A0] border-[#1428A0]/20"}`}>{isNamyeongdong ? "카카오맵" : "실시간"}</span>
                           )}
                         </div>
                       )}
                       <div
                         className={`px-3.5 py-2.5 rounded-2xl text-[13px] leading-relaxed ${
                           msg.role === "client"
-                            ? `${isNamyeongdong ? "bg-[#FF7043]" : "bg-[#1428A0]"} text-white rounded-tr-sm`
+                            ? `${isNamyeongdong ? "bg-[#C8852B]" : "bg-[#1428A0]"} text-white rounded-tr-sm`
                             : "bg-white text-gray-800 rounded-tl-sm shadow-sm border border-gray-100"
                         }`}
                       >
@@ -1600,7 +1600,7 @@ export function ChatPanel({
                 ))}
                 {isLoading && (
                   <div className="flex justify-start">
-                    <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 mr-2 ${isNamyeongdong ? "bg-[#FF7043]" : "bg-[#1428A0]"}`}>
+                    <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 mr-2 ${isNamyeongdong ? "bg-[#C8852B]" : "bg-[#1428A0]"}`}>
                       <Bot className="w-3.5 h-3.5 text-white" />
                     </div>
                     <div className="bg-white rounded-2xl rounded-tl-sm shadow-sm border border-gray-100 px-4 py-3">
@@ -1665,7 +1665,7 @@ export function ChatPanel({
                 "bg-[#F2F4F8]"
               }`}>
                 <button
-                  className={`transition-colors shrink-0 ${isNamyeongdong ? "text-gray-400 hover:text-[#FF7043]" : "text-gray-400 hover:text-[#1428A0]"}`}
+                  className={`transition-colors shrink-0 ${isNamyeongdong ? "text-gray-400 hover:text-[#C8852B]" : "text-gray-400 hover:text-[#1428A0]"}`}
                   data-testid="button-mobile-attach"
                 >
                   <Plus className="w-4 h-4" />
@@ -1701,7 +1701,7 @@ export function ChatPanel({
                       ? "bg-red-500 text-white"
                       : isTranscribing
                       ? "bg-blue-400 text-white cursor-wait"
-                      : isNamyeongdong ? "text-gray-400 hover:text-[#FF7043]" : "text-gray-400 hover:text-[#1428A0]"
+                      : isNamyeongdong ? "text-gray-400 hover:text-[#C8852B]" : "text-gray-400 hover:text-[#1428A0]"
                   }`}
                   data-testid="button-mobile-mic"
                 >
@@ -1729,7 +1729,7 @@ export function ChatPanel({
                   <button
                     onClick={handleMobileSend}
                     disabled={!mobileInputText.trim() || isLoading || isTyping || isRecording}
-                    className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 disabled:opacity-40 transition-opacity ${isNamyeongdong ? "bg-[#FF7043]" : "bg-[#1428A0]"}`}
+                    className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 disabled:opacity-40 transition-opacity ${isNamyeongdong ? "bg-[#C8852B]" : "bg-[#1428A0]"}`}
                     data-testid="button-mobile-send"
                   >
                     {(isLoading || isTyping) ? (
@@ -1751,16 +1751,16 @@ export function ChatPanel({
                       className="flex flex-col items-center gap-0.5 px-3 py-1"
                       data-testid="mobile-nav-home"
                     >
-                      <Home className={`w-5 h-5 ${mobileActiveTab === "home" ? "text-[#FF7043]" : "text-gray-400"}`} />
-                      <span className={`text-[9px] ${mobileActiveTab === "home" ? "text-[#FF7043] font-semibold" : "text-gray-400"}`}>홈</span>
+                      <Home className={`w-5 h-5 ${mobileActiveTab === "home" ? "text-[#C8852B]" : "text-gray-400"}`} />
+                      <span className={`text-[9px] ${mobileActiveTab === "home" ? "text-[#C8852B] font-semibold" : "text-gray-400"}`}>홈</span>
                     </button>
                     <button
                       onClick={() => setMobileActiveTab("chat")}
                       className="flex flex-col items-center gap-0.5 px-3 py-1"
                       data-testid="mobile-nav-chat"
                     >
-                      <MessageCircle className={`w-5 h-5 ${mobileActiveTab === "chat" ? "text-[#FF7043]" : "text-gray-400"}`} />
-                      <span className={`text-[9px] ${mobileActiveTab === "chat" ? "text-[#FF7043] font-semibold" : "text-gray-400"}`}>AI챗</span>
+                      <MessageCircle className={`w-5 h-5 ${mobileActiveTab === "chat" ? "text-[#C8852B]" : "text-gray-400"}`} />
+                      <span className={`text-[9px] ${mobileActiveTab === "chat" ? "text-[#C8852B] font-semibold" : "text-gray-400"}`}>AI챗</span>
                     </button>
                     <button
                       onClick={() => { sendWithArea(`${AREA_CONFIGS[selectedArea].name} 맛집 추천해줘`); setMobileActiveTab("chat"); }}
@@ -1768,8 +1768,8 @@ export function ChatPanel({
                       className="flex flex-col items-center gap-0.5 px-3 py-1 disabled:opacity-40"
                       data-testid="mobile-nav-food"
                     >
-                      <UtensilsCrossed className={`w-5 h-5 ${mobileActiveTab === "stocks" ? "text-[#FF7043]" : "text-gray-400"}`} />
-                      <span className={`text-[9px] ${mobileActiveTab === "stocks" ? "text-[#FF7043] font-semibold" : "text-gray-400"}`}>맛집</span>
+                      <UtensilsCrossed className={`w-5 h-5 ${mobileActiveTab === "stocks" ? "text-[#C8852B]" : "text-gray-400"}`} />
+                      <span className={`text-[9px] ${mobileActiveTab === "stocks" ? "text-[#C8852B] font-semibold" : "text-gray-400"}`}>맛집</span>
                     </button>
                     <button
                       onClick={() => { sendWithArea(`${AREA_CONFIGS[selectedArea].name} 근처 카페 추천해줘`); setMobileActiveTab("chat"); }}
@@ -1777,8 +1777,8 @@ export function ChatPanel({
                       className="flex flex-col items-center gap-0.5 px-3 py-1 disabled:opacity-40"
                       data-testid="mobile-nav-cafe"
                     >
-                      <Coffee className={`w-5 h-5 ${mobileActiveTab === "disclosure" ? "text-[#FF7043]" : "text-gray-400"}`} />
-                      <span className={`text-[9px] ${mobileActiveTab === "disclosure" ? "text-[#FF7043] font-semibold" : "text-gray-400"}`}>카페</span>
+                      <Coffee className={`w-5 h-5 ${mobileActiveTab === "disclosure" ? "text-[#C8852B]" : "text-gray-400"}`} />
+                      <span className={`text-[9px] ${mobileActiveTab === "disclosure" ? "text-[#C8852B] font-semibold" : "text-gray-400"}`}>카페</span>
                     </button>
                   </>
                 ) : (

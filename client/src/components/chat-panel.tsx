@@ -1425,7 +1425,7 @@ export function ChatPanel({
             </div>
 
             <div className={`${isNamyeongdong ? "bg-[#FFF3E0]" : "bg-[#E8EBF2]"} px-4 py-1.5 shrink-0`}>
-              <p className={`text-[10px] text-center ${isNamyeongdong ? "text-[#E64A19]/60" : "text-[#1428A0]/60"}`}>{isNamyeongdong ? "남영동 · 서울역 · 숙대입구 · 용산 맛집 가이드" : "IR 아틀라스 · 삼성전자 투자자관계"}</p>
+              <p className={`text-[10px] text-center ${isNamyeongdong ? "text-[#E64A19]/60" : "text-[#1428A0]/60"}`}>{isNamyeongdong ? "남영동 · 서울역 · 숙대입구 · 남산 · 용산 맛집 가이드" : "IR 아틀라스 · 삼성전자 투자자관계"}</p>
             </div>
 
             {mobileActiveTab === "home" ? (

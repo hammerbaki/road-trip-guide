@@ -16,6 +16,7 @@ import kaimLogo from "@assets/image_1771836807892.png";
 import careerLogo from "@assets/image_1771809784332.png";
 import samsungIRLogo from "@assets/image_1774254007864.png";
 import samsungMobileLogo from "@assets/image_1774399320518.png";
+import aidangilLogo from "@assets/image_1776052740303.png";
 
 export type VoiceMode = "text" | "voice";
 
@@ -538,9 +539,11 @@ export function ChatPanel({
   const [inputText, setInputText] = useState("");
   const [mobileInputText, setMobileInputText] = useState("");
   const [quickButtonsExpanded, setQuickButtonsExpanded] = useState(true);
-  const [showMobileView, setShowMobileView] = useState(mode === "samsung-ir");
+  const [showMobileView, setShowMobileView] = useState(mode === "samsung-ir" || mode === "namyeongdong");
   const [mobileActiveTab, setMobileActiveTab] = useState<"home" | "chat" | "stocks" | "disclosure">("chat");
   const isSamsungIR = mode === "samsung-ir";
+  const isNamyeongdong = mode === "namyeongdong";
+  const isMobileMode = isSamsungIR || isNamyeongdong;
 
   const { data: stockSummary } = useQuery<Record<string, string>>({
     queryKey: ["/api/stock-summary"],
@@ -551,8 +554,8 @@ export function ChatPanel({
 
 
   useEffect(() => {
-    if (!isSamsungIR) setQuickButtonsExpanded(true);
-  }, [isSamsungIR]);
+    if (!isMobileMode) setQuickButtonsExpanded(true);
+  }, [isMobileMode]);
 
   useEffect(() => {
     if (pendingPrompt) {
@@ -639,6 +642,7 @@ export function ChatPanel({
 
   const getLogo = () => {
     if (mode === "samsung-ir") return samsungIRLogo;
+    if (mode === "namyeongdong") return aidangilLogo;
     if (mode === "career") return careerLogo;
     if (mode === "clevel") return kleannaraLogo;
     if (mode === "brand" && brand === "kleannara") return kleannaraLogo;
@@ -677,14 +681,16 @@ export function ChatPanel({
 
   const getClientLabel = () => {
     if (chatMode === "manual") return "나 (직접 상담)";
-    return mode === "clevel" ? "회장실" : mode === "conference" ? "AI 원우" : mode === "samsung-ir" ? "AI 주주" : "AI 고객";
+    return mode === "clevel" ? "회장실" : mode === "conference" ? "AI 원우" : mode === "samsung-ir" ? "AI 주주" : mode === "namyeongdong" ? "나" : "AI 고객";
   };
 
   const getEmptyStateContent = () => {
     if (chatMode === "manual") {
       return {
         title: "직접 상담 모드",
-        description: isSamsungIR
+        description: isNamyeongdong
+          ? "AI단길이 곧 인사를 건넵니다. 맛집을 찾아드릴게요!"
+          : isSamsungIR
           ? "IR 아틀라스가 곧 인사를 건넵니다. 잠시만 기다려주세요."
           : "아틀라스 AI 비서가 곧 인사를 건넵니다. 잠시만 기다려주세요.",
       };
@@ -711,7 +717,7 @@ export function ChatPanel({
   const renderMessageContent = (msg: SimMessage) => {
     const isConference = mode === "conference";
     const bubbleClass = `rounded-md px-3 py-2 text-sm leading-relaxed ${
-      msg.role === "client" ? "bg-muted" : isConference ? "bg-[#2E9E5A] text-white" : isSamsungIR ? "bg-[#1428A0] text-white" : "bg-[#749a2b] text-white"
+      msg.role === "client" ? "bg-muted" : isConference ? "bg-[#2E9E5A] text-white" : isNamyeongdong ? "bg-[#FF7043] text-white" : isSamsungIR ? "bg-[#1428A0] text-white" : "bg-[#749a2b] text-white"
     }`;
 
     const rawContent = isConference ? stripCardTags(msg.content) : msg.content;
@@ -847,7 +853,12 @@ export function ChatPanel({
       );
     }
 
-    const quickQuestions = [
+    const quickQuestions = isNamyeongdong ? [
+      { label: "오늘 점심", text: "오늘 점심 뭐 먹을까? 추천해줘" },
+      { label: "카페 추천", text: "근처 분위기 좋은 카페 알려줘" },
+      { label: "맛집 검색", text: "남영동 맛집 추천해줘" },
+      { label: "회식 장소", text: "회식하기 좋은 곳 추천해줘" },
+    ] : [
       { label: "현재 주가", text: "삼성전자 현재 주가를 알려주세요" },
       { label: "배당 정보", text: "삼성전자 배당이 얼마인지 알려주세요" },
       { label: "최근 공시", text: "최근 주요 공시 내용을 알려주세요" },
@@ -856,7 +867,7 @@ export function ChatPanel({
 
     return (
       <div className="p-2 sm:p-4 space-y-2">
-        {isSamsungIR && (
+        {isMobileMode && (
           <div data-testid="quick-questions-area">
             {quickButtonsExpanded ? (
               <div className="flex flex-wrap gap-1.5">
@@ -867,7 +878,11 @@ export function ChatPanel({
                       onSendManualMessage(q.text);
                     }}
                     disabled={isLoading || isTyping}
-                    className="px-2.5 py-1 rounded-full text-[11px] font-medium border border-[#1428A0]/30 text-[#1428A0] dark:text-[#3B5BDB] dark:border-[#3B5BDB]/30 bg-[#1428A0]/5 dark:bg-[#3B5BDB]/10 hover:bg-[#1428A0]/10 dark:hover:bg-[#3B5BDB]/20 transition-colors disabled:opacity-40"
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors disabled:opacity-40 ${
+                      isNamyeongdong
+                        ? "border-[#FF7043]/30 text-[#E64A19] bg-[#FF7043]/5 hover:bg-[#FF7043]/10"
+                        : "border-[#1428A0]/30 text-[#1428A0] dark:text-[#3B5BDB] dark:border-[#3B5BDB]/30 bg-[#1428A0]/5 dark:bg-[#3B5BDB]/10 hover:bg-[#1428A0]/10 dark:hover:bg-[#3B5BDB]/20"
+                    }`}
                     data-testid={`button-quick-${q.label}`}
                   >
                     {q.label}
@@ -973,13 +988,13 @@ export function ChatPanel({
                 src={getLogo()}
                 alt={modeLabel}
                 className={`w-auto shrink-0 object-contain ${
-                  mode === "samsung-ir"
+                  mode === "samsung-ir" || mode === "namyeongdong"
                     ? "h-[26px] sm:h-[34px] rounded"
                     : `h-7 sm:h-10 ${mode === "brand" && brand !== "kleannara" && brand !== "kaim" ? "dark:invert" : ""}`
                 }`}
                 data-testid="img-mode-logo"
               />
-              {mode === "samsung-ir" && (
+              {(mode === "samsung-ir" || mode === "namyeongdong") && (
                 <div className="h-4 w-px bg-border/60 shrink-0 mx-0.5" />
               )}
             </>
@@ -1010,11 +1025,15 @@ export function ChatPanel({
               >직접 질의</button>
             </div>
           )}
-          {isSamsungIR && !isConferenceMode && (
+          {isMobileMode && !isConferenceMode && (
             <button
               onClick={() => { onUnlockAudio?.(); setShowMobileView(true); }}
               data-testid="button-mobile-view"
-              className="flex items-center gap-1 px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded text-[10px] sm:text-xs font-medium transition-all duration-200 whitespace-nowrap bg-[#1428A0]/10 text-[#1428A0] dark:bg-[#3B5BDB]/20 dark:text-[#3B5BDB] hover:bg-[#1428A0]/20 dark:hover:bg-[#3B5BDB]/30 border border-[#1428A0]/20 dark:border-[#3B5BDB]/30"
+              className={`flex items-center gap-1 px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded text-[10px] sm:text-xs font-medium transition-all duration-200 whitespace-nowrap border ${
+                isNamyeongdong
+                  ? "bg-[#FF7043]/10 text-[#E64A19] hover:bg-[#FF7043]/20 border-[#FF7043]/20"
+                  : "bg-[#1428A0]/10 text-[#1428A0] dark:bg-[#3B5BDB]/20 dark:text-[#3B5BDB] hover:bg-[#1428A0]/20 dark:hover:bg-[#3B5BDB]/30 border-[#1428A0]/20 dark:border-[#3B5BDB]/30"
+              }`}
             >
               <Smartphone className="w-3 h-3" />
               <span className="hidden sm:inline">모바일</span>
@@ -1022,7 +1041,7 @@ export function ChatPanel({
           )}
         </div>
         <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-          {isSamsungIR ? (
+          {isMobileMode ? (
             <button
               onClick={() => {
                 if (window.confirm("새 대화를 시작하시겠습니까?\n현재 대화 내용이 모두 초기화됩니다.")) {
@@ -1083,8 +1102,8 @@ export function ChatPanel({
       <div ref={messagesContainerRef} className="flex-1 overflow-y-auto p-2 sm:p-4">
         {messages.length === 0 && !isLoading && !isTyping ? (
           <div className="flex flex-col items-center justify-center h-full min-h-[200px] sm:min-h-[300px] text-center gap-3">
-            <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center ${isSamsungIR ? "bg-[#1428A0]/10" : "bg-muted"}`}>
-              <Bot className={`w-6 h-6 sm:w-7 sm:h-7 ${isSamsungIR ? "text-[#1428A0]" : modeColor}`} />
+            <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center ${isNamyeongdong ? "bg-[#FF7043]/10" : isSamsungIR ? "bg-[#1428A0]/10" : "bg-muted"}`}>
+              <Bot className={`w-6 h-6 sm:w-7 sm:h-7 ${isNamyeongdong ? "text-[#FF7043]" : isSamsungIR ? "text-[#1428A0]" : modeColor}`} />
             </div>
             <div>
               <h3 className="font-medium text-xs sm:text-sm">{emptyState.title}</h3>
@@ -1103,24 +1122,24 @@ export function ChatPanel({
               >
                 <div className={`
                   w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shrink-0
-                  ${msg.role === "client" ? "bg-destructive/10" : isSamsungIR ? "bg-[#1428A0]/10" : "bg-[#749a2b]/10"}
+                  ${msg.role === "client" ? "bg-destructive/10" : isNamyeongdong ? "bg-[#FF7043]/10" : isSamsungIR ? "bg-[#1428A0]/10" : "bg-[#749a2b]/10"}
                 `}>
                   {msg.role === "client" ? (
                     <User className="w-3 h-3 sm:w-4 sm:h-4 text-destructive" />
                   ) : (
-                    <Bot className={`w-3 h-3 sm:w-4 sm:h-4 ${isSamsungIR ? "text-[#1428A0]" : "text-[#749a2b]"}`} />
+                    <Bot className={`w-3 h-3 sm:w-4 sm:h-4 ${isNamyeongdong ? "text-[#FF7043]" : isSamsungIR ? "text-[#1428A0]" : "text-[#749a2b]"}`} />
                   )}
                 </div>
                 <div className="max-w-[85%] sm:max-w-[80%]">
                   <div className={`flex items-center gap-1.5 mb-1 ${msg.role === "client" ? "" : "flex-row-reverse"}`}>
                     <span className={`text-xs font-bold uppercase tracking-wider ${
-                      msg.role === "client" ? "text-destructive/70" : isSamsungIR ? "text-[#1428A0] opacity-70" : "text-[#749a2b] opacity-70"
+                      msg.role === "client" ? "text-destructive/70" : isNamyeongdong ? "text-[#FF7043] opacity-70" : isSamsungIR ? "text-[#1428A0] opacity-70" : "text-[#749a2b] opacity-70"
                     }`}>
-                      {msg.role === "client" ? getClientLabel() : (isConferenceMode ? "AI 비서" : "아틀라스")}
+                      {msg.role === "client" ? getClientLabel() : (isConferenceMode ? "AI 비서" : isNamyeongdong ? "AI단길" : "아틀라스")}
                     </span>
                     {msg.role === "atlas" && msg.functionCalling && (
-                      <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#1428A0]/10 text-[#1428A0] dark:bg-[#1428A0]/20 dark:text-blue-300 border border-[#1428A0]/20 shrink-0" data-testid="badge-realtime">
-                        실시간
+                      <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded border shrink-0 ${isNamyeongdong ? "bg-[#FF7043]/10 text-[#E64A19] border-[#FF7043]/20" : "bg-[#1428A0]/10 text-[#1428A0] dark:bg-[#1428A0]/20 dark:text-blue-300 border-[#1428A0]/20"}`} data-testid="badge-realtime">
+                        {isNamyeongdong ? "카카오맵" : "실시간"}
                       </span>
                     )}
                   </div>
@@ -1254,8 +1273,10 @@ export function ChatPanel({
           renderManualInput()
         )}
       </div>
-      <p className="text-[8px] sm:text-[11px] text-gray-400 dark:text-gray-500 text-center py-1 sm:py-1.5 px-2 sm:px-4" data-testid="text-footer-notice" style={{ fontSize: isSamsungIR ? "11px" : undefined, color: "#999" }}>
-        {isSamsungIR
+      <p className="text-[8px] sm:text-[11px] text-gray-400 dark:text-gray-500 text-center py-1 sm:py-1.5 px-2 sm:px-4" data-testid="text-footer-notice" style={{ fontSize: isMobileMode ? "11px" : undefined, color: "#999" }}>
+        {isNamyeongdong
+          ? "AI단길은 카카오맵 데이터 기반 맛집 안내 서비스입니다. 실제 영업 상태와 다를 수 있습니다."
+          : isSamsungIR
           ? "본 AI는 공시 자료 기반 안내 서비스이며, 투자 권유가 아닙니다. 투자 판단의 책임은 투자자 본인에게 있습니다."
           : "※ 본 시스템의 모든 상담 결과와 평가는 AI 응답 품질 개선을 위한 제한적 학습 데이터로만 안전하게 활용됩니다."}
       </p>
@@ -1275,10 +1296,14 @@ export function ChatPanel({
               <div className="w-16 h-1.5 bg-[#333] rounded-full" />
             </div>
 
-            <div className="bg-[#1428A0] pt-8 pb-3 px-4 shrink-0">
+            <div className={`${isNamyeongdong ? "bg-gradient-to-r from-[#FF7043] to-[#FF9A76]" : "bg-[#1428A0]"} pt-8 pb-3 px-4 shrink-0`}>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <img src={samsungMobileLogo} alt="Samsung IR" className="h-7 object-contain rounded" />
+                  {isNamyeongdong ? (
+                    <img src={aidangilLogo} alt="AI단길" className="h-7 object-contain rounded bg-white/90 px-1.5 py-0.5" />
+                  ) : (
+                    <img src={samsungMobileLogo} alt="Samsung IR" className="h-7 object-contain rounded" />
+                  )}
                 </div>
                 <div className="flex items-center gap-3">
                   <Search className="w-4 h-4 text-white/80" />
@@ -1287,81 +1312,133 @@ export function ChatPanel({
                   </button>
                 </div>
               </div>
-              {stockSummary && !stockSummary.error && (
+              {isNamyeongdong ? (
                 <div className="mt-2.5 flex items-center gap-2">
-                  <span className="text-white/60 text-[11px]">삼성전자</span>
-                  <span className="text-white font-bold text-[13px]">{stockSummary.current_price}원</span>
-                  <span className={`text-[11px] font-medium ${stockSummary.change?.startsWith("+") ? "text-red-300" : stockSummary.change?.startsWith("-") ? "text-blue-300" : "text-white/60"}`}>
-                    {stockSummary.change_rate}
-                  </span>
-                  <span className="ml-auto text-white/40 text-[10px]">{stockSummary.as_of_spoken ?? stockSummary.market_status}</span>
+                  <MapPin className="w-3.5 h-3.5 text-white/80" />
+                  <span className="text-white font-bold text-[13px]">남영동 · 숙대입구역</span>
+                  <span className="ml-auto text-white/50 text-[10px]">반경 1km</span>
                 </div>
+              ) : (
+                stockSummary && !stockSummary.error && (
+                  <div className="mt-2.5 flex items-center gap-2">
+                    <span className="text-white/60 text-[11px]">삼성전자</span>
+                    <span className="text-white font-bold text-[13px]">{stockSummary.current_price}원</span>
+                    <span className={`text-[11px] font-medium ${stockSummary.change?.startsWith("+") ? "text-red-300" : stockSummary.change?.startsWith("-") ? "text-blue-300" : "text-white/60"}`}>
+                      {stockSummary.change_rate}
+                    </span>
+                    <span className="ml-auto text-white/40 text-[10px]">{stockSummary.as_of_spoken ?? stockSummary.market_status}</span>
+                  </div>
+                )
               )}
             </div>
 
-            <div className="bg-[#E8EBF2] px-4 py-1.5 shrink-0">
-              <p className="text-[10px] text-[#1428A0]/60 text-center">IR 아틀라스 · 삼성전자 투자자관계</p>
+            <div className={`${isNamyeongdong ? "bg-[#FFF3E0]" : "bg-[#E8EBF2]"} px-4 py-1.5 shrink-0`}>
+              <p className={`text-[10px] text-center ${isNamyeongdong ? "text-[#E64A19]/60" : "text-[#1428A0]/60"}`}>{isNamyeongdong ? "AI단길 · 남영동 맛집 가이드" : "IR 아틀라스 · 삼성전자 투자자관계"}</p>
             </div>
 
             {mobileActiveTab === "home" ? (
               <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4" data-testid="mobile-home-tab">
-                <div className="bg-[#1428A0] rounded-2xl p-4 text-white">
-                  <p className="text-[11px] text-white/60 mb-1">삼성전자 · 005930</p>
-                  {stockSummary && !stockSummary.error ? (
-                    <>
+                {isNamyeongdong ? (
+                  <>
+                    <div className="bg-gradient-to-br from-[#FF7043] to-[#FF9A76] rounded-2xl p-4 text-white">
+                      <p className="text-[11px] text-white/70 mb-1">남영동 맛집 가이드</p>
                       <div className="flex items-end gap-2">
-                        <span className="text-2xl font-bold">{stockSummary.current_price}원</span>
-                        <span className={`text-sm font-medium mb-0.5 ${stockSummary.change?.startsWith("+") ? "text-red-300" : stockSummary.change?.startsWith("-") ? "text-blue-300" : "text-white/60"}`}>
-                          {stockSummary.change_rate}
-                        </span>
+                        <span className="text-xl font-bold">AI단길</span>
                       </div>
-                      <div className="flex gap-3 mt-2 text-[11px] text-white/60">
-                        <span>시총 <span className="text-white/90">{stockSummary.market_cap}</span></span>
-                        <span>{stockSummary.as_of_spoken ?? stockSummary.market_status} 기준</span>
+                      <div className="flex gap-3 mt-2 text-[11px] text-white/70">
+                        <span><MapPin className="w-3 h-3 inline" /> 남영역 · 숙대입구역</span>
+                        <span>반경 1km 검색</span>
                       </div>
-                    </>
-                  ) : (
-                    <p className="text-white/60 text-sm">주가 정보 로딩 중...</p>
-                  )}
-                </div>
-                <div>
-                  <p className="text-[11px] font-semibold text-gray-500 mb-2 uppercase tracking-wide">빠른 질문</p>
-                  <div className="grid grid-cols-2 gap-2">
-                    {[
-                      { label: "현재 주가", icon: <TrendingUp className="w-4 h-4" />, text: "삼성전자 현재 주가를 알려주세요" },
-                      { label: "배당 정보", icon: <Briefcase className="w-4 h-4" />, text: "삼성전자 배당이 얼마인지 알려주세요" },
-                      { label: "최근 공시", icon: <BarChart2 className="w-4 h-4" />, text: "최근 주요 공시 내용을 알려주세요" },
-                      { label: "IR 연락처", icon: <Search className="w-4 h-4" />, text: "IR 담당자와 통화하고 싶습니다" },
-                    ].map((item) => (
-                      <button
-                        key={item.label}
-                        onClick={() => { onSendManualMessage(item.text); setMobileActiveTab("chat"); }}
-                        disabled={isLoading || isTyping}
-                        className="flex items-center gap-2 bg-white rounded-xl px-3 py-3 text-left shadow-sm border border-gray-100 hover:border-[#1428A0]/30 hover:bg-blue-50/50 transition-all disabled:opacity-40"
-                        data-testid={`mobile-home-quick-${item.label}`}
-                      >
-                        <span className="text-[#1428A0]">{item.icon}</span>
-                        <span className="text-[12px] font-medium text-gray-700">{item.label}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
-                  <p className="text-[11px] font-semibold text-gray-500 mb-1">IR 담당 부서</p>
-                  <p className="text-[13px] font-bold text-gray-800">02-2255-9000</p>
-                  <p className="text-[11px] text-gray-400 mt-0.5">영업일 09:00 ~ 18:00</p>
-                </div>
+                    </div>
+                    <div>
+                      <p className="text-[11px] font-semibold text-gray-500 mb-2 uppercase tracking-wide">빠른 질문</p>
+                      <div className="grid grid-cols-2 gap-2">
+                        {[
+                          { label: "오늘 점심", icon: <Search className="w-4 h-4" />, text: "오늘 점심 뭐 먹을까? 추천해줘" },
+                          { label: "카페 추천", icon: <Navigation className="w-4 h-4" />, text: "근처 분위기 좋은 카페 알려줘" },
+                          { label: "맛집 검색", icon: <MapPin className="w-4 h-4" />, text: "남영동 맛집 추천해줘" },
+                          { label: "회식 장소", icon: <Briefcase className="w-4 h-4" />, text: "회식하기 좋은 곳 추천해줘" },
+                        ].map((item) => (
+                          <button
+                            key={item.label}
+                            onClick={() => { onSendManualMessage(item.text); setMobileActiveTab("chat"); }}
+                            disabled={isLoading || isTyping}
+                            className="flex items-center gap-2 bg-white rounded-xl px-3 py-3 text-left shadow-sm border border-gray-100 hover:border-[#FF7043]/30 hover:bg-orange-50/50 transition-all disabled:opacity-40"
+                            data-testid={`mobile-home-quick-${item.label}`}
+                          >
+                            <span className="text-[#FF7043]">{item.icon}</span>
+                            <span className="text-[12px] font-medium text-gray-700">{item.label}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+                      <p className="text-[11px] font-semibold text-gray-500 mb-1">검색 범위</p>
+                      <p className="text-[13px] font-bold text-gray-800">남영동 · 용산구</p>
+                      <p className="text-[11px] text-gray-400 mt-0.5">카카오맵 기반 실시간 검색</p>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="bg-[#1428A0] rounded-2xl p-4 text-white">
+                      <p className="text-[11px] text-white/60 mb-1">삼성전자 · 005930</p>
+                      {stockSummary && !stockSummary.error ? (
+                        <>
+                          <div className="flex items-end gap-2">
+                            <span className="text-2xl font-bold">{stockSummary.current_price}원</span>
+                            <span className={`text-sm font-medium mb-0.5 ${stockSummary.change?.startsWith("+") ? "text-red-300" : stockSummary.change?.startsWith("-") ? "text-blue-300" : "text-white/60"}`}>
+                              {stockSummary.change_rate}
+                            </span>
+                          </div>
+                          <div className="flex gap-3 mt-2 text-[11px] text-white/60">
+                            <span>시총 <span className="text-white/90">{stockSummary.market_cap}</span></span>
+                            <span>{stockSummary.as_of_spoken ?? stockSummary.market_status} 기준</span>
+                          </div>
+                        </>
+                      ) : (
+                        <p className="text-white/60 text-sm">주가 정보 로딩 중...</p>
+                      )}
+                    </div>
+                    <div>
+                      <p className="text-[11px] font-semibold text-gray-500 mb-2 uppercase tracking-wide">빠른 질문</p>
+                      <div className="grid grid-cols-2 gap-2">
+                        {[
+                          { label: "현재 주가", icon: <TrendingUp className="w-4 h-4" />, text: "삼성전자 현재 주가를 알려주세요" },
+                          { label: "배당 정보", icon: <Briefcase className="w-4 h-4" />, text: "삼성전자 배당이 얼마인지 알려주세요" },
+                          { label: "최근 공시", icon: <BarChart2 className="w-4 h-4" />, text: "최근 주요 공시 내용을 알려주세요" },
+                          { label: "IR 연락처", icon: <Search className="w-4 h-4" />, text: "IR 담당자와 통화하고 싶습니다" },
+                        ].map((item) => (
+                          <button
+                            key={item.label}
+                            onClick={() => { onSendManualMessage(item.text); setMobileActiveTab("chat"); }}
+                            disabled={isLoading || isTyping}
+                            className="flex items-center gap-2 bg-white rounded-xl px-3 py-3 text-left shadow-sm border border-gray-100 hover:border-[#1428A0]/30 hover:bg-blue-50/50 transition-all disabled:opacity-40"
+                            data-testid={`mobile-home-quick-${item.label}`}
+                          >
+                            <span className="text-[#1428A0]">{item.icon}</span>
+                            <span className="text-[12px] font-medium text-gray-700">{item.label}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+                      <p className="text-[11px] font-semibold text-gray-500 mb-1">IR 담당 부서</p>
+                      <p className="text-[13px] font-bold text-gray-800">02-2255-9000</p>
+                      <p className="text-[11px] text-gray-400 mt-0.5">영업일 09:00 ~ 18:00</p>
+                    </div>
+                  </>
+                )}
               </div>
             ) : (
               <div ref={mobileMessagesRef} className="flex-1 overflow-y-auto px-3 py-3 space-y-3" style={{ overscrollBehavior: "contain" }}>
                 {messages.length === 0 && !isLoading && (
                   <div className="flex flex-col items-center justify-center h-full gap-3 text-center">
-                    <div className="w-12 h-12 rounded-full bg-[#1428A0]/10 flex items-center justify-center">
-                      <Bot className="w-6 h-6 text-[#1428A0]" />
+                    <div className={`w-12 h-12 rounded-full flex items-center justify-center ${isNamyeongdong ? "bg-[#FF7043]/10" : "bg-[#1428A0]/10"}`}>
+                      <Bot className={`w-6 h-6 ${isNamyeongdong ? "text-[#FF7043]" : "text-[#1428A0]"}`} />
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-gray-700">삼성전자 IR 아틀라스</p>
-                      <p className="text-[11px] text-gray-400 mt-1">아래 입력창에 질문을 입력하세요.</p>
+                      <p className="text-xs font-medium text-gray-700">{isNamyeongdong ? "AI단길 맛집 가이드" : "삼성전자 IR 아틀라스"}</p>
+                      <p className="text-[11px] text-gray-400 mt-1">{isNamyeongdong ? "맛집을 검색해보세요!" : "아래 입력창에 질문을 입력하세요."}</p>
                     </div>
                   </div>
                 )}
@@ -1372,23 +1449,23 @@ export function ChatPanel({
                     data-testid={`mobile-message-${msg.id}`}
                   >
                     {msg.role === "atlas" && (
-                      <div className="w-7 h-7 rounded-full bg-[#1428A0] flex items-center justify-center shrink-0 mr-2 mt-1">
+                      <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 mr-2 mt-1 ${isNamyeongdong ? "bg-[#FF7043]" : "bg-[#1428A0]"}`}>
                         <Bot className="w-3.5 h-3.5 text-white" />
                       </div>
                     )}
                     <div className="max-w-[78%]">
                       {msg.role === "atlas" && (
                         <div className="flex items-center gap-1.5 mb-1">
-                          <span className="text-[10px] font-bold text-[#1428A0]">IR 아틀라스</span>
+                          <span className={`text-[10px] font-bold ${isNamyeongdong ? "text-[#FF7043]" : "text-[#1428A0]"}`}>{isNamyeongdong ? "AI단길" : "IR 아틀라스"}</span>
                           {msg.functionCalling && (
-                            <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-[#1428A0]/10 text-[#1428A0] border border-[#1428A0]/20">실시간</span>
+                            <span className={`text-[9px] font-semibold px-1.5 py-0.5 rounded-full border ${isNamyeongdong ? "bg-[#FF7043]/10 text-[#E64A19] border-[#FF7043]/20" : "bg-[#1428A0]/10 text-[#1428A0] border-[#1428A0]/20"}`}>{isNamyeongdong ? "카카오맵" : "실시간"}</span>
                           )}
                         </div>
                       )}
                       <div
                         className={`px-3.5 py-2.5 rounded-2xl text-[13px] leading-relaxed ${
                           msg.role === "client"
-                            ? "bg-[#1428A0] text-white rounded-tr-sm"
+                            ? `${isNamyeongdong ? "bg-[#FF7043]" : "bg-[#1428A0]"} text-white rounded-tr-sm`
                             : "bg-white text-gray-800 rounded-tl-sm shadow-sm border border-gray-100"
                         }`}
                       >
@@ -1412,7 +1489,7 @@ export function ChatPanel({
                 ))}
                 {isLoading && (
                   <div className="flex justify-start">
-                    <div className="w-7 h-7 rounded-full bg-[#1428A0] flex items-center justify-center shrink-0 mr-2">
+                    <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 mr-2 ${isNamyeongdong ? "bg-[#FF7043]" : "bg-[#1428A0]"}`}>
                       <Bot className="w-3.5 h-3.5 text-white" />
                     </div>
                     <div className="bg-white rounded-2xl rounded-tl-sm shadow-sm border border-gray-100 px-4 py-3">
@@ -1477,7 +1554,7 @@ export function ChatPanel({
                 "bg-[#F2F4F8]"
               }`}>
                 <button
-                  className="text-gray-400 hover:text-[#1428A0] transition-colors shrink-0"
+                  className={`transition-colors shrink-0 ${isNamyeongdong ? "text-gray-400 hover:text-[#FF7043]" : "text-gray-400 hover:text-[#1428A0]"}`}
                   data-testid="button-mobile-attach"
                 >
                   <Plus className="w-4 h-4" />
@@ -1491,7 +1568,8 @@ export function ChatPanel({
                   placeholder={
                     isRecording ? "🎤 녹음 중..." :
                     isTranscribing ? "변환 중..." :
-                    isAgentSpeaking ? "아틀라스 응답 중..." :
+                    isAgentSpeaking ? "응답 중..." :
+                    isNamyeongdong ? "맛집을 검색해보세요..." :
                     "삼성전자 IR에 질문하세요..."
                   }
                   disabled={isLoading || isTyping || isRecording || isTranscribing}
@@ -1512,7 +1590,7 @@ export function ChatPanel({
                       ? "bg-red-500 text-white"
                       : isTranscribing
                       ? "bg-blue-400 text-white cursor-wait"
-                      : "text-gray-400 hover:text-[#1428A0]"
+                      : isNamyeongdong ? "text-gray-400 hover:text-[#FF7043]" : "text-gray-400 hover:text-[#1428A0]"
                   }`}
                   data-testid="button-mobile-mic"
                 >
@@ -1540,7 +1618,7 @@ export function ChatPanel({
                   <button
                     onClick={handleMobileSend}
                     disabled={!mobileInputText.trim() || isLoading || isTyping || isRecording}
-                    className="w-8 h-8 rounded-full bg-[#1428A0] flex items-center justify-center shrink-0 disabled:opacity-40 transition-opacity"
+                    className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 disabled:opacity-40 transition-opacity ${isNamyeongdong ? "bg-[#FF7043]" : "bg-[#1428A0]"}`}
                     data-testid="button-mobile-send"
                   >
                     {(isLoading || isTyping) ? (
@@ -1555,42 +1633,85 @@ export function ChatPanel({
 
             <div className="bg-white border-t border-gray-100 pb-4 pt-2 px-2 shrink-0">
               <div className="flex items-center justify-around">
-                <button
-                  onClick={() => setMobileActiveTab("home")}
-                  className="flex flex-col items-center gap-0.5 px-3 py-1"
-                  data-testid="mobile-nav-home"
-                >
-                  <Home className={`w-5 h-5 ${mobileActiveTab === "home" ? "text-[#1428A0]" : "text-gray-400"}`} />
-                  <span className={`text-[9px] ${mobileActiveTab === "home" ? "text-[#1428A0] font-semibold" : "text-gray-400"}`}>홈</span>
-                </button>
-                <button
-                  onClick={() => setMobileActiveTab("chat")}
-                  className="flex flex-col items-center gap-0.5 px-3 py-1"
-                  data-testid="mobile-nav-chat"
-                >
-                  <div className={`w-6 h-6 rounded-full flex items-center justify-center ${mobileActiveTab === "chat" ? "bg-[#1428A0]" : "bg-gray-200"}`}>
-                    <Bot className={`w-3.5 h-3.5 ${mobileActiveTab === "chat" ? "text-white" : "text-gray-400"}`} />
-                  </div>
-                  <span className={`text-[9px] ${mobileActiveTab === "chat" ? "text-[#1428A0] font-semibold" : "text-gray-400"}`}>AI챗</span>
-                </button>
-                <button
-                  onClick={() => { onSendManualMessage("삼성전자 현재 주가와 시가총액을 알려주세요"); setMobileActiveTab("chat"); }}
-                  disabled={isLoading || isTyping}
-                  className="flex flex-col items-center gap-0.5 px-3 py-1 disabled:opacity-40"
-                  data-testid="mobile-nav-stocks"
-                >
-                  <BarChart2 className={`w-5 h-5 ${mobileActiveTab === "stocks" ? "text-[#1428A0]" : "text-gray-400"}`} />
-                  <span className={`text-[9px] ${mobileActiveTab === "stocks" ? "text-[#1428A0] font-semibold" : "text-gray-400"}`}>주가</span>
-                </button>
-                <button
-                  onClick={() => { onSendManualMessage("최근 주요 공시 내용을 알려주세요"); setMobileActiveTab("chat"); }}
-                  disabled={isLoading || isTyping}
-                  className="flex flex-col items-center gap-0.5 px-3 py-1 disabled:opacity-40"
-                  data-testid="mobile-nav-portfolio"
-                >
-                  <Briefcase className={`w-5 h-5 ${mobileActiveTab === "disclosure" ? "text-[#1428A0]" : "text-gray-400"}`} />
-                  <span className={`text-[9px] ${mobileActiveTab === "disclosure" ? "text-[#1428A0] font-semibold" : "text-gray-400"}`}>공시</span>
-                </button>
+                {isNamyeongdong ? (
+                  <>
+                    <button
+                      onClick={() => setMobileActiveTab("home")}
+                      className="flex flex-col items-center gap-0.5 px-3 py-1"
+                      data-testid="mobile-nav-home"
+                    >
+                      <Home className={`w-5 h-5 ${mobileActiveTab === "home" ? "text-[#FF7043]" : "text-gray-400"}`} />
+                      <span className={`text-[9px] ${mobileActiveTab === "home" ? "text-[#FF7043] font-semibold" : "text-gray-400"}`}>홈</span>
+                    </button>
+                    <button
+                      onClick={() => setMobileActiveTab("chat")}
+                      className="flex flex-col items-center gap-0.5 px-3 py-1"
+                      data-testid="mobile-nav-chat"
+                    >
+                      <div className={`w-6 h-6 rounded-full flex items-center justify-center ${mobileActiveTab === "chat" ? "bg-[#FF7043]" : "bg-gray-200"}`}>
+                        <Bot className={`w-3.5 h-3.5 ${mobileActiveTab === "chat" ? "text-white" : "text-gray-400"}`} />
+                      </div>
+                      <span className={`text-[9px] ${mobileActiveTab === "chat" ? "text-[#FF7043] font-semibold" : "text-gray-400"}`}>AI챗</span>
+                    </button>
+                    <button
+                      onClick={() => { onSendManualMessage("남영동 맛집 추천해줘"); setMobileActiveTab("chat"); }}
+                      disabled={isLoading || isTyping}
+                      className="flex flex-col items-center gap-0.5 px-3 py-1 disabled:opacity-40"
+                      data-testid="mobile-nav-food"
+                    >
+                      <MapPin className={`w-5 h-5 ${mobileActiveTab === "stocks" ? "text-[#FF7043]" : "text-gray-400"}`} />
+                      <span className={`text-[9px] ${mobileActiveTab === "stocks" ? "text-[#FF7043] font-semibold" : "text-gray-400"}`}>맛집</span>
+                    </button>
+                    <button
+                      onClick={() => { onSendManualMessage("근처 카페 추천해줘"); setMobileActiveTab("chat"); }}
+                      disabled={isLoading || isTyping}
+                      className="flex flex-col items-center gap-0.5 px-3 py-1 disabled:opacity-40"
+                      data-testid="mobile-nav-cafe"
+                    >
+                      <Navigation className={`w-5 h-5 ${mobileActiveTab === "disclosure" ? "text-[#FF7043]" : "text-gray-400"}`} />
+                      <span className={`text-[9px] ${mobileActiveTab === "disclosure" ? "text-[#FF7043] font-semibold" : "text-gray-400"}`}>카페</span>
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      onClick={() => setMobileActiveTab("home")}
+                      className="flex flex-col items-center gap-0.5 px-3 py-1"
+                      data-testid="mobile-nav-home"
+                    >
+                      <Home className={`w-5 h-5 ${mobileActiveTab === "home" ? "text-[#1428A0]" : "text-gray-400"}`} />
+                      <span className={`text-[9px] ${mobileActiveTab === "home" ? "text-[#1428A0] font-semibold" : "text-gray-400"}`}>홈</span>
+                    </button>
+                    <button
+                      onClick={() => setMobileActiveTab("chat")}
+                      className="flex flex-col items-center gap-0.5 px-3 py-1"
+                      data-testid="mobile-nav-chat"
+                    >
+                      <div className={`w-6 h-6 rounded-full flex items-center justify-center ${mobileActiveTab === "chat" ? "bg-[#1428A0]" : "bg-gray-200"}`}>
+                        <Bot className={`w-3.5 h-3.5 ${mobileActiveTab === "chat" ? "text-white" : "text-gray-400"}`} />
+                      </div>
+                      <span className={`text-[9px] ${mobileActiveTab === "chat" ? "text-[#1428A0] font-semibold" : "text-gray-400"}`}>AI챗</span>
+                    </button>
+                    <button
+                      onClick={() => { onSendManualMessage("삼성전자 현재 주가와 시가총액을 알려주세요"); setMobileActiveTab("chat"); }}
+                      disabled={isLoading || isTyping}
+                      className="flex flex-col items-center gap-0.5 px-3 py-1 disabled:opacity-40"
+                      data-testid="mobile-nav-stocks"
+                    >
+                      <BarChart2 className={`w-5 h-5 ${mobileActiveTab === "stocks" ? "text-[#1428A0]" : "text-gray-400"}`} />
+                      <span className={`text-[9px] ${mobileActiveTab === "stocks" ? "text-[#1428A0] font-semibold" : "text-gray-400"}`}>주가</span>
+                    </button>
+                    <button
+                      onClick={() => { onSendManualMessage("최근 주요 공시 내용을 알려주세요"); setMobileActiveTab("chat"); }}
+                      disabled={isLoading || isTyping}
+                      className="flex flex-col items-center gap-0.5 px-3 py-1 disabled:opacity-40"
+                      data-testid="mobile-nav-portfolio"
+                    >
+                      <Briefcase className={`w-5 h-5 ${mobileActiveTab === "disclosure" ? "text-[#1428A0]" : "text-gray-400"}`} />
+                      <span className={`text-[9px] ${mobileActiveTab === "disclosure" ? "text-[#1428A0] font-semibold" : "text-gray-400"}`}>공시</span>
+                    </button>
+                  </>
+                )}
               </div>
             </div>
           </div>

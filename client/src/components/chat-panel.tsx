@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState, useCallback, useMemo } from "react";
+import { useRef, useEffect, useState, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { type AgentMode, type BrandType, type ChatMode, type Persona } from "@shared/schema";
 import { PersonaSelector } from "@/components/persona-selector";
@@ -383,18 +383,20 @@ function ChartCard({ chart }: { chart: ChartData }) {
 }
 
 function KakaoMapEmbed({ markers }: { markers: MapMarker[] }) {
-  const iframeSrc = useMemo(() => {
-    if (markers.length === 0) return "";
+  const [iframeSrc, setIframeSrc] = useState("");
+
+  useEffect(() => {
+    if (markers.length === 0) { setIframeSrc(""); return; }
     const compact = markers.map(m => ({
       name: m.name,
       lat: m.lat,
       lng: m.lng,
       place_url: m.place_url || ""
     }));
-    return `/api/kakao-map?markers=${encodeURIComponent(JSON.stringify(compact))}`;
+    setIframeSrc(`/api/kakao-map?markers=${encodeURIComponent(JSON.stringify(compact))}`);
   }, [markers]);
 
-  if (markers.length === 0) return null;
+  if (!iframeSrc || markers.length === 0) return null;
 
   return (
     <div className="mt-2 rounded-2xl overflow-hidden border border-orange-200 dark:border-orange-800/40" data-testid="kakao-map-embed">
@@ -403,7 +405,7 @@ function KakaoMapEmbed({ markers }: { markers: MapMarker[] }) {
         className="w-full border-0"
         style={{ height: 200 }}
         title="카카오맵"
-        allow="geolocation"
+        sandbox="allow-scripts allow-same-origin allow-popups"
         data-testid="kakao-map-container"
       />
     </div>

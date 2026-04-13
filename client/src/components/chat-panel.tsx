@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { type AgentMode, type BrandType, type ChatMode, type Persona } from "@shared/schema";
 import { PersonaSelector } from "@/components/persona-selector";
 import { Button } from "@/components/ui/button";
-import { Bot, User, Loader2, RotateCcw, Play, SkipForward, Send, MessageSquareText, Mic, ChevronDown, ChevronUp, RefreshCw, TrendingUp, TrendingDown, Smartphone, X, Search, Home, BarChart2, Briefcase, Plus, Square, Volume2, MapPin, Phone, ExternalLink, Navigation, UtensilsCrossed, Coffee, Users, MessageCircle } from "lucide-react";
+import { Bot, User, Loader2, RotateCcw, Play, SkipForward, Send, MessageSquareText, Mic, ChevronDown, ChevronUp, RefreshCw, TrendingUp, TrendingDown, Smartphone, X, Search, Home, BarChart2, Briefcase, Plus, Square, Volume2, MapPin, Phone, ExternalLink, Navigation, UtensilsCrossed, Coffee, Users, MessageCircle, Clock } from "lucide-react";
 import { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { useTypewriter } from "@/hooks/use-typewriter";
 import { useAudioRecorder } from "@/hooks/use-audio-recorder";
@@ -1376,9 +1376,7 @@ export function ChatPanel({
               </div>
               {isNamyeongdong ? (
                 <div className="mt-2.5 flex items-center gap-2">
-                  <MapPin className="w-3.5 h-3.5 text-white/80" />
-                  <span className="text-white font-bold text-[13px]">남영동 · 서울역 · 용산</span>
-                  <span className="ml-auto text-white/50 text-[10px]">반경 1km</span>
+                  <span className="text-white font-bold text-[13px]">AI단길</span>
                 </div>
               ) : (
                 stockSummary && !stockSummary.error && (
@@ -1395,7 +1393,7 @@ export function ChatPanel({
             </div>
 
             <div className={`${isNamyeongdong ? "bg-[#FFF3E0]" : "bg-[#E8EBF2]"} px-4 py-1.5 shrink-0`}>
-              <p className={`text-[10px] text-center ${isNamyeongdong ? "text-[#E64A19]/60" : "text-[#1428A0]/60"}`}>{isNamyeongdong ? "AI단길 · 남영동·서울역·숙대입구·용산 맛집 가이드" : "IR 아틀라스 · 삼성전자 투자자관계"}</p>
+              <p className={`text-[10px] text-center ${isNamyeongdong ? "text-[#E64A19]/60" : "text-[#1428A0]/60"}`}>{isNamyeongdong ? "남영동 · 서울역 · 숙대입구 · 용산 맛집 가이드" : "IR 아틀라스 · 삼성전자 투자자관계"}</p>
             </div>
 
             {mobileActiveTab === "home" ? (
@@ -1403,12 +1401,10 @@ export function ChatPanel({
                 {isNamyeongdong ? (
                   <>
                     <div className="bg-gradient-to-br from-[#FF7043] to-[#FF9A76] rounded-2xl p-4 text-white">
-                      <p className="text-[11px] text-white/70 mb-1">남영동 · 서울역 · 숙대입구 · 용산 맛집 가이드</p>
                       <div className="flex items-end gap-2">
                         <span className="text-xl font-bold">AI단길</span>
                       </div>
                       <div className="flex gap-3 mt-2 text-[11px] text-white/70">
-                        <span><MapPin className="w-3 h-3 inline" /> 남영동 · 서울역 · 용산</span>
                         <span>카카오맵 실시간 검색</span>
                       </div>
                     </div>
@@ -1416,9 +1412,9 @@ export function ChatPanel({
                       <p className="text-[11px] font-semibold text-gray-500 mb-2 uppercase tracking-wide">빠른 질문</p>
                       <div className="grid grid-cols-2 gap-2">
                         {[
-                          { label: "오늘 점심", icon: <UtensilsCrossed className="w-4 h-4" />, text: "오늘 점심 뭐 먹을까? 추천해줘" },
+                          { label: "오늘 점심", icon: <Clock className="w-4 h-4" />, text: "오늘 점심 뭐 먹을까? 추천해줘" },
                           { label: "카페 추천", icon: <Coffee className="w-4 h-4" />, text: "근처 분위기 좋은 카페 알려줘" },
-                          { label: "맛집 검색", icon: <Search className="w-4 h-4" />, text: "남영동 맛집 추천해줘" },
+                          { label: "맛집 검색", icon: <UtensilsCrossed className="w-4 h-4" />, text: "남영동 맛집 추천해줘" },
                           { label: "회식 장소", icon: <Users className="w-4 h-4" />, text: "회식하기 좋은 곳 추천해줘" },
                         ].map((item) => (
                           <button

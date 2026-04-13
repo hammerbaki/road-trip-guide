@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState, useCallback } from "react";
+import { useRef, useEffect, useState, useCallback, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { type AgentMode, type BrandType, type ChatMode, type Persona } from "@shared/schema";
 import { PersonaSelector } from "@/components/persona-selector";
@@ -383,136 +383,29 @@ function ChartCard({ chart }: { chart: ChartData }) {
 }
 
 function KakaoMapEmbed({ markers }: { markers: MapMarker[] }) {
-  const mapRef = useRef<HTMLDivElement>(null);
-  const [mapReady, setMapReady] = useState(false);
-
-  const [loadError, setLoadError] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    const initMap = async () => {
-      if (!mapRef.current || markers.length === 0) return;
-
-      const w = window as any;
-      if (!w.kakao?.maps) {
-        if (!w.__kakaoMapLoading) {
-          w.__kakaoMapLoading = true;
-          try {
-            const resp = await fetch("/api/kakao-map-key");
-            const { key } = await resp.json();
-            if (!key) { w.__kakaoMapLoading = false; setLoadError(true); return; }
-
-            const existing = document.querySelector('script[src*="dapi.kakao.com"]');
-            if (existing) existing.remove();
-
-            await new Promise<void>((resolve, reject) => {
-              const s = document.createElement("script");
-              s.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${key}&autoload=false`;
-              s.async = true;
-
-              const timeout = setTimeout(() => {
-                w.__kakaoMapLoading = false;
-                reject(new Error("timeout"));
-              }, 10000);
-
-              s.onload = () => {
-                clearTimeout(timeout);
-                if (w.kakao?.maps?.load) {
-                  w.kakao.maps.load(() => { w.__kakaoMapLoading = false; resolve(); });
-                } else {
-                  w.__kakaoMapLoading = false;
-                  reject(new Error("SDK load failed"));
-                }
-              };
-              s.onerror = () => { clearTimeout(timeout); w.__kakaoMapLoading = false; reject(new Error("script error")); };
-              document.head.appendChild(s);
-            });
-          } catch (e) {
-            console.error("[KakaoMap] SDK load error:", e);
-            if (!cancelled) setLoadError(true);
-            return;
-          }
-        } else {
-          let waited = 0;
-          while (w.__kakaoMapLoading && waited < 10000) {
-            await new Promise(r => setTimeout(r, 200));
-            waited += 200;
-          }
-          if (!w.kakao?.maps) { if (!cancelled) setLoadError(true); return; }
-        }
-      }
-
-      if (cancelled || !mapRef.current) return;
-
-      try {
-        const { kakao } = w;
-        const center = new kakao.maps.LatLng(
-          parseFloat(String(markers[0].lat)),
-          parseFloat(String(markers[0].lng))
-        );
-        const map = new kakao.maps.Map(mapRef.current, { center, level: 4 });
-
-        const bounds = new kakao.maps.LatLngBounds();
-        markers.forEach((m, i) => {
-          const pos = new kakao.maps.LatLng(parseFloat(String(m.lat)), parseFloat(String(m.lng)));
-          bounds.extend(pos);
-
-          const markerEl = new kakao.maps.Marker({ map, position: pos });
-
-          const infoContent = `<div style="padding:4px 8px;font-size:11px;font-weight:600;white-space:nowrap;border-radius:8px;background:#FF7043;color:white;box-shadow:0 2px 8px rgba(0,0,0,0.15);">${i + 1}. ${m.name}</div>`;
-          const info = new kakao.maps.InfoWindow({ content: infoContent, removable: false });
-          info.open(map, markerEl);
-
-          kakao.maps.event.addListener(markerEl, "click", () => {
-            if (m.place_url) window.open(m.place_url, "_blank");
-          });
-        });
-
-        if (markers.length > 1) map.setBounds(bounds);
-        if (!cancelled) setMapReady(true);
-      } catch (e) {
-        console.error("[KakaoMap] Map init error:", e);
-        if (!cancelled) setLoadError(true);
-      }
-    };
-
-    initMap();
-    return () => { cancelled = true; };
+  const iframeSrc = useMemo(() => {
+    if (markers.length === 0) return "";
+    const compact = markers.map(m => ({
+      name: m.name,
+      lat: m.lat,
+      lng: m.lng,
+      place_url: m.place_url || ""
+    }));
+    return `/api/kakao-map?markers=${encodeURIComponent(JSON.stringify(compact))}`;
   }, [markers]);
 
   if (markers.length === 0) return null;
 
-  if (loadError) {
-    return (
-      <div className="mt-2 rounded-2xl overflow-hidden border border-orange-200 dark:border-orange-800/40" data-testid="kakao-map-embed">
-        <div className="w-full bg-orange-50 dark:bg-orange-950/20 flex flex-col items-center justify-center gap-2 py-4 px-3" style={{ minHeight: 120 }}>
-          <MapPin className="w-6 h-6 text-orange-400" />
-          <span className="text-xs text-orange-600 dark:text-orange-400 font-medium text-center">지도를 불러올 수 없습니다</span>
-          <div className="flex flex-wrap gap-1.5 justify-center">
-            {markers.slice(0, 3).map((m, i) => (
-              <a key={i} href={m.place_url || "#"} target="_blank" rel="noopener noreferrer" className="text-[10px] px-2 py-1 rounded-full bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-300 hover:bg-orange-200 transition-colors">
-                📍 {m.name}
-              </a>
-            ))}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="mt-2 rounded-2xl overflow-hidden border border-orange-200 dark:border-orange-800/40 relative" data-testid="kakao-map-embed">
-      <div
-        ref={mapRef}
-        className="w-full bg-gray-100"
+    <div className="mt-2 rounded-2xl overflow-hidden border border-orange-200 dark:border-orange-800/40" data-testid="kakao-map-embed">
+      <iframe
+        src={iframeSrc}
+        className="w-full border-0"
         style={{ height: 200 }}
+        title="카카오맵"
+        allow="geolocation"
         data-testid="kakao-map-container"
       />
-      {!mapReady && (
-        <div className="flex items-center justify-center bg-gray-100 dark:bg-gray-800 text-gray-400 text-xs absolute inset-0">
-          <Loader2 className="w-5 h-5 animate-spin mr-2" />지도 로딩 중...
-        </div>
-      )}
     </div>
   );
 }

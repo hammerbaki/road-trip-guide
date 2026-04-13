@@ -651,6 +651,42 @@ export async function registerRoutes(
     res.json({ key });
   });
 
+  app.get("/api/kakao-map", (req, res) => {
+    const key = process.env.KAKAO_JS_KEY || "";
+    const markersParam = req.query.markers as string || "[]";
+    if (!key) return res.status(400).send("No Kakao JS Key");
+
+    const html = `<!DOCTYPE html>
+<html><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>*{margin:0;padding:0}html,body,#map{width:100%;height:100%}</style>
+<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=${key}&autoload=false"></script>
+</head><body>
+<div id="map"></div>
+<script>
+kakao.maps.load(function(){
+  var markers=${markersParam};
+  if(!markers.length){document.getElementById('map').innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#999;font-size:13px;">검색 결과 없음</div>';return;}
+  var center=new kakao.maps.LatLng(markers[0].lat,markers[0].lng);
+  var map=new kakao.maps.Map(document.getElementById('map'),{center:center,level:4});
+  var bounds=new kakao.maps.LatLngBounds();
+  markers.forEach(function(m,i){
+    var pos=new kakao.maps.LatLng(m.lat,m.lng);
+    bounds.extend(pos);
+    var mk=new kakao.maps.Marker({map:map,position:pos});
+    var iw=new kakao.maps.InfoWindow({content:'<div style="padding:3px 8px;font-size:11px;font-weight:700;white-space:nowrap;border-radius:6px;background:#FF7043;color:#fff;">'+(i+1)+'. '+m.name+'</div>'});
+    iw.open(map,mk);
+    kakao.maps.event.addListener(mk,'click',function(){if(m.place_url)window.open(m.place_url,'_blank');});
+  });
+  if(markers.length>1)map.setBounds(bounds);
+});
+</script>
+</body></html>`;
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.send(html);
+  });
+
   app.get("/api/stock-summary", async (req, res) => {
     try {
       if (

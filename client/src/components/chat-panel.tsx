@@ -405,7 +405,6 @@ function KakaoMapEmbed({ markers }: { markers: MapMarker[] }) {
         className="w-full border-0"
         style={{ height: 200 }}
         title="카카오맵"
-        sandbox="allow-scripts allow-same-origin allow-popups"
         data-testid="kakao-map-container"
       />
     </div>

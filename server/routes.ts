@@ -652,38 +652,41 @@ export async function registerRoutes(
   });
 
   app.get("/api/kakao-map", (req, res) => {
-    const key = process.env.KAKAO_JS_KEY || "";
     const markersParam = req.query.markers as string || "[]";
-    if (!key) return res.status(400).send("No Kakao JS Key");
 
     const html = `<!DOCTYPE html>
 <html><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<style>*{margin:0;padding:0}html,body,#map{width:100%;height:100%}</style>
-<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=${key}&autoload=false"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>*{margin:0;padding:0;box-sizing:border-box}html,body,#map{width:100%;height:100%;overflow:hidden}</style>
 </head><body>
 <div id="map"></div>
 <script>
-kakao.maps.load(function(){
-  var markers=${markersParam};
-  if(!markers.length){document.getElementById('map').innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#999;font-size:13px;">검색 결과 없음</div>';return;}
-  var center=new kakao.maps.LatLng(markers[0].lat,markers[0].lng);
-  var map=new kakao.maps.Map(document.getElementById('map'),{center:center,level:4});
-  var bounds=new kakao.maps.LatLngBounds();
+var markers=${markersParam};
+if(markers&&markers.length){
+  var map=L.map('map',{zoomControl:false,attributionControl:false});
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
+  L.control.zoom({position:'bottomright'}).addTo(map);
+  var group=[];
   markers.forEach(function(m,i){
-    var pos=new kakao.maps.LatLng(m.lat,m.lng);
-    bounds.extend(pos);
-    var mk=new kakao.maps.Marker({map:map,position:pos});
-    var iw=new kakao.maps.InfoWindow({content:'<div style="padding:3px 8px;font-size:11px;font-weight:700;white-space:nowrap;border-radius:6px;background:#FF7043;color:#fff;">'+(i+1)+'. '+m.name+'</div>'});
-    iw.open(map,mk);
-    kakao.maps.event.addListener(mk,'click',function(){if(m.place_url)window.open(m.place_url,'_blank');});
+    var icon=L.divIcon({className:'',html:'<div style="background:#FF7043;color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:10px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.25);border:2px solid #fff;text-align:center;">'+(i+1)+'</div>',iconSize:[24,24],iconAnchor:[12,12]});
+    var mk=L.marker([m.lat,m.lng],{icon:icon}).addTo(map);
+    mk.bindTooltip(m.name,{permanent:true,direction:'top',offset:[0,-14],className:'custom-tip'});
+    if(m.place_url)mk.on('click',function(){window.open(m.place_url,'_blank');});
+    group.push(mk);
   });
-  if(markers.length>1)map.setBounds(bounds);
-});
+  var fg=L.featureGroup(group);
+  map.fitBounds(fg.getBounds().pad(0.15));
+}else{
+  document.getElementById('map').innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#999;font-size:13px;">검색 결과 없음</div>';
+}
 </script>
+<style>.custom-tip{background:#fff;border:1px solid #ddd;border-radius:6px;padding:2px 6px;font-size:10px;font-weight:600;color:#333;box-shadow:0 1px 4px rgba(0,0,0,0.1)}.custom-tip::before{border-top-color:#ddd}</style>
 </body></html>`;
     res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.setHeader("Cache-Control", "no-cache");
     res.send(html);
   });
 

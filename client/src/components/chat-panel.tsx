@@ -553,6 +553,28 @@ function TypewriterBubble({
   );
 }
 
+interface AreaConfig {
+  name: string;
+  x: number;
+  y: number;
+  radius: number;
+}
+
+export const AREA_CONFIGS: Record<string, AreaConfig> = {
+  'namyeong': { name: '남영동', x: 126.9718, y: 37.5413, radius: 1000 },
+  'seoul-station': { name: '서울역', x: 126.9707, y: 37.5547, radius: 1000 },
+  'sookdae': { name: '숙대입구', x: 126.9647, y: 37.5458, radius: 1000 },
+  'namsan': { name: '남산', x: 126.9810, y: 37.5482, radius: 1000 },
+  'yongsan': { name: '용산역', x: 126.9646, y: 37.5299, radius: 1000 },
+};
+
+export interface AreaSelection {
+  name: string;
+  x: number;
+  y: number;
+  radius: number;
+}
+
 interface ChatPanelProps {
   mode: AgentMode;
   brand: BrandType;
@@ -570,7 +592,7 @@ interface ChatPanelProps {
   onPersonaChange: (personaId: string, randomPrompt?: string) => void;
   onStartSimulation: () => void;
   onNextTurn: () => void;
-  onSendManualMessage: (text: string) => void;
+  onSendManualMessage: (text: string, area?: AreaSelection) => void;
   onReset: () => void;
   onTypingComplete: (messageId: string) => void;
   onVoiceModeChange: (mode: VoiceMode) => void;
@@ -603,6 +625,7 @@ export function ChatPanel({
   const [quickButtonsExpanded, setQuickButtonsExpanded] = useState(true);
   const [showMobileView, setShowMobileView] = useState(mode === "samsung-ir" || mode === "namyeongdong");
   const [mobileActiveTab, setMobileActiveTab] = useState<"home" | "chat" | "stocks" | "disclosure">("chat");
+  const [selectedArea, setSelectedArea] = useState<string>('namyeong');
   const isSamsungIR = mode === "samsung-ir";
   const isNamyeongdong = mode === "namyeongdong";
   const isMobileMode = isSamsungIR || isNamyeongdong;
@@ -626,12 +649,21 @@ export function ChatPanel({
     }
   }, [pendingPrompt, onPendingPromptConsumed]);
 
+  const sendWithArea = useCallback((text: string) => {
+    if (isNamyeongdong) {
+      const area = AREA_CONFIGS[selectedArea];
+      onSendManualMessage(text, area);
+    } else {
+      onSendManualMessage(text);
+    }
+  }, [isNamyeongdong, selectedArea, onSendManualMessage]);
+
   const handleSttResult = useCallback((text: string) => {
     if (text.trim()) {
       setMobileActiveTab("chat");
-      onSendManualMessage(text.trim());
+      sendWithArea(text.trim());
     }
-  }, [onSendManualMessage]);
+  }, [sendWithArea]);
 
   const handleBeforeRecordingStart = useCallback(async () => {
     onStopAudio();
@@ -677,7 +709,7 @@ export function ChatPanel({
   const handleMobileSend = () => {
     const trimmed = mobileInputText.trim();
     if (!trimmed || isLoading || isTyping) return;
-    onSendManualMessage(trimmed);
+    sendWithArea(trimmed);
     setMobileInputText("");
   };
 
@@ -718,7 +750,7 @@ export function ChatPanel({
     if (isAgentSpeaking) {
       onStopAudio();
     }
-    onSendManualMessage(trimmed);
+    sendWithArea(trimmed);
     setInputText("");
   };
 
@@ -937,7 +969,7 @@ export function ChatPanel({
                   <button
                     key={q.label}
                     onClick={() => {
-                      onSendManualMessage(q.text);
+                      sendWithArea(q.text);
                     }}
                     disabled={isLoading || isTyping}
                     className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors disabled:opacity-40 ${
@@ -1419,7 +1451,7 @@ export function ChatPanel({
                         ].map((item) => (
                           <button
                             key={item.label}
-                            onClick={() => { onSendManualMessage(item.text); setMobileActiveTab("chat"); }}
+                            onClick={() => { sendWithArea(item.text); setMobileActiveTab("chat"); }}
                             disabled={isLoading || isTyping}
                             className="flex items-center gap-2 bg-white rounded-xl px-3 py-3 text-left shadow-sm border border-gray-100 hover:border-[#FF7043]/30 hover:bg-orange-50/50 transition-all disabled:opacity-40"
                             data-testid={`mobile-home-quick-${item.label}`}
@@ -1431,9 +1463,24 @@ export function ChatPanel({
                       </div>
                     </div>
                     <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
-                      <p className="text-[11px] font-semibold text-gray-500 mb-1">검색 범위</p>
-                      <p className="text-[13px] font-bold text-gray-800">남영동 · 서울역 · 숙대입구 · 용산</p>
-                      <p className="text-[11px] text-gray-400 mt-0.5">카카오맵 기반 실시간 검색</p>
+                      <p className="text-[11px] font-semibold text-gray-500 mb-2">검색 범위</p>
+                      <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+                        {Object.entries(AREA_CONFIGS).map(([key, area]) => (
+                          <button
+                            key={key}
+                            onClick={() => setSelectedArea(key)}
+                            className={`shrink-0 px-4 py-2 rounded-full text-[12px] font-medium transition-all ${
+                              selectedArea === key
+                                ? 'bg-[#F97316] text-white shadow-sm'
+                                : 'bg-white text-gray-500 border border-gray-200 hover:border-[#F97316]/40'
+                            }`}
+                            data-testid={`area-chip-${key}`}
+                          >
+                            {area.name}
+                          </button>
+                        ))}
+                      </div>
+                      <p className="text-[11px] text-gray-400 mt-1">카카오맵 기반 실시간 검색</p>
                     </div>
                   </>
                 ) : (
@@ -1489,6 +1536,12 @@ export function ChatPanel({
               </div>
             ) : (
               <div ref={mobileMessagesRef} className="flex-1 overflow-y-auto px-3 py-3 space-y-3" style={{ overscrollBehavior: "contain" }}>
+                {isNamyeongdong && (
+                  <div className="flex items-center justify-center gap-1.5 py-1.5">
+                    <MapPin className="w-3 h-3 text-[#F97316]" />
+                    <span className="text-[11px] text-gray-500">{AREA_CONFIGS[selectedArea]?.name} 기준 검색 중</span>
+                  </div>
+                )}
                 {messages.length === 0 && !isLoading && (
                   <div className="flex flex-col items-center justify-center h-full gap-3 text-center">
                     <div className={`w-12 h-12 rounded-full flex items-center justify-center ${isNamyeongdong ? "bg-[#FF7043]/10" : "bg-[#1428A0]/10"}`}>
@@ -1710,7 +1763,7 @@ export function ChatPanel({
                       <span className={`text-[9px] ${mobileActiveTab === "chat" ? "text-[#FF7043] font-semibold" : "text-gray-400"}`}>AI챗</span>
                     </button>
                     <button
-                      onClick={() => { onSendManualMessage("남영동 맛집 추천해줘"); setMobileActiveTab("chat"); }}
+                      onClick={() => { sendWithArea("남영동 맛집 추천해줘"); setMobileActiveTab("chat"); }}
                       disabled={isLoading || isTyping}
                       className="flex flex-col items-center gap-0.5 px-3 py-1 disabled:opacity-40"
                       data-testid="mobile-nav-food"
@@ -1719,7 +1772,7 @@ export function ChatPanel({
                       <span className={`text-[9px] ${mobileActiveTab === "stocks" ? "text-[#FF7043] font-semibold" : "text-gray-400"}`}>맛집</span>
                     </button>
                     <button
-                      onClick={() => { onSendManualMessage("근처 카페 추천해줘"); setMobileActiveTab("chat"); }}
+                      onClick={() => { sendWithArea("근처 카페 추천해줘"); setMobileActiveTab("chat"); }}
                       disabled={isLoading || isTyping}
                       className="flex flex-col items-center gap-0.5 px-3 py-1 disabled:opacity-40"
                       data-testid="mobile-nav-cafe"

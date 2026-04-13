@@ -787,7 +787,7 @@ export default function Dashboard() {
     return undefined;
   }, []);
 
-  const handleSendManualMessage = useCallback(async (text: string) => {
+  const handleSendManualMessage = useCallback(async (text: string, area?: { name: string; x: number; y: number; radius: number }) => {
     if (isLoading) return;
 
     unlockAudio();
@@ -813,7 +813,7 @@ export default function Dashboard() {
       const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
       let res: Response;
       try {
-        res = await apiRequest("POST", "/api/chat/turn", {
+        const body: Record<string, any> = {
           mode,
           brand: mode === "brand" ? brand : "blackyak",
           conversationHistory: withClient.map((m) => ({
@@ -821,7 +821,14 @@ export default function Dashboard() {
             content: m.content,
           })),
           user_message: text,
-        });
+        };
+        if (area) {
+          body.center_x = area.x;
+          body.center_y = area.y;
+          body.center_name = area.name;
+          body.radius = area.radius;
+        }
+        res = await apiRequest("POST", "/api/chat/turn", body);
       } finally {
         clearTimeout(timeoutId);
       }

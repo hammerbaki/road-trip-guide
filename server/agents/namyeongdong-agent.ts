@@ -93,6 +93,7 @@ export interface NamyeongdongChatContext {
   personaId: string;
   message: string;
   conversationHistory: { role: string; content: string }[];
+  center?: { x: number; y: number; radius: number };
 }
 
 export interface NamyeongdongResponse {
@@ -179,11 +180,14 @@ export async function getNamyeongdongResponse(
             y?: number;
             radius?: number;
           };
+          const defaultX = ctx.center?.x ?? 126.9718;
+          const defaultY = ctx.center?.y ?? 37.5413;
+          const defaultRadius = ctx.center?.radius ?? 1000;
           const searchResult = await searchRestaurants(
             input.query,
-            input.x ?? 126.9718,
-            input.y ?? 37.5413,
-            input.radius ?? 1000,
+            input.x ?? defaultX,
+            input.y ?? defaultY,
+            input.radius ?? defaultRadius,
           );
           toolResult = searchResult;
 

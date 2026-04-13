@@ -242,10 +242,13 @@ export async function registerRoutes(
         functionCalling = irResult.usedFunctionCalling;
         irCharts = irResult.charts;
       } else if (mode === "namyeongdong") {
+        const { center_x, center_y, center_name, radius: areaRadius } = req.body;
+        const contextPrefix = center_name ? `[현재 선택된 검색 권역: ${center_name}] ` : '';
         const ndResult = await getNamyeongdongResponse({
           personaId: personaId || "manual",
-          message: clientMessage,
+          message: `${contextPrefix}${clientMessage}`,
           conversationHistory: updatedHistory,
+          center: center_x != null && center_y != null ? { x: center_x, y: center_y, radius: areaRadius || 1000 } : undefined,
         });
         atlasMessage = ndResult.reply;
         functionCalling = ndResult.usedToolUse;

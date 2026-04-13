@@ -382,57 +382,144 @@ function ChartCard({ chart }: { chart: ChartData }) {
   return null;
 }
 
+function KakaoMapEmbed({ markers }: { markers: MapMarker[] }) {
+  const mapRef = useRef<HTMLDivElement>(null);
+  const [mapReady, setMapReady] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    const initMap = async () => {
+      if (!mapRef.current || markers.length === 0) return;
+
+      const w = window as any;
+      if (!w.kakao?.maps) {
+        if (!w.__kakaoMapLoading) {
+          w.__kakaoMapLoading = true;
+          try {
+            const resp = await fetch("/api/kakao-map-key");
+            const { key } = await resp.json();
+            if (!key) return;
+            await new Promise<void>((resolve, reject) => {
+              const s = document.createElement("script");
+              s.src = `//dapi.kakao.com/v2/maps/sdk.js?appkey=${key}&autoload=false`;
+              s.onload = () => {
+                w.kakao.maps.load(() => { w.__kakaoMapLoading = false; resolve(); });
+              };
+              s.onerror = () => { w.__kakaoMapLoading = false; reject(); };
+              document.head.appendChild(s);
+            });
+          } catch { return; }
+        } else {
+          while (w.__kakaoMapLoading) await new Promise(r => setTimeout(r, 100));
+        }
+      }
+
+      if (cancelled || !mapRef.current) return;
+
+      const { kakao } = w;
+      const center = new kakao.maps.LatLng(
+        parseFloat(String(markers[0].lat)),
+        parseFloat(String(markers[0].lng))
+      );
+      const map = new kakao.maps.Map(mapRef.current, { center, level: 4 });
+
+      const bounds = new kakao.maps.LatLngBounds();
+      markers.forEach((m, i) => {
+        const pos = new kakao.maps.LatLng(parseFloat(String(m.lat)), parseFloat(String(m.lng)));
+        bounds.extend(pos);
+
+        const markerEl = new kakao.maps.Marker({ map, position: pos });
+
+        const infoContent = `<div style="padding:4px 8px;font-size:11px;font-weight:600;white-space:nowrap;border-radius:8px;background:#FF7043;color:white;box-shadow:0 2px 8px rgba(0,0,0,0.15);">${i + 1}. ${m.name}</div>`;
+        const info = new kakao.maps.InfoWindow({ content: infoContent, removable: false });
+        info.open(map, markerEl);
+
+        kakao.maps.event.addListener(markerEl, "click", () => {
+          if (m.place_url) window.open(m.place_url, "_blank");
+        });
+      });
+
+      if (markers.length > 1) map.setBounds(bounds);
+      if (!cancelled) setMapReady(true);
+    };
+
+    initMap();
+    return () => { cancelled = true; };
+  }, [markers]);
+
+  if (markers.length === 0) return null;
+
+  return (
+    <div className="mt-2 rounded-2xl overflow-hidden border border-orange-200 dark:border-orange-800/40 relative" data-testid="kakao-map-embed">
+      <div
+        ref={mapRef}
+        className="w-full bg-gray-100"
+        style={{ height: 200 }}
+        data-testid="kakao-map-container"
+      />
+      {!mapReady && (
+        <div className="flex items-center justify-center bg-gray-100 text-gray-400 text-xs absolute inset-0">
+          <Loader2 className="w-5 h-5 animate-spin mr-2" />지도 로딩 중...
+        </div>
+      )}
+    </div>
+  );
+}
+
 function RestaurantMarkerList({ markers }: { markers: MapMarker[] }) {
   return (
-    <div className="mt-2 rounded-2xl overflow-hidden border border-orange-200 dark:border-orange-800/40 bg-gradient-to-b from-orange-50 to-white dark:from-orange-950/20 dark:to-[#0B1628]" data-testid="restaurant-marker-list">
-      <div className="px-4 pt-3 pb-2 flex items-center gap-2">
-        <MapPin className="w-4 h-4 text-orange-500" />
-        <span className="text-xs font-bold text-orange-700 dark:text-orange-300 tracking-wide">검색 결과 ({markers.length}곳)</span>
-      </div>
-      <div className="px-3 pb-3 flex flex-col gap-2">
-        {markers.map((m, i) => (
-          <div
-            key={`${m.name}-${i}`}
-            className="rounded-xl bg-white dark:bg-white/5 border border-gray-100 dark:border-white/10 px-3 py-2.5 hover:shadow-md transition-shadow"
-            data-testid={`card-restaurant-${i}`}
-          >
-            <div className="flex items-start justify-between gap-2">
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[11px] font-bold text-orange-600 dark:text-orange-400 shrink-0">{i + 1}</span>
-                  <span className="text-[13px] font-semibold text-gray-900 dark:text-white truncate">{m.name}</span>
+    <div className="mt-1">
+      <KakaoMapEmbed markers={markers} />
+      <div className="mt-2 rounded-2xl overflow-hidden border border-orange-200 dark:border-orange-800/40 bg-gradient-to-b from-orange-50 to-white dark:from-orange-950/20 dark:to-[#0B1628]" data-testid="restaurant-marker-list">
+        <div className="px-4 pt-3 pb-2 flex items-center gap-2">
+          <MapPin className="w-4 h-4 text-orange-500" />
+          <span className="text-xs font-bold text-orange-700 dark:text-orange-300 tracking-wide">검색 결과 ({markers.length}곳)</span>
+        </div>
+        <div className="px-3 pb-3 flex flex-col gap-2">
+          {markers.map((m, i) => (
+            <div
+              key={`${m.name}-${i}`}
+              className="rounded-xl bg-white dark:bg-white/5 border border-gray-100 dark:border-white/10 px-3 py-2.5 hover:shadow-md transition-shadow"
+              data-testid={`card-restaurant-${i}`}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[11px] font-bold text-orange-600 dark:text-orange-400 shrink-0">{i + 1}</span>
+                    <span className="text-[13px] font-semibold text-gray-900 dark:text-white truncate">{m.name}</span>
+                  </div>
+                  <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5 truncate">
+                    {m.category?.split(">").pop()?.trim() || "음식점"}
+                  </p>
                 </div>
-                <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5 truncate">
-                  {m.category?.split(">").pop()?.trim() || "음식점"}
-                </p>
+                {m.distance && (
+                  <span className="text-[10px] text-orange-500 font-medium shrink-0 flex items-center gap-0.5">
+                    <Navigation className="w-2.5 h-2.5" />
+                    {parseInt(m.distance) >= 1000
+                      ? `${(parseInt(m.distance) / 1000).toFixed(1)}km`
+                      : `${m.distance}m`
+                    }
+                  </span>
+                )}
               </div>
-              {m.distance && (
-                <span className="text-[10px] text-orange-500 font-medium shrink-0 flex items-center gap-0.5">
-                  <Navigation className="w-2.5 h-2.5" />
-                  {parseInt(m.distance) >= 1000
-                    ? `${(parseInt(m.distance) / 1000).toFixed(1)}km`
-                    : `${m.distance}m`
-                  }
-                </span>
-              )}
+              <div className="mt-1.5 flex items-center gap-3 flex-wrap">
+                {m.address && (
+                  <span className="text-[10px] text-gray-400 dark:text-gray-500 truncate max-w-[180px]">{m.address}</span>
+                )}
+                {m.phone && (
+                  <a href={`tel:${m.phone}`} className="text-[10px] text-blue-500 flex items-center gap-0.5 hover:underline shrink-0">
+                    <Phone className="w-2.5 h-2.5" />{m.phone}
+                  </a>
+                )}
+                {m.place_url && (
+                  <a href={m.place_url} target="_blank" rel="noopener noreferrer" className="text-[10px] text-orange-500 flex items-center gap-0.5 hover:underline shrink-0">
+                    <ExternalLink className="w-2.5 h-2.5" />카카오맵
+                  </a>
+                )}
+              </div>
             </div>
-            <div className="mt-1.5 flex items-center gap-3 flex-wrap">
-              {m.address && (
-                <span className="text-[10px] text-gray-400 dark:text-gray-500 truncate max-w-[180px]">{m.address}</span>
-              )}
-              {m.phone && (
-                <a href={`tel:${m.phone}`} className="text-[10px] text-blue-500 flex items-center gap-0.5 hover:underline shrink-0">
-                  <Phone className="w-2.5 h-2.5" />{m.phone}
-                </a>
-              )}
-              {m.place_url && (
-                <a href={m.place_url} target="_blank" rel="noopener noreferrer" className="text-[10px] text-orange-500 flex items-center gap-0.5 hover:underline shrink-0">
-                  <ExternalLink className="w-2.5 h-2.5" />카카오맵
-                </a>
-              )}
-            </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </div>
   );

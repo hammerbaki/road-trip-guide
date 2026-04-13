@@ -646,6 +646,11 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/kakao-map-key", (_req, res) => {
+    const key = process.env.KAKAO_JS_KEY || "";
+    res.json({ key });
+  });
+
   app.get("/api/stock-summary", async (req, res) => {
     try {
       if (

@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState, useCallback } from "react";
+import { useRef, useEffect, useState, useCallback, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { type AgentMode, type BrandType, type ChatMode, type Persona } from "@shared/schema";
 import { PersonaSelector } from "@/components/persona-selector";
@@ -383,28 +383,58 @@ function ChartCard({ chart }: { chart: ChartData }) {
 }
 
 function KakaoMapEmbed({ markers }: { markers: MapMarker[] }) {
-  const [iframeSrc, setIframeSrc] = useState("");
-
-  useEffect(() => {
-    if (markers.length === 0) { setIframeSrc(""); return; }
+  const srcdoc = useMemo(() => {
+    if (markers.length === 0) return "";
     const compact = markers.map(m => ({
       name: m.name,
       lat: m.lat,
       lng: m.lng,
       place_url: m.place_url || ""
     }));
-    setIframeSrc(`/api/kakao-map?markers=${encodeURIComponent(JSON.stringify(compact))}`);
+    const markersJson = JSON.stringify(compact).replace(/</g, "\\u003c").replace(/>/g, "\\u003e");
+    return `<!DOCTYPE html>
+<html><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"><\/script>
+<style>*{margin:0;padding:0;box-sizing:border-box}html,body,#map{width:100%;height:100%;overflow:hidden}</style>
+</head><body>
+<div id="map"></div>
+<script>
+var markers=${markersJson};
+if(markers&&markers.length){
+  var map=L.map('map',{zoomControl:false,attributionControl:false});
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
+  L.control.zoom({position:'bottomright'}).addTo(map);
+  var group=[];
+  markers.forEach(function(m,i){
+    var icon=L.divIcon({className:'',html:'<div style="background:#FF7043;color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:10px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.25);border:2px solid #fff;text-align:center;">'+(i+1)+'</div>',iconSize:[24,24],iconAnchor:[12,12]});
+    var mk=L.marker([m.lat,m.lng],{icon:icon}).addTo(map);
+    mk.bindTooltip(m.name,{permanent:true,direction:'top',offset:[0,-14],className:'custom-tip'});
+    if(m.place_url)mk.on('click',function(){window.open(m.place_url,'_blank');});
+    group.push(mk);
+  });
+  var fg=L.featureGroup(group);
+  map.fitBounds(fg.getBounds().pad(0.15));
+}else{
+  document.getElementById('map').innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#999;font-size:13px;">검색 결과 없음</div>';
+}
+<\/script>
+<style>.custom-tip{background:#fff;border:1px solid #ddd;border-radius:6px;padding:2px 6px;font-size:10px;font-weight:600;color:#333;box-shadow:0 1px 4px rgba(0,0,0,0.1)}.custom-tip::before{border-top-color:#ddd}</style>
+</body></html>`;
   }, [markers]);
 
-  if (!iframeSrc || markers.length === 0) return null;
+  if (!srcdoc || markers.length === 0) return null;
 
   return (
     <div className="mt-2 rounded-2xl overflow-hidden border border-orange-200 dark:border-orange-800/40" data-testid="kakao-map-embed">
       <iframe
-        src={iframeSrc}
+        srcDoc={srcdoc}
         className="w-full border-0"
         style={{ height: 200 }}
         title="카카오맵"
+        sandbox="allow-scripts allow-popups allow-same-origin"
         data-testid="kakao-map-container"
       />
     </div>
@@ -1365,7 +1395,7 @@ export function ChatPanel({
             </div>
 
             <div className={`${isNamyeongdong ? "bg-[#FFF3E0]" : "bg-[#E8EBF2]"} px-4 py-1.5 shrink-0`}>
-              <p className={`text-[10px] text-center ${isNamyeongdong ? "text-[#E64A19]/60" : "text-[#1428A0]/60"}`}>{isNamyeongdong ? "AI단길 · 남영동 맛집 가이드" : "IR 아틀라스 · 삼성전자 투자자관계"}</p>
+              <p className={`text-[10px] text-center ${isNamyeongdong ? "text-[#E64A19]/60" : "text-[#1428A0]/60"}`}>{isNamyeongdong ? "AI단길 · 남영동·서울역·용산 맛집 가이드" : "IR 아틀라스 · 삼성전자 투자자관계"}</p>
             </div>
 
             {mobileActiveTab === "home" ? (
@@ -1373,7 +1403,7 @@ export function ChatPanel({
                 {isNamyeongdong ? (
                   <>
                     <div className="bg-gradient-to-br from-[#FF7043] to-[#FF9A76] rounded-2xl p-4 text-white">
-                      <p className="text-[11px] text-white/70 mb-1">남영동 맛집 가이드</p>
+                      <p className="text-[11px] text-white/70 mb-1">남영동·서울역·용산 맛집 가이드</p>
                       <div className="flex items-end gap-2">
                         <span className="text-xl font-bold">AI단길</span>
                       </div>

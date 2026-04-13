@@ -1,0 +1,95 @@
+## 업데이트 개요
+
+남영동 맛집 AI의 안내 범위를 남영동 → 서울역, 남산, 숙대입구, 용산역까지 확장하는 업데이트야. 런타임 파일 3개를 교체하고, namyeongdong-tools.ts의 검색 쿼리 로직을 수정하면 돼. 코드 변경은 최소한이야.
+
+## 1단계: 런타임 파일 3개 교체
+
+아래 3개 파일을 통째로 교체해. 내가 새 파일 내용을 바로 이어서 줄 거야.
+
+| 파일명 | 변경 사항 |
+|--------|----------|
+| `namyeongdong_system_prompt.md` | 5개 권역 정의 추가, Tool 호출 시 좌표 선택 규칙 추가, 첫 인사 멘트 변경 |
+| `namyeongdong_rag_knowledge.md` | 5개 권역별 상세 정보, 상황별 가이드에 권역 연계, FAQ 10개로 확대 |
+| `namyeongdong_tools_definition.json` | description 확장, x/y 파라미터에 5개 권역 좌표 가이드 추가 |
+
+이 3개 파일은 기존 파일을 완전히 덮어쓰면 돼. 파일명은 동일하게 유지해.
+
+## 2단계: namyeongdong-tools.ts 수정 (1곳)
+
+검색 쿼리에서 "남영동"을 하드코딩하지 않도록 수정해. 이제 서울역, 용산역 등 다른 권역도 검색하기 때문에 "남영동"을 자동으로 붙이면 다른 지역 결과가 안 나와.
+
+수정 전:
+```typescript
+params: {
+  query: `남영동 ${query}`,
+  // ...
+}
+```
+
+수정 후:
+```typescript
+params: {
+  query: query,
+  // ...
+}
+```
+
+즉, `남영동 ` 접두사를 제거해. AI가 시스템 프롬프트의 좌표 선택 규칙에 따라 적절한 x, y 좌표를 Tool에 넘겨줄 거야. 좌표 기반 반경 검색이 "남영동" 키워드 의존보다 정확해.
+
+## 3단계: dashboard.tsx — 인사 멘트 수정 (1곳)
+
+agentConfigs의 namyeongdong 항목에서 greeting과 subtitle을 수정해:
+
+수정 전:
+```typescript
+'namyeongdong': {
+  name: 'AI 아틀라스',
+  subtitle: '남영동 맛집 가이드',
+  endpoint: '/api/namyeongdong/chat',
+  greeting: '안녕하세요! 저는 AI 아틀라스입니다. 남영동의 맛있는 식당을 찾아드릴게요. 어떤 음식을 찾고 계세요?',
+  color: '#F97316'
+}
+```
+
+수정 후:
+```typescript
+'namyeongdong': {
+  name: 'AI 아틀라스',
+  subtitle: '남영동·서울역·용산 맛집 가이드',
+  endpoint: '/api/namyeongdong/chat',
+  greeting: '안녕하세요! 저는 AI 아틀라스입니다. 남영동과 서울역, 용산역 주변의 맛있는 식당을 찾아드릴게요. 어떤 음식을 찾고 계세요?',
+  color: '#F97316'
+}
+```
+
+## 변경하지 않는 파일 (그대로 유지)
+
+- `namyeongdong-agent.ts` — 변경 없음 (Tool Use 루프, 프롬프트 로딩 로직 동일)
+- `routes.ts` — 변경 없음 (API 엔드포인트 동일)
+- `chat-panel.tsx` — 변경 없음 (카카오맵 렌더링 동일)
+- 기존 다른 에이전트 파일들 — 변경 없음
+
+## 요약: 전체 변경 목록
+
+```
+교체:  namyeongdong_system_prompt.md      ← 전체 교체
+교체:  namyeongdong_rag_knowledge.md      ← 전체 교체
+교체:  namyeongdong_tools_definition.json ← 전체 교체
+수정:  namyeongdong-tools.ts              ← 1줄 수정 (쿼리에서 "남영동 " 제거)
+수정:  dashboard.tsx                      ← 2줄 수정 (subtitle, greeting)
+```
+
+## 적용 순서
+
+1. 먼저 이 가이드를 읽어줘
+2. 내가 3개 파일(시스템 프롬프트, RAG 지식체계, 도구 정의)을 순서대로 보내줄게
+3. 각 파일을 기존 파일에 덮어써
+4. namyeongdong-tools.ts에서 query 파라미터의 `남영동 ` 접두사를 제거해
+5. dashboard.tsx에서 subtitle과 greeting을 업데이트해
+6. 서버를 재시작해서 변경 사항을 확인해
+
+## 주의사항
+
+- 기존 작동 중인 코드의 구조를 건드리지 마. 런타임 파일 교체 + 최소 코드 수정만 해.
+- AI 모델, 환경변수, 카카오맵 SDK 설정 등은 변경 없어.
+- 테스트: "서울역 근처 삼겹살" → 서울역 좌표로 검색되는지 확인, "용산역 쪽 카페" → 용산역 좌표로 검색되는지 확인.

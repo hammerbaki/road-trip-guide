@@ -62,7 +62,7 @@ export async function searchRestaurants(
         Authorization: `KakaoAK ${KAKAO_REST_API_KEY}`,
       },
       params: {
-        query: `남영동 ${query}`,
+        query: query,
         x,
         y,
         radius,

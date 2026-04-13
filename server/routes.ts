@@ -93,7 +93,7 @@ async function generateDynamicGreeting(
   }
 
   if (mode === "namyeongdong") {
-    return "안녕하세요! 저는 AI 아틀라스입니다. 남영동의 맛있는 식당을 찾아드릴게요. 어떤 음식을 찾고 계세요?";
+    return "안녕하세요! 저는 AI 아틀라스입니다. 남영동과 서울역, 용산역 주변의 맛있는 식당을 찾아드릴게요. 어떤 음식을 찾고 계세요?";
   }
 
   try {
@@ -646,49 +646,6 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/kakao-map-key", (_req, res) => {
-    const key = process.env.KAKAO_JS_KEY || "";
-    res.json({ key });
-  });
-
-  app.get("/api/kakao-map", (req, res) => {
-    const markersParam = req.query.markers as string || "[]";
-
-    const html = `<!DOCTYPE html>
-<html><head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<style>*{margin:0;padding:0;box-sizing:border-box}html,body,#map{width:100%;height:100%;overflow:hidden}</style>
-</head><body>
-<div id="map"></div>
-<script>
-var markers=${markersParam};
-if(markers&&markers.length){
-  var map=L.map('map',{zoomControl:false,attributionControl:false});
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
-  L.control.zoom({position:'bottomright'}).addTo(map);
-  var group=[];
-  markers.forEach(function(m,i){
-    var icon=L.divIcon({className:'',html:'<div style="background:#FF7043;color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:10px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.25);border:2px solid #fff;text-align:center;">'+(i+1)+'</div>',iconSize:[24,24],iconAnchor:[12,12]});
-    var mk=L.marker([m.lat,m.lng],{icon:icon}).addTo(map);
-    mk.bindTooltip(m.name,{permanent:true,direction:'top',offset:[0,-14],className:'custom-tip'});
-    if(m.place_url)mk.on('click',function(){window.open(m.place_url,'_blank');});
-    group.push(mk);
-  });
-  var fg=L.featureGroup(group);
-  map.fitBounds(fg.getBounds().pad(0.15));
-}else{
-  document.getElementById('map').innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#999;font-size:13px;">검색 결과 없음</div>';
-}
-</script>
-<style>.custom-tip{background:#fff;border:1px solid #ddd;border-radius:6px;padding:2px 6px;font-size:10px;font-weight:600;color:#333;box-shadow:0 1px 4px rgba(0,0,0,0.1)}.custom-tip::before{border-top-color:#ddd}</style>
-</body></html>`;
-    res.setHeader("Content-Type", "text/html; charset=utf-8");
-    res.setHeader("Cache-Control", "no-cache");
-    res.send(html);
-  });
 
   app.get("/api/stock-summary", async (req, res) => {
     try {

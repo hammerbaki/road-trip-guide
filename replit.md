@@ -64,13 +64,17 @@ The Atlas Simulator utilizes a **React + Vite + TailwindCSS + Shadcn UI** fronte
 - **v2.0 Section-Based UI**: Replaced 8 DynamicViewer card components with 8 full-page HTML section components (`client/src/components/sections/`) rendered in `MainView` (`client/src/components/main-view.tsx`) with crossfade `.section-slide` transitions. NavBar (`client/src/components/nav-bar.tsx`) provides direct navigation between sections. `CARD_TO_SECTION` mapping in `main-view.tsx` translates `[CARD:card_xxx]` tags to section IDs (card_main→hero, card_overview→overview, etc.). State uses `activeSection` instead of `activeCard`. Old `dynamic-viewer.tsx` and card components in `client/src/components/cards/` are retained as dead code (not imported). All section CSS is `.site-section`-scoped in `index.css` with Noto Sans KR + Space Grotesk fonts.
 - **Phase 0 Landing Screen**: `LandingScreen` (`client/src/components/landing-screen.tsx`) shows K-GREEN Foundation background image (`kgreen_background_1773116986708.png`) with "AI 리더십 1기 START ∨" button. Two entry paths (center button, bottom-right chat button) both trigger `handleEnter()` → crossfade (0.6s) from landing to MainView hero section → chat popup auto-opens after 800ms. `entered` state in dashboard controls layer visibility. Reset on mode switch via `resetState()`.
 
-## Namyeongdong (남영동 맛집 가이드 / AI단길)
-- **Purpose**: 남영동/숙대입구역 맛집·카페 검색 AI 챗봇
+## Namyeongdong (남영동·서울역·용산 맛집 가이드 / AI단길)
+- **Purpose**: 남영동 및 주변 5권역(남영역, 서울역, 숙대입구, 남산/후암동, 용산역) 맛집·카페 검색 AI 챗봇
 - **Agent**: `server/agents/namyeongdong-agent.ts` — Anthropic `claude-sonnet-4-5` (Replit AI Integrations), Tool Use multi-round (max 3 rounds)
-- **Tool**: `search_restaurants` in `server/tools/namyeongdong-tools.ts` — Kakao Local API (`dapi.kakao.com/v2/local/search/keyword.json`), center=남영역(126.9718, 37.5413), default radius 1000m, auto FD6/CE7 category
-- **API Keys**: `KAKAO_REST_API_KEY` (server-side search), `KAKAO_JS_KEY` (future map SDK)
+- **System Prompt v1.1**: `server/data/namyeongdong_system_prompt.md` — 5권역 좌표 기반 검색, 음성 최적화, 3단계 대화 플로우
+- **RAG Knowledge v1.1**: `server/data/namyeongdong_rag_knowledge.md` — 지역 정보, 음식 카테고리, 상황별 추천, FAQ
+- **Tool**: `search_restaurants` in `server/tools/namyeongdong-tools.ts` — Kakao Local API, Claude가 권역별 x/y 좌표 선택 (남영역 기본값 126.9718/37.5413), default radius 1000m, auto FD6/CE7 category
+- **Tool Definition**: `server/data/namyeongdong_tools_definition.json` — x/y 파라미터에 5권역 좌표 가이드 포함
+- **API Keys**: `KAKAO_REST_API_KEY` (server-side search)
+- **Map**: Client-side `srcdoc` iframe with Leaflet+OpenStreetMap (no server endpoint), orange numbered markers with tooltips
 - **UI Theme**: Warm orange gradient (`#FF7043` → `#FF9A76`), mobile-first design matching Samsung IR format
 - **Mobile View**: Phone frame with orange header, MapPin location info, food-themed quick questions (점심/카페/맛집/회식), bottom nav (홈/AI챗/맛집/카페)
-- **Markers**: `MapMarker[]` returned with search results, displayed as `RestaurantMarkerList` cards (name/category/distance/address/phone/kakao link)
+- **Markers**: `MapMarker[]` returned with search results, displayed as `KakaoMapEmbed` (Leaflet map) + `RestaurantMarkerList` cards
 - **Default Mode**: App defaults to `namyeongdong` mode on load
 - **Logo**: `attached_assets/image_1776052740303.png` (AI단길 bear logo)

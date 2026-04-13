@@ -77,7 +77,7 @@ export type InsertSession = z.infer<typeof insertSessionSchema>;
 export type Session = typeof sessions.$inferSelect;
 
 export const createSessionSchema = z.object({
-  mode: z.enum(["brand", "career", "clevel", "conference", "samsung-ir"]),
+  mode: z.enum(["brand", "career", "clevel", "conference", "samsung-ir", "namyeongdong"]),
   brand: z.string().nullable().optional(),
   chatMode: z.enum(["auto", "manual"]),
   personaId: z.string().nullable().optional(),
@@ -91,7 +91,7 @@ export const updateMessagesSchema = z.object({
 });
 
 export const evaluationResultSchema = z.object({
-  mode: z.enum(["brand", "career", "clevel", "conference", "samsung-ir"]),
+  mode: z.enum(["brand", "career", "clevel", "conference", "samsung-ir", "namyeongdong"]),
   overallScore: z.number(),
   metrics: z.array(
     z.object({
@@ -119,7 +119,7 @@ export const evaluationResultSchema = z.object({
 });
 
 export const chatTurnSchema = z.object({
-  mode: z.enum(["brand", "career", "clevel", "conference", "samsung-ir"]),
+  mode: z.enum(["brand", "career", "clevel", "conference", "samsung-ir", "namyeongdong"]),
   brand: z
     .enum(["blackyak", "kleannara", "kaim"])
     .optional()
@@ -137,7 +137,7 @@ export const chatTurnSchema = z.object({
 export type ChatTurnRequest = z.infer<typeof chatTurnSchema>;
 
 export const evaluateSessionSchema = z.object({
-  mode: z.enum(["brand", "career", "clevel", "conference", "samsung-ir"]),
+  mode: z.enum(["brand", "career", "clevel", "conference", "samsung-ir", "namyeongdong"]),
   brand: z
     .enum(["blackyak", "kleannara", "kaim"])
     .optional()

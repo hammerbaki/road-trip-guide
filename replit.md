@@ -7,7 +7,7 @@ The Atlas Simulator is a unified platform designed to test and evaluate four dis
 Not specified.
 
 ## System Architecture
-The Atlas Simulator utilizes a **React + Vite + TailwindCSS + Shadcn UI** frontend for a modern, responsive user experience. The backend is powered by **Express.js**, handling agent routing and API interactions. **OpenAI's gpt-4o-mini** (128K context) is the core AI engine for all agents and evaluators.
+The Atlas Simulator utilizes a **React + Vite + TailwindCSS + Shadcn UI** frontend for a modern, responsive user experience. The backend is powered by **Express.js**, handling agent routing and API interactions. **OpenAI's gpt-4o-mini** (128K context) is the core AI engine for most agents and evaluators. The **Namyeongdong agent** uses **OpenAI gpt-4.1-mini** (migrated from Anthropic Claude Sonnet 4.5 for faster response times). The **Samsung IR agent** uses **gpt-4.1**, the **Client agent** uses **gpt-4.1-mini**, and the **General Chat** uses **gpt-5.1**.
 
 **Key Architectural Decisions:**
 - **RAG Pipeline**: A TF-IDF based retrieval-augmented generation (RAG) system is implemented, utilizing 235 documents for the Career Atlas and static markdown files for Brand and C-Level Atlas agents.

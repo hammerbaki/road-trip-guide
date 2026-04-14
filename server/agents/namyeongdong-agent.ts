@@ -1,4 +1,4 @@
-import Anthropic from "@anthropic-ai/sdk";
+import OpenAI from "openai";
 import * as fs from "fs";
 import * as path from "path";
 import { fileURLToPath } from "url";
@@ -11,13 +11,13 @@ import {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const anthropic = new Anthropic({
-  apiKey: process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY,
-  baseURL: process.env.AI_INTEGRATIONS_ANTHROPIC_BASE_URL,
+const openai = new OpenAI({
+  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
+  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
 });
 
 const MAX_TOOL_ROUNDS = 3;
-const MODEL = "claude-sonnet-4-5";
+const MODEL = "gpt-4.1-mini";
 
 function loadFile(filename: string): string | null {
   try {
@@ -32,7 +32,7 @@ function loadFile(filename: string): string | null {
 let cachedSystemPrompt: string | null = null;
 let cachedKnowledge: string | null = null;
 let cachedDate: string | null = null;
-let cachedTools: Anthropic.Messages.Tool[] | null = null;
+let cachedTools: OpenAI.Chat.Completions.ChatCompletionTool[] | null = null;
 
 function getSystemPrompt(): string {
   const now = new Date();
@@ -67,7 +67,7 @@ function getKnowledge(): string | null {
   return cachedKnowledge;
 }
 
-function getTools(): Anthropic.Messages.Tool[] {
+function getTools(): OpenAI.Chat.Completions.ChatCompletionTool[] {
   if (cachedTools) return cachedTools;
   try {
     const raw = loadFile("namyeongdong_tools_definition.json");
@@ -75,9 +75,12 @@ function getTools(): Anthropic.Messages.Tool[] {
     const defs: { name: string; description: string; input_schema: object }[] =
       JSON.parse(raw);
     cachedTools = defs.map((d) => ({
-      name: d.name,
-      description: d.description,
-      input_schema: d.input_schema as Anthropic.Messages.Tool["input_schema"],
+      type: "function" as const,
+      function: {
+        name: d.name,
+        description: d.description,
+        parameters: d.input_schema,
+      },
     }));
     console.log(`[Namyeongdong] Loaded ${cachedTools.length} tool definitions`);
     return cachedTools;
@@ -133,7 +136,9 @@ export async function getNamyeongdongResponse(
     ? `${systemPrompt}\n\n---\n\n# RAG 지식체계\n\n${knowledge}`
     : systemPrompt;
 
-  const messages: Anthropic.Messages.MessageParam[] = [];
+  const messages: OpenAI.Chat.Completions.ChatCompletionMessageParam[] = [
+    { role: "system", content: combinedSystem },
+  ];
 
   for (const turn of recentHistory) {
     if (turn.role === "client") {
@@ -154,94 +159,105 @@ export async function getNamyeongdongResponse(
   let lastSortUsed: string | undefined;
 
   for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
-    const response = await anthropic.messages.create({
+    const response = await openai.chat.completions.create({
       model: MODEL,
       max_tokens: 8192,
-      system: combinedSystem,
       ...(tools.length > 0 ? { tools } : {}),
       messages,
     });
 
+    const choice = response.choices[0];
+    const finishReason = choice.finish_reason;
+
     console.log(
-      `[Namyeongdong] Round ${round + 1}: stop_reason=${response.stop_reason}`,
+      `[Namyeongdong] Round ${round + 1}: finish_reason=${finishReason}`,
     );
 
-    if (response.stop_reason === "tool_use") {
+    if (finishReason === "tool_calls" && choice.message.tool_calls?.length) {
       usedToolUse = true;
 
-      const toolBlock = response.content.find(
-        (b) => b.type === "tool_use",
-      ) as Anthropic.Messages.ToolUseBlock | undefined;
-      if (!toolBlock) break;
+      messages.push(choice.message);
 
-      let toolResult: any;
-      if (toolBlock.name === "search_restaurants") {
+      for (const toolCall of choice.message.tool_calls) {
+        const toolName = toolCall.function.name;
+        let toolArgs: any;
         try {
-          const input = toolBlock.input as {
-            query: string;
-            x?: number;
-            y?: number;
-            radius?: number;
-            sort?: 'distance' | 'accuracy';
-          };
-          lastSortUsed = input.sort || 'accuracy';
-          const defaultX = ctx.center?.x ?? 126.9718;
-          const defaultY = ctx.center?.y ?? 37.5413;
-          const defaultRadius = ctx.center?.radius ?? 1000;
-          const searchResult = await searchRestaurants(
-            input.query,
-            input.x ?? defaultX,
-            input.y ?? defaultY,
-            input.radius ?? defaultRadius,
-            input.sort ?? 'accuracy',
-          );
-          toolResult = searchResult;
+          toolArgs = JSON.parse(toolCall.function.arguments);
+        } catch {
+          messages.push({
+            role: "tool",
+            tool_call_id: toolCall.id,
+            content: JSON.stringify({ error: "도구 인자 파싱 실패" }),
+          });
+          continue;
+        }
 
-          if (searchResult.results?.length > 0) {
-            markers = searchResult.results.map((r) => ({
-              name: r.place_name,
-              lat: parseFloat(r.y),
-              lng: parseFloat(r.x),
-              category: r.category_name,
-              phone: r.phone || "",
-              place_url: r.place_url || "",
-              distance: r.distance || "",
-              address: r.road_address_name || r.address_name,
-            }));
+        let toolResult: any;
+        if (toolName === "search_restaurants") {
+          try {
+            const input = toolArgs as {
+              query: string;
+              x?: number;
+              y?: number;
+              radius?: number;
+              sort?: 'distance' | 'accuracy';
+            };
+            lastSortUsed = input.sort || 'accuracy';
+            const defaultX = ctx.center?.x ?? 126.9718;
+            const defaultY = ctx.center?.y ?? 37.5413;
+            const defaultRadius = ctx.center?.radius ?? 1000;
+            const searchResult = await searchRestaurants(
+              input.query,
+              input.x ?? defaultX,
+              input.y ?? defaultY,
+              input.radius ?? defaultRadius,
+              input.sort ?? 'accuracy',
+            );
+            toolResult = searchResult;
+
+            if (searchResult.results?.length > 0) {
+              markers = searchResult.results.map((r) => ({
+                name: r.place_name,
+                lat: parseFloat(r.y),
+                lng: parseFloat(r.x),
+                category: r.category_name,
+                phone: r.phone || "",
+                place_url: r.place_url || "",
+                distance: r.distance || "",
+                address: r.road_address_name || r.address_name,
+              }));
+            }
+          } catch (err) {
+            toolResult = {
+              error: "카카오 API 호출 실패",
+              details: String(err),
+            };
           }
-        } catch (err) {
-          toolResult = {
-            error: "카카오 API 호출 실패",
-            details: String(err),
-          };
+        } else if (toolName === "get_weather") {
+          try {
+            toolResult = await getWeather();
+          } catch (err) {
+            toolResult = { error: '날씨 정보 조회 실패', details: String(err) };
+          }
+        } else {
+          toolResult = { error: `Unknown tool: ${toolName}` };
         }
-      } else if (toolBlock.name === "get_weather") {
-        try {
-          toolResult = await getWeather();
-        } catch (err) {
-          toolResult = { error: '날씨 정보 조회 실패', details: String(err) };
-        }
-      } else {
-        toolResult = { error: `Unknown tool: ${toolBlock.name}` };
-      }
 
-      messages.push({ role: "assistant", content: response.content });
-      messages.push({
-        role: "user",
-        content: [
-          {
-            type: "tool_result",
-            tool_use_id: toolBlock.id,
-            content: JSON.stringify(toolResult),
-          },
-        ],
-      });
+        messages.push({
+          role: "tool",
+          tool_call_id: toolCall.id,
+          content: JSON.stringify(toolResult),
+        });
+      }
 
       continue;
     }
 
-    const textBlocks = response.content.filter((b) => b.type === "text") as Anthropic.Messages.TextBlock[];
-    const reply = textBlocks.map((b) => b.text).join("");
+    const reply = choice.message.content || "";
+
+    if (finishReason === "length") {
+      console.warn(`[Namyeongdong] Response truncated (finish_reason=length)`);
+    }
 
     console.log(
       `[Namyeongdong] Final response (round ${round + 1}): ${reply.substring(0, 100)}`,

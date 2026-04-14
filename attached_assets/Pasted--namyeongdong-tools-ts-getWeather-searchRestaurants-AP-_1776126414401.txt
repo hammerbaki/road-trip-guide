@@ -1,0 +1,190 @@
+첫 번째 작업이야. namyeongdong-tools.ts에 getWeather 함수를 추가해줘. 기존 searchRestaurants는 절대 건드리지 마.
+
+## 기상청 API 상세 스펙
+
+요청 URL:
+GET https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getUltraSrtNcst
+
+요청 파라미터:
+
+| 파라미터 | 타입 | 필수 | 설명 | 예시값 |
+|---------|------|------|------|--------|
+| serviceKey | string | Y | API 인증키 | process.env.KMA_API_KEY |
+| pageNo | integer | Y | 페이지 번호 | 1 |
+| numOfRows | integer | Y | 한 페이지 결과 수 | 10 |
+| dataType | string | Y | 응답 포맷 | JSON |
+| base_date | string | Y | 발표일자 (YYYYMMDD) | 20260414 |
+| base_time | string | Y | 발표시각 (HHMM) | 0600 |
+| nx | integer | Y | 격자 X좌표 | 60 |
+| ny | integer | Y | 격자 Y좌표 | 126 |
+
+base_time 규칙 (중요!):
+초단기실황은 매 정시에 발표되고, 발표 후 약 40분 뒤부터 조회 가능해.
+- 현재 시각이 07:30이면 → base_time은 "0700"
+- 현재 시각이 07:20이면 → 아직 0700 데이터가 안 나왔으므로 base_time은 "0600"
+- 구현 로직: 현재 시각에서 분(minutes)이 40 미만이면 1시간 전 정시를 사용
+
+응답 카테고리 코드:
+
+| 코드 | 의미 | 단위 | 참고 |
+|------|------|------|------|
+| T1H | 기온 | ℃ | 현재 기온 |
+| RN1 | 1시간 강수량 | mm | 0이면 비 안 옴 |
+| REH | 습도 | % | |
+| PTY | 강수형태 | 코드 | 0=없음, 1=비, 2=비/눈, 3=눈, 5=빗방울, 6=빗방울눈날림, 7=눈날림 |
+| WSD | 풍속 | m/s | |
+| UUU | 동서바람성분 | m/s | 사용 안 함 |
+| VVV | 남북바람성분 | m/s | 사용 안 함 |
+| VEC | 풍향 | deg | 사용 안 함 |
+
+응답 JSON 구조 예시:
+
+{
+  "response": {
+    "header": {
+      "resultCode": "00",
+      "resultMsg": "NORMAL_SERVICE"
+    },
+    "body": {
+      "dataType": "JSON",
+      "items": {
+        "item": [
+          {
+            "baseDate": "20260414",
+            "baseTime": "0600",
+            "category": "T1H",
+            "nx": 60,
+            "ny": 126,
+            "obsrValue": "12.3"
+          }
+        ]
+      }
+    }
+  }
+}
+
+## 추가할 코드
+
+namyeongdong-tools.ts의 기존 코드 아래에 다음을 추가해:
+
+```typescript
+const KMA_API_KEY = process.env.KMA_API_KEY || '';
+const KMA_BASE_URL = 'https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getUltraSrtNcst';
+
+// 용산구 격자좌표 (5개 권역 동일)
+const YONGSAN_NX = 60;
+const YONGSAN_NY = 126;
+
+// 강수형태 코드 → 텍스트
+const PTY_MAP: Record<string, string> = {
+  '0': '없음',
+  '1': '비',
+  '2': '비/눈',
+  '3': '눈',
+  '5': '빗방울',
+  '6': '빗방울눈날림',
+  '7': '눈날림'
+};
+
+function getBaseDateTime(): { base_date: string; base_time: string } {
+  const now = new Date();
+  // 한국 시간으로 변환 (UTC+9)
+  const kst = new Date(now.getTime() + 9 * 60 * 60 * 1000);
+  
+  let hour = kst.getUTCHours();
+  const minutes = kst.getUTCMinutes();
+  
+  // 40분 이전이면 이전 시간 데이터 사용
+  if (minutes < 40) {
+    hour -= 1;
+    if (hour < 0) {
+      hour = 23;
+      kst.setUTCDate(kst.getUTCDate() - 1);
+    }
+  }
+  
+  const base_date = kst.getUTCFullYear().toString() +
+    String(kst.getUTCMonth() + 1).padStart(2, '0') +
+    String(kst.getUTCDate()).padStart(2, '0');
+  const base_time = String(hour).padStart(2, '0') + '00';
+  
+  return { base_date, base_time };
+}
+
+export interface WeatherResult {
+  temperature: string;
+  humidity: string;
+  precipitation_type: string;
+  precipitation_amount: string;
+  wind_speed: string;
+  base_date: string;
+  base_time: string;
+  description: string;
+}
+
+export async function getWeather(): Promise<WeatherResult> {
+  const { base_date, base_time } = getBaseDateTime();
+  
+  const resp = await axios.get(KMA_BASE_URL, {
+    params: {
+      serviceKey: KMA_API_KEY,
+      pageNo: 1,
+      numOfRows: 10,
+      dataType: 'JSON',
+      base_date,
+      base_time,
+      nx: YONGSAN_NX,
+      ny: YONGSAN_NY
+    },
+    timeout: 5000
+  });
+  
+  const items = resp.data?.response?.body?.items?.item || [];
+  
+  const values: Record<string, string> = {};
+  items.forEach((item: any) => {
+    values[item.category] = item.obsrValue;
+  });
+  
+  const temp = values['T1H'] || '알 수 없음';
+  const humidity = values['REH'] || '알 수 없음';
+  const ptyCode = values['PTY'] || '0';
+  const rain = values['RN1'] || '0';
+  const wind = values['WSD'] || '0';
+  
+  const ptyText = PTY_MAP[ptyCode] || '알 수 없음';
+  
+  let description = `현재 기온 ${temp}도`;
+  if (ptyCode !== '0') {
+    description += `, ${ptyText}이 내리고 있고 1시간 강수량은 ${rain}mm`;
+  }
+  description += `, 습도 ${humidity}%, 풍속 ${wind}m/s입니다.`;
+  
+  return {
+    temperature: temp,
+    humidity,
+    precipitation_type: ptyText,
+    precipitation_amount: rain,
+    wind_speed: wind,
+    base_date,
+    base_time,
+    description
+  };
+}
+```
+
+## serviceKey 인코딩 주의사항
+
+axios는 params를 자동으로 URL 인코딩해. Decoding 키를 그대로 process.env.KMA_API_KEY에서 읽어 params에 넣으면 돼. encodeURIComponent()를 직접 호출하지 마.
+
+만약 기상청 서버에서 에러가 나면 (이중 인코딩 문제), axios params 방식 대신 URL을 직접 조립해:
+
+```typescript
+// 대안: URL 직접 조립 (이중 인코딩 문제 발생 시 이 방식으로 교체)
+const url = `${KMA_BASE_URL}?serviceKey=${encodeURIComponent(KMA_API_KEY)}&pageNo=1&numOfRows=10&dataType=JSON&base_date=${base_date}&base_time=${base_time}&nx=${YONGSAN_NX}&ny=${YONGSAN_NY}`;
+const resp = await axios.get(url, { timeout: 5000 });
+```
+
+이 대안 코드는 주석으로 함수 안에 남겨둬서, 에러 발생 시 바로 교체할 수 있게 해줘.
+
+기존 searchRestaurants 함수와 관련 코드는 절대 건드리지 마. 추가만 해. 끝나면 알려줘.

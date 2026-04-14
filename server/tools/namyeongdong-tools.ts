@@ -115,3 +115,108 @@ export async function searchRestaurants(
     };
   }
 }
+
+const KMA_API_KEY = process.env.KMA_API_KEY || '';
+const KMA_BASE_URL = 'https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getUltraSrtNcst';
+
+const YONGSAN_NX = 60;
+const YONGSAN_NY = 126;
+
+const PTY_MAP: Record<string, string> = {
+  '0': '없음',
+  '1': '비',
+  '2': '비/눈',
+  '3': '눈',
+  '5': '빗방울',
+  '6': '빗방울눈날림',
+  '7': '눈날림'
+};
+
+function getBaseDateTime(): { base_date: string; base_time: string } {
+  const now = new Date();
+  const kst = new Date(now.getTime() + 9 * 60 * 60 * 1000);
+
+  let hour = kst.getUTCHours();
+  const minutes = kst.getUTCMinutes();
+
+  if (minutes < 40) {
+    hour -= 1;
+    if (hour < 0) {
+      hour = 23;
+      kst.setUTCDate(kst.getUTCDate() - 1);
+    }
+  }
+
+  const base_date = kst.getUTCFullYear().toString() +
+    String(kst.getUTCMonth() + 1).padStart(2, '0') +
+    String(kst.getUTCDate()).padStart(2, '0');
+  const base_time = String(hour).padStart(2, '0') + '00';
+
+  return { base_date, base_time };
+}
+
+export interface WeatherResult {
+  temperature: string;
+  humidity: string;
+  precipitation_type: string;
+  precipitation_amount: string;
+  wind_speed: string;
+  base_date: string;
+  base_time: string;
+  description: string;
+}
+
+export async function getWeather(): Promise<WeatherResult> {
+  const { base_date, base_time } = getBaseDateTime();
+
+  const resp = await axios.get(KMA_BASE_URL, {
+    params: {
+      serviceKey: KMA_API_KEY,
+      pageNo: 1,
+      numOfRows: 10,
+      dataType: 'JSON',
+      base_date,
+      base_time,
+      nx: YONGSAN_NX,
+      ny: YONGSAN_NY
+    },
+    timeout: 5000
+    // 대안: 이중 인코딩 문제 발생 시 아래 URL 직접 조립 방식으로 교체
+    // const url = `${KMA_BASE_URL}?serviceKey=${encodeURIComponent(KMA_API_KEY)}&pageNo=1&numOfRows=10&dataType=JSON&base_date=${base_date}&base_time=${base_time}&nx=${YONGSAN_NX}&ny=${YONGSAN_NY}`;
+    // const resp = await axios.get(url, { timeout: 5000 });
+  });
+
+  const items = resp.data?.response?.body?.items?.item || [];
+
+  const values: Record<string, string> = {};
+  items.forEach((item: any) => {
+    values[item.category] = item.obsrValue;
+  });
+
+  const temp = values['T1H'] || '알 수 없음';
+  const humidity = values['REH'] || '알 수 없음';
+  const ptyCode = values['PTY'] || '0';
+  const rain = values['RN1'] || '0';
+  const wind = values['WSD'] || '0';
+
+  const ptyText = PTY_MAP[ptyCode] || '알 수 없음';
+
+  let description = `현재 기온 ${temp}도`;
+  if (ptyCode !== '0') {
+    description += `, ${ptyText}이 내리고 있고 1시간 강수량은 ${rain}mm`;
+  }
+  description += `, 습도 ${humidity}%, 풍속 ${wind}m/s입니다.`;
+
+  console.log(`[Namyeongdong] get_weather: base_date=${base_date} base_time=${base_time} temp=${temp} pty=${ptyText}`);
+
+  return {
+    temperature: temp,
+    humidity,
+    precipitation_type: ptyText,
+    precipitation_amount: rain,
+    wind_speed: wind,
+    base_date,
+    base_time,
+    description
+  };
+}

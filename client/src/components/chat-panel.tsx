@@ -470,21 +470,22 @@ function RestaurantMarkerList({ markers, sortUsed, onSortClick }: { markers: Map
           {markers.map((m, i) => (
             <div
               key={`${m.name}-${i}`}
-              className="rounded-xl bg-white dark:bg-white/5 border border-gray-100 dark:border-white/10 px-3 py-2.5 hover:shadow-md transition-shadow"
+              className="rounded-xl bg-white dark:bg-white/5 border border-gray-100 dark:border-white/10 px-3 py-2 hover:shadow-md transition-shadow"
               data-testid={`card-restaurant-${i}`}
             >
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[11px] font-bold text-orange-600 dark:text-orange-400 shrink-0">{i + 1}</span>
-                    <span className="text-[13px] font-semibold text-gray-900 dark:text-white truncate">{m.name}</span>
-                  </div>
-                  <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5 truncate">
-                    {m.category?.split(">").pop()?.trim() || "음식점"}
-                  </p>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex-1 min-w-0 flex items-center gap-1.5">
+                  <span className="text-[11px] font-bold text-orange-600 dark:text-orange-400 shrink-0">{i + 1}</span>
+                  <span className="text-[13px] font-semibold text-gray-900 dark:text-white truncate">{m.name}</span>
+                  {m.category && (
+                    <>
+                      <span className="text-gray-300 dark:text-gray-600 shrink-0">·</span>
+                      <span className="text-[11px] text-gray-500 dark:text-gray-400 truncate shrink-0 max-w-[80px]">{m.category?.split(">").pop()?.trim() || "음식점"}</span>
+                    </>
+                  )}
                 </div>
                 {m.distance && (
-                  <span className="text-[10px] text-orange-500 font-medium shrink-0 flex items-center gap-0.5">
+                  <span className="text-[10px] text-orange-500 font-medium shrink-0 flex items-center gap-0.5 ml-1">
                     <Navigation className="w-2.5 h-2.5" />
                     {parseInt(m.distance) >= 1000
                       ? `${(parseInt(m.distance) / 1000).toFixed(1)}km`
@@ -493,20 +494,22 @@ function RestaurantMarkerList({ markers, sortUsed, onSortClick }: { markers: Map
                   </span>
                 )}
               </div>
-              <div className="mt-1.5 flex items-center gap-3 flex-wrap">
+              <div className="mt-1 flex items-center justify-between">
                 {m.address && (
-                  <span className="text-[10px] text-gray-400 dark:text-gray-500 truncate max-w-[180px]">{m.address}</span>
+                  <span className="text-[10px] text-gray-400 dark:text-gray-500 truncate flex-1 mr-2">{m.address}</span>
                 )}
-                {m.phone && (
-                  <a href={`tel:${m.phone}`} className="text-[10px] text-blue-500 flex items-center gap-0.5 hover:underline shrink-0">
-                    <Phone className="w-2.5 h-2.5" />{m.phone}
-                  </a>
-                )}
-                {m.place_url && (
-                  <a href={m.place_url} target="_blank" rel="noopener noreferrer" className="text-[10px] text-orange-500 flex items-center gap-0.5 hover:underline shrink-0">
-                    <ExternalLink className="w-2.5 h-2.5" />카카오맵
-                  </a>
-                )}
+                <div className="flex items-center gap-2 shrink-0">
+                  {m.phone && (
+                    <a href={`tel:${m.phone}`} aria-label="전화 걸기" className="text-gray-400 hover:text-orange-500 transition-colors" data-testid={`link-phone-${i}`}>
+                      <Phone className="w-3.5 h-3.5" />
+                    </a>
+                  )}
+                  {m.place_url && (
+                    <a href={m.place_url} target="_blank" rel="noopener noreferrer" aria-label="카카오맵에서 보기" className="text-gray-400 hover:text-orange-500 transition-colors" data-testid={`link-map-${i}`}>
+                      <MapPin className="w-3.5 h-3.5" />
+                    </a>
+                  )}
+                </div>
               </div>
             </div>
           ))}

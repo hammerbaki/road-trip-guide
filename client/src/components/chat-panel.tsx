@@ -441,7 +441,13 @@ if(markers&&markers.length){
   );
 }
 
-function RestaurantMarkerList({ markers }: { markers: MapMarker[] }) {
+const inferSortType = (text: string): string => {
+  const accuracyKeywords = ['인기', '평가가 좋은', '유명한'];
+  return accuracyKeywords.some(kw => text.includes(kw)) ? 'accuracy' : 'distance';
+};
+
+function RestaurantMarkerList({ markers, messageContent, onSortClick }: { markers: MapMarker[]; messageContent?: string; onSortClick?: (sortType: 'distance' | 'accuracy') => void }) {
+  const currentSort = messageContent ? inferSortType(messageContent) : 'distance';
   return (
     <div className="mt-1">
       <KakaoMapEmbed markers={markers} />
@@ -450,6 +456,20 @@ function RestaurantMarkerList({ markers }: { markers: MapMarker[] }) {
           <MapPin className="w-4 h-4 text-orange-500" />
           <span className="text-xs font-bold text-orange-700 dark:text-orange-300 tracking-wide">검색 결과 ({markers.length}곳)</span>
         </div>
+        {onSortClick && (
+          <div className="px-4 pb-2 flex items-center gap-2" data-testid="sort-chips">
+            <button
+              onClick={() => onSortClick('distance')}
+              className={`px-3 py-1 rounded-2xl text-[13px] font-medium transition-all ${currentSort === 'distance' ? 'bg-[#F97316] text-white' : 'bg-white border border-gray-200 text-gray-500 hover:border-orange-300'}`}
+              data-testid="sort-chip-distance"
+            >가까운순</button>
+            <button
+              onClick={() => onSortClick('accuracy')}
+              className={`px-3 py-1 rounded-2xl text-[13px] font-medium transition-all ${currentSort === 'accuracy' ? 'bg-[#F97316] text-white' : 'bg-white border border-gray-200 text-gray-500 hover:border-orange-300'}`}
+              data-testid="sort-chip-accuracy"
+            >인기순</button>
+          </div>
+        )}
         <div className="px-3 pb-3 flex flex-col gap-2">
           {markers.map((m, i) => (
             <div
@@ -1589,7 +1609,16 @@ export function ChatPanel({
                         </div>
                       )}
                       {msg.role === "atlas" && msg.markers && msg.markers.length > 0 && (
-                        <RestaurantMarkerList markers={msg.markers} />
+                        <RestaurantMarkerList
+                          markers={msg.markers}
+                          messageContent={msg.content}
+                          onSortClick={(sortType) => {
+                            const message = sortType === 'distance'
+                              ? '가까운순으로 다시 검색해줘'
+                              : '인기순으로 다시 검색해줘';
+                            sendWithArea(message);
+                          }}
+                        />
                       )}
                       {msg.role === "client" && (
                         <p className="text-[10px] text-gray-400 mt-0.5 text-right">나</p>

@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { type AgentMode, type BrandType, type ChatMode, type Persona } from "@shared/schema";
 import { PersonaSelector } from "@/components/persona-selector";
 import { Button } from "@/components/ui/button";
-import { Bot, User, Loader2, RotateCcw, Play, SkipForward, Send, MessageSquareText, Mic, ChevronDown, ChevronUp, RefreshCw, TrendingUp, TrendingDown, Smartphone, X, Search, Home, BarChart2, Briefcase, Plus, Square, Volume2, MapPin, Phone, ExternalLink, Navigation, UtensilsCrossed, Coffee, Users, MessageCircle, Clock } from "lucide-react";
+import { Bot, User, Loader2, RotateCcw, Play, SkipForward, Send, MessageSquareText, Mic, ChevronDown, ChevronUp, RefreshCw, TrendingUp, TrendingDown, Smartphone, X, Search, Home, BarChart2, Briefcase, Plus, Square, Volume2, MapPin, Phone, ExternalLink, Navigation, UtensilsCrossed, Coffee, Users, MessageCircle, Clock, CloudSun } from "lucide-react";
 import { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { useTypewriter } from "@/hooks/use-typewriter";
 import { useAudioRecorder } from "@/hooks/use-audio-recorder";
@@ -950,7 +950,7 @@ export function ChatPanel({
     const quickQuestions = isNamyeongdong ? [
       { label: "오늘 점심", text: "오늘 점심 뭐 먹을까? 추천해줘" },
       { label: "카페 추천", text: "근처 분위기 좋은 카페 알려줘" },
-      { label: "맛집 검색", text: "남영동 맛집 추천해줘" },
+      { label: "오늘 날씨", text: "오늘 날씨 어때? 날씨에 맞는 음식 추천해줘" },
       { label: "회식 장소", text: "회식하기 좋은 곳 추천해줘" },
     ] : [
       { label: "현재 주가", text: "삼성전자 현재 주가를 알려주세요" },
@@ -1424,7 +1424,7 @@ export function ChatPanel({
             </div>
 
             <div className={`${isNamyeongdong ? "bg-[#FFF8F0]" : "bg-[#E8EBF2]"} px-4 py-1.5 shrink-0`}>
-              <p className={`text-[10px] text-center ${isNamyeongdong ? "text-[#A66B1F]/60" : "text-[#1428A0]/60"}`}>{isNamyeongdong ? "남영동 · 서울역 · 숙대입구 · 남산 · 용산 맛집 가이드" : "IR 아틀라스 · 삼성전자 투자자관계"}</p>
+              <p className={`text-[10px] text-center ${isNamyeongdong ? "text-[#A66B1F]/60" : "text-[#1428A0]/60"}`}>{isNamyeongdong ? "남영동 · 서울역 · 숙대입구 · 남산 · 용산 맛집·날씨 가이드" : "IR 아틀라스 · 삼성전자 투자자관계"}</p>
             </div>
 
             {mobileActiveTab === "home" ? (
@@ -1445,7 +1445,7 @@ export function ChatPanel({
                         {[
                           { label: "오늘 점심", icon: <Clock className="w-4 h-4" />, text: "오늘 점심 뭐 먹을까? 추천해줘" },
                           { label: "카페 추천", icon: <Coffee className="w-4 h-4" />, text: `${AREA_CONFIGS[selectedArea].name} 근처 분위기 좋은 카페 알려줘` },
-                          { label: "맛집 검색", icon: <UtensilsCrossed className="w-4 h-4" />, text: `${AREA_CONFIGS[selectedArea].name} 맛집 추천해줘` },
+                          { label: "오늘 날씨", icon: <CloudSun className="w-4 h-4" />, text: "오늘 날씨 어때? 날씨에 맞는 음식 추천해줘" },
                           { label: "회식 장소", icon: <Users className="w-4 h-4" />, text: `${AREA_CONFIGS[selectedArea].name} 근처 회식하기 좋은 곳 추천해줘` },
                         ].map((item) => (
                           <button
@@ -1548,7 +1548,7 @@ export function ChatPanel({
                     </div>
                     <div>
                       <p className="text-xs font-medium text-gray-700">{isNamyeongdong ? "AI단길 맛집 가이드" : "삼성전자 IR 아틀라스"}</p>
-                      <p className="text-[11px] text-gray-400 mt-1">{isNamyeongdong ? "맛집을 검색해보세요!" : "아래 입력창에 질문을 입력하세요."}</p>
+                      <p className="text-[11px] text-gray-400 mt-1">{isNamyeongdong ? "맛집이나 날씨를 물어보세요!" : "아래 입력창에 질문을 입력하세요."}</p>
                     </div>
                   </div>
                 )}
@@ -1679,7 +1679,7 @@ export function ChatPanel({
                     isRecording ? "🎤 녹음 중..." :
                     isTranscribing ? "변환 중..." :
                     isAgentSpeaking ? "응답 중..." :
-                    isNamyeongdong ? "맛집을 검색해보세요..." :
+                    isNamyeongdong ? "맛집이나 날씨를 물어보세요..." :
                     "삼성전자 IR에 질문하세요..."
                   }
                   disabled={isLoading || isTyping || isRecording || isTranscribing}

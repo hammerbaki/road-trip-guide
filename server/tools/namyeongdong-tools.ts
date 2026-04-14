@@ -5,6 +5,16 @@ const KAKAO_API_URL = "https://dapi.kakao.com/v2/local/search/keyword.json";
 
 const CAFE_KEYWORDS = ["카페", "커피", "디저트", "베이커리", "케이크", "아이스크림", "빵", "브런치"];
 
+const FRANCHISE_FILTER: string[] = [
+  '파리바게뜨', '뚜레쥬르', '크리스피크림', '던킨',
+  '스타벅스', '투썸플레이스', '이디야', '메가커피', '컴포즈커피', '빽다방', '할리스',
+  '맥도날드', '버거킹', '롯데리아', 'KFC', '맘스터치', '노브랜드버거',
+  'CU', 'GS25', '세븐일레븐', '이마트24',
+  '교촌치킨', 'BBQ', 'BHC', '굽네치킨', '네네치킨',
+  '도미노피자', '피자헛', '미스터피자', '파파존스',
+  '본죽', '죽이야기', '김밥천국', '김가네'
+];
+
 export interface RestaurantResult {
   place_name: string;
   category_name: string;
@@ -42,7 +52,7 @@ export async function searchRestaurants(
   x: number = 126.9718,
   y: number = 37.5413,
   radius: number = 1000,
-  sort: 'distance' | 'accuracy' = 'distance',
+  sort: 'distance' | 'accuracy' = 'accuracy',
 ): Promise<SearchRestaurantsResponse> {
   if (!KAKAO_REST_API_KEY) {
     console.error("[Namyeongdong] KAKAO_REST_API_KEY not set");
@@ -78,8 +88,8 @@ export async function searchRestaurants(
 
     const data = resp.data;
 
-    const results: RestaurantResult[] = (data.documents || []).map(
-      (doc: any) => ({
+    const parseDocuments = (docs: any[]): RestaurantResult[] =>
+      docs.map((doc: any) => ({
         place_name: doc.place_name,
         category_name: doc.category_name,
         phone: doc.phone || "",
@@ -89,16 +99,33 @@ export async function searchRestaurants(
         y: doc.y,
         distance: doc.distance,
         place_url: doc.place_url,
-      }),
-    );
+      }));
+
+    const applyFranchiseFilter = (items: RestaurantResult[]) =>
+      items.filter(place => !FRANCHISE_FILTER.some(brand => (place.place_name || '').includes(brand)));
+
+    let results = parseDocuments(data.documents || []);
+    let filteredResults = applyFranchiseFilter(results);
+
+    if (filteredResults.length <= 2) {
+      const retryResp = await axios.get(KAKAO_API_URL, {
+        headers: { Authorization: `KakaoAK ${KAKAO_REST_API_KEY}` },
+        params: { query, x, y, radius, category_group_code: categoryCode, sort, size: 15 },
+        timeout: 5000,
+      });
+      const retryResults = parseDocuments(retryResp.data.documents || []);
+      filteredResults = applyFranchiseFilter(retryResults);
+    }
+
+    const finalResults = filteredResults.slice(0, 5);
 
     console.log(
-      `[Namyeongdong] search_restaurants: query="${query}" radius=${radius} sort=${sort} results=${results.length}`,
+      `[Namyeongdong] search_restaurants: query="${query}" radius=${radius} sort=${sort} raw=${results.length} filtered=${finalResults.length}`,
     );
 
     return {
-      results,
-      total_count: data.meta?.total_count || 0,
+      results: finalResults,
+      total_count: finalResults.length,
       query_used: query,
       radius_used: radius,
       center: { x, y },

@@ -184,7 +184,7 @@ export async function getNamyeongdongResponse(
             radius?: number;
             sort?: 'distance' | 'accuracy';
           };
-          lastSortUsed = input.sort || 'distance';
+          lastSortUsed = input.sort || 'accuracy';
           const defaultX = ctx.center?.x ?? 126.9718;
           const defaultY = ctx.center?.y ?? 37.5413;
           const defaultRadius = ctx.center?.radius ?? 1000;
@@ -193,7 +193,7 @@ export async function getNamyeongdongResponse(
             input.x ?? defaultX,
             input.y ?? defaultY,
             input.radius ?? defaultRadius,
-            input.sort ?? 'distance',
+            input.sort ?? 'accuracy',
           );
           toolResult = searchResult;
 

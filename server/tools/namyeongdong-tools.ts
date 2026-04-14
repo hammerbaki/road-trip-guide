@@ -23,6 +23,7 @@ export interface SearchRestaurantsResponse {
   query_used: string;
   radius_used: number;
   center: { x: number; y: number };
+  sort_used: string;
 }
 
 export interface MapMarker {
@@ -41,6 +42,7 @@ export async function searchRestaurants(
   x: number = 126.9718,
   y: number = 37.5413,
   radius: number = 1000,
+  sort: 'distance' | 'accuracy' = 'distance',
 ): Promise<SearchRestaurantsResponse> {
   if (!KAKAO_REST_API_KEY) {
     console.error("[Namyeongdong] KAKAO_REST_API_KEY not set");
@@ -50,6 +52,7 @@ export async function searchRestaurants(
       query_used: query,
       radius_used: radius,
       center: { x, y },
+      sort_used: sort,
     };
   }
 
@@ -67,7 +70,7 @@ export async function searchRestaurants(
         y,
         radius,
         category_group_code: categoryCode,
-        sort: "distance",
+        sort: sort,
         size: 5,
       },
       timeout: 5000,
@@ -90,7 +93,7 @@ export async function searchRestaurants(
     );
 
     console.log(
-      `[Namyeongdong] search_restaurants: query="${query}" radius=${radius} results=${results.length}`,
+      `[Namyeongdong] search_restaurants: query="${query}" radius=${radius} sort=${sort} results=${results.length}`,
     );
 
     return {
@@ -99,6 +102,7 @@ export async function searchRestaurants(
       query_used: query,
       radius_used: radius,
       center: { x, y },
+      sort_used: sort,
     };
   } catch (err: any) {
     console.error(
@@ -112,6 +116,7 @@ export async function searchRestaurants(
       query_used: query,
       radius_used: radius,
       center: { x, y },
+      sort_used: sort,
     };
   }
 }

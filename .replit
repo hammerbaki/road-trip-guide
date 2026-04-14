@@ -58,3 +58,8 @@ integrations = ["javascript_openai_ai_integrations:2.0.0", "elevenlabs:1.0.0", "
 [postMerge]
 path = "scripts/post-merge.sh"
 timeoutMs = 20000
+
+[userenv]
+
+[userenv.shared]
+KMA_API_KEY = "EPAKlDet6MXK1vhdVCgpJFD8a25+J2szibvuzPKyVB/S7h/PlcfAtNdKoQtYNh3aW+UUsVHUkl8Xb3aSbmQLCA=="

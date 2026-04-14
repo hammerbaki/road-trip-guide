@@ -714,6 +714,7 @@ export default function Dashboard() {
         fadeIn: true,
         charts: autoApiCharts.length > 0 ? autoApiCharts : undefined,
         markers: Array.isArray(data.markers) ? data.markers : undefined,
+        sort_used: data.sort_used,
       });
 
       setPendingChainMsgs(chainMsgs);
@@ -852,6 +853,7 @@ export default function Dashboard() {
         functionCalling: data.function_calling === true,
         charts: resolvedCharts.length > 0 ? resolvedCharts : undefined,
         markers: Array.isArray(data.markers) ? data.markers : undefined,
+        sort_used: data.sort_used,
       };
       const allMsgs = [...withClient, atlasMsg];
       setMessages(allMsgs);

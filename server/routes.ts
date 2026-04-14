@@ -212,6 +212,7 @@ export async function registerRoutes(
       let functionCalling = false;
       let irCharts: import("./agents/samsung-ir-agent").ChartData[] = [];
       let mapMarkers: import("./tools/namyeongdong-tools").MapMarker[] | null = null;
+      let sortUsed: string | undefined;
 
       if (mode === "brand") {
         atlasMessage = await getBrandAtlasResponse({
@@ -253,6 +254,7 @@ export async function registerRoutes(
         atlasMessage = ndResult.reply;
         functionCalling = ndResult.usedToolUse;
         mapMarkers = ndResult.markers;
+        sortUsed = ndResult.sort_used;
       } else {
         atlasMessage = await getCareerAtlasResponse({
           personaId: personaId || "manual",
@@ -273,6 +275,7 @@ export async function registerRoutes(
         function_calling: functionCalling,
         charts: irCharts,
         markers: mapMarkers,
+        sort_used: sortUsed,
       });
     } catch (error: any) {
       console.error("[ChatTurn] Error:", error.message || error);

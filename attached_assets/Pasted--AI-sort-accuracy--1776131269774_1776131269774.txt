@@ -1,0 +1,134 @@
+버그 현상
+사용자가 "추천해줘"라고 말하면 AI가 sort=accuracy로 검색하지만, 프론트엔드의 정렬 칩은 "가까운순"이 활성화된 상태로 표시됩니다. 결과 카드의 거리 순서가 43m → 252m → 167m → 128m → 42m처럼 뒤죽박죽인데도 "가까운순"이 켜져 있어 사용자가 혼란을 느낍니다.
+원인
+chat-panel.tsx의 inferSortType 함수가 AI 응답 텍스트에서 "추천순", "추천하는 곳" 키워드를 찾아서 정렬 타입을 추론합니다. 그런데 AI가 항상 이 키워드를 사용하지는 않습니다. 예를 들어 "이런 곳을 찾아봤어요"라고만 말하면 기본값 distance로 판단되어, 실제로는 accuracy로 검색했는데 "가까운순" 칩이 활성화됩니다.
+해결 방법
+텍스트 추론을 제거하고, 서버에서 실제 사용된 sort 값을 프론트엔드까지 전달합니다.
+
+아래 내용을 Replit AI에 보내세요.
+
+정렬 칩이 실제 정렬 기준과 다르게 표시되는 버그를 수정할 거야. 지금은 AI 응답 텍스트에서 "추천순" 키워드를 찾아서 정렬 타입을 추론하는데, AI가 그 단어를 안 쓰면 항상 "가까운순"으로 표시돼. 실제로는 accuracy로 검색했는데도.
+
+이 추론 방식을 버리고, 서버가 실제 사용한 sort 값을 직접 프론트엔드에 내려주는 방식으로 바꿀 거야.
+
+파일 3개를 수정해.
+
+## 수정 1: namyeongdong-agent.ts — sort_used를 응답 객체에 포함
+
+namyeongdong-agent.ts에서 NamyeongdongResponse 인터페이스에 sort_used 필드를 추가해:
+
+```typescript
+interface NamyeongdongResponse {
+  reply: string;
+  markers?: MapMarker[];
+  usedToolUse: boolean;
+  sort_used?: string;  // 추가: 'distance' | 'accuracy'
+}
+```
+
+그리고 Tool Use 처리 루프에서 search_restaurants 결과를 받을 때, toolBlock.input에서 sort 값을 캡처해야 해. search_restaurants Tool 호출을 처리하는 부분을 찾아서, toolBlock.input.sort 값을 변수에 저장해:
+
+```typescript
+// Tool Use 루프 안에서
+let lastSortUsed: string | undefined;
+
+// search_restaurants 호출 결과를 처리하는 분기에서:
+if (toolBlock.name === 'search_restaurants') {
+  lastSortUsed = (toolBlock.input as any).sort || 'distance';
+  // ... 기존 코드 (markers 파싱 등) ...
+}
+```
+
+정확한 변수 선언 위치는 Tool Use while 루프가 시작되기 직전이면 돼. 그래야 루프 안에서 갱신하고, 루프 끝나고 반환할 때 사용할 수 있어.
+
+최종 return문에서 sort_used를 포함해:
+
+```typescript
+return {
+  reply: finalText,
+  markers: markers.length > 0 ? markers : undefined,
+  usedToolUse: true,
+  sort_used: lastSortUsed  // 추가
+};
+```
+
+주의: Tool Use가 없는 경로 (usedToolUse: false)에서는 sort_used를 포함하지 않아도 돼 (undefined 그대로).
+
+## 수정 2: routes.ts — sort_used를 API 응답에 포함
+
+namyeongdong 라우트에서 클라이언트에 응답을 보내는 부분을 찾아. 현재 이런 구조일 거야:
+
+```typescript
+res.json({
+  text: result.reply,
+  audio_url: audioUrl,
+  markers: result.markers,
+  used_tool_use: result.usedToolUse
+});
+```
+
+여기에 sort_used를 추가해:
+
+```typescript
+res.json({
+  text: result.reply,
+  audio_url: audioUrl,
+  markers: result.markers,
+  used_tool_use: result.usedToolUse,
+  sort_used: result.sort_used  // 추가
+});
+```
+
+이것만 추가하면 돼. 다른 코드는 건드리지 마.
+
+## 수정 3: chat-panel.tsx — inferSortType 제거, 서버 응답의 sort_used 사용
+
+### 3-1. inferSortType 함수를 삭제해
+
+```typescript
+// 이 함수 전체를 삭제:
+const inferSortType = (text: string): string => {
+  const accuracyKeywords = ['추천순', '추천하는 곳'];
+  return accuracyKeywords.some(kw => text.includes(kw)) ? 'accuracy' : 'distance';
+};
+```
+
+### 3-2. API 응답 수신 부분에서 sort_used를 파싱해
+
+서버로부터 응답을 받는 부분 (fetch 후 response.json()으로 파싱하는 곳)에서, data.sort_used를 추출해서 메시지 객체에 포함해:
+
+```typescript
+// API 응답을 파싱한 후 assistant 메시지를 만드는 부분에서:
+const assistantMessage: SimMessage = {
+  role: 'assistant',
+  content: data.text,
+  markers: data.markers,
+  sort_used: data.sort_used  // 서버에서 받은 값 직접 사용
+};
+```
+
+### 3-3. 정렬 칩 렌더링에서 inferSortType 호출을 msg.sort_used로 교체해
+
+현재 정렬 칩의 활성 상태를 결정하는 코드가 inferSortType(msg.content)를 사용하고 있을 거야. 이걸 msg.sort_used로 바꿔:
+
+수정 전 (이런 패턴일 거야):
+```typescript
+const currentSort = inferSortType(msg.content);
+```
+
+수정 후:
+```typescript
+const currentSort = msg.sort_used || 'distance';
+```
+
+inferSortType을 호출하는 곳이 여러 군데면 전부 msg.sort_used || 'distance'로 교체해.
+
+---
+
+세 파일 다 수정했으면, 서버 재시작 후 아래 3가지를 테스트해줘:
+
+1. "삼겹살집 알려줘" → 거리순 검색되고, "가까운순" 칩이 활성화되는지 확인. 결과 카드의 거리가 오름차순(가까운→먼)인지 확인.
+2. "괜찮은 삼겹살집 추천해줘" → 추천순 검색되고, "추천순" 칩이 활성화되는지 확인. 결과의 거리가 반드시 오름차순일 필요 없음 (추천순이니까).
+3. "오늘 날씨에 맞는 음식 추천해줘" → 날씨 확인 후 음식 추천순 검색, "추천순" 칩이 활성화되는지 확인. (이 케이스가 이전에 버그가 발생한 정확한 시나리오야.)
+
+끝나면 테스트 결과를 알려줘.

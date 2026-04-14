@@ -72,6 +72,7 @@ export interface SimMessage {
   functionCalling?: boolean;
   charts?: ChartData[];
   markers?: MapMarker[];
+  sort_used?: string;
 }
 
 function ChartCard({ chart }: { chart: ChartData }) {
@@ -441,13 +442,8 @@ if(markers&&markers.length){
   );
 }
 
-const inferSortType = (text: string): string => {
-  const accuracyKeywords = ['추천순', '추천하는 곳'];
-  return accuracyKeywords.some(kw => text.includes(kw)) ? 'accuracy' : 'distance';
-};
-
-function RestaurantMarkerList({ markers, messageContent, onSortClick }: { markers: MapMarker[]; messageContent?: string; onSortClick?: (sortType: 'distance' | 'accuracy') => void }) {
-  const currentSort = messageContent ? inferSortType(messageContent) : 'distance';
+function RestaurantMarkerList({ markers, sortUsed, onSortClick }: { markers: MapMarker[]; sortUsed?: string; onSortClick?: (sortType: 'distance' | 'accuracy') => void }) {
+  const currentSort = sortUsed || 'distance';
   return (
     <div className="mt-1">
       <KakaoMapEmbed markers={markers} />
@@ -1611,7 +1607,7 @@ export function ChatPanel({
                       {msg.role === "atlas" && msg.markers && msg.markers.length > 0 && (
                         <RestaurantMarkerList
                           markers={msg.markers}
-                          messageContent={msg.content}
+                          sortUsed={msg.sort_used}
                           onSortClick={(sortType) => {
                             const message = sortType === 'distance'
                               ? '가까운순으로 다시 검색해줘'

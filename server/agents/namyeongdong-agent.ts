@@ -101,6 +101,7 @@ export interface NamyeongdongResponse {
   reply: string;
   usedToolUse: boolean;
   markers: MapMarker[] | null;
+  sort_used?: string;
 }
 
 export function clearNamyeongdongCache() {
@@ -150,6 +151,7 @@ export async function getNamyeongdongResponse(
 
   let usedToolUse = false;
   let markers: MapMarker[] | null = null;
+  let lastSortUsed: string | undefined;
 
   for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
     const response = await anthropic.messages.create({
@@ -182,6 +184,7 @@ export async function getNamyeongdongResponse(
             radius?: number;
             sort?: 'distance' | 'accuracy';
           };
+          lastSortUsed = input.sort || 'distance';
           const defaultX = ctx.center?.x ?? 126.9718;
           const defaultY = ctx.center?.y ?? 37.5413;
           const defaultRadius = ctx.center?.radius ?? 1000;
@@ -244,7 +247,7 @@ export async function getNamyeongdongResponse(
       `[Namyeongdong] Final response (round ${round + 1}): ${reply.substring(0, 100)}`,
     );
 
-    return { reply, usedToolUse, markers };
+    return { reply, usedToolUse, markers, sort_used: lastSortUsed };
   }
 
   return {

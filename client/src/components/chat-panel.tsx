@@ -448,24 +448,26 @@ function RestaurantMarkerList({ markers, sortUsed, onSortClick }: { markers: Map
     <div className="mt-1">
       <KakaoMapEmbed markers={markers} />
       <div className="mt-2 rounded-2xl overflow-hidden border border-orange-200 dark:border-orange-800/40 bg-gradient-to-b from-orange-50 to-white dark:from-orange-950/20 dark:to-[#0B1628]" data-testid="restaurant-marker-list">
-        <div className="px-4 pt-3 pb-2 flex items-center gap-2">
-          <MapPin className="w-4 h-4 text-orange-500" />
-          <span className="text-xs font-bold text-orange-700 dark:text-orange-300 tracking-wide">검색 결과 ({markers.length}곳)</span>
-        </div>
-        {onSortClick && (
-          <div className="px-4 pb-2 flex items-center gap-2" data-testid="sort-chips">
-            <button
-              onClick={() => onSortClick('accuracy')}
-              className={`px-3 py-1 rounded-2xl text-[13px] font-medium transition-all ${currentSort === 'accuracy' ? 'bg-[#F97316] text-white' : 'bg-white border border-gray-200 text-gray-500 hover:border-orange-300'}`}
-              data-testid="sort-chip-accuracy"
-            >추천순</button>
-            <button
-              onClick={() => onSortClick('distance')}
-              className={`px-3 py-1 rounded-2xl text-[13px] font-medium transition-all ${currentSort === 'distance' ? 'bg-[#F97316] text-white' : 'bg-white border border-gray-200 text-gray-500 hover:border-orange-300'}`}
-              data-testid="sort-chip-distance"
-            >가까운순</button>
+        <div className="px-4 pt-3 pb-2 flex items-center justify-between">
+          <div className="flex items-center gap-1.5">
+            <MapPin className="w-4 h-4 text-orange-500" />
+            <span className="text-xs font-bold text-orange-700 dark:text-orange-300 tracking-wide">검색 결과 ({markers.length}곳)</span>
           </div>
-        )}
+          {onSortClick && (
+            <div className="flex items-center gap-2" data-testid="sort-chips">
+              <button
+                onClick={() => onSortClick('accuracy')}
+                className={`px-2.5 py-0.5 rounded-full text-xs font-medium transition-all ${currentSort === 'accuracy' ? 'bg-[#F97316] text-white' : 'bg-white border border-gray-200 text-gray-500 hover:border-orange-300'}`}
+                data-testid="sort-chip-accuracy"
+              >추천순</button>
+              <button
+                onClick={() => onSortClick('distance')}
+                className={`px-2.5 py-0.5 rounded-full text-xs font-medium transition-all ${currentSort === 'distance' ? 'bg-[#F97316] text-white' : 'bg-white border border-gray-200 text-gray-500 hover:border-orange-300'}`}
+                data-testid="sort-chip-distance"
+              >가까운순</button>
+            </div>
+          )}
+        </div>
         <div className="px-3 pb-3 flex flex-col gap-2">
           {markers.map((m, i) => (
             <div

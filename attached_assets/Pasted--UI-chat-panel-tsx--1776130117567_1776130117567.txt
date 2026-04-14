@@ -1,0 +1,100 @@
+마지막 작업이야. 검색 결과 영역에 정렬 칩 UI를 추가하고 테스트해.
+
+## 작업: chat-panel.tsx — 검색 결과 카드에 정렬 칩 추가
+
+현재 검색 결과가 표시될 때 "검색 결과 (5곳)" 같은 헤더가 있잖아. 그 바로 아래에 정렬 선택 칩 2개를 추가해.
+
+### UI 구조
+검색 결과 (5곳)
+[가까운순] [추천순]        ← 추가할 정렬 칩
+━━━━━━━━━━━━━━━━━━━━━━
+
+제일어버이순대 본점 ...
+평창육회 ...
+
+
+### 구현 요구사항
+
+1. 칩은 2개: "가까운순", "추천순"
+2. 현재 적용된 정렬에 해당하는 칩이 활성화 상태 (주 색상 #F97316 배경, 흰색 텍스트)
+3. 비활성 칩은 흰색 배경, 회색 테두리, 회색 텍스트
+4. 칩 스타일: 둥근 모서리(border-radius: 16px), 패딩 4px 12px, 폰트 13px
+5. 칩을 탭하면 해당 정렬로 같은 검색어를 재검색
+
+### 정렬 칩 클릭 시 동작
+
+칩을 탭하면, 마지막 검색에 사용된 query를 그대로 유지하면서 sort만 바꿔서 재검색해야 해. 이를 위해:
+
+1. API 응답에 sort_used 필드가 있어 (2단계에서 추가함). 이걸로 현재 어떤 정렬인지 판단해.
+2. 칩 클릭 시 "가까운순으로 다시 검색해줘" 또는 "추천순으로 다시 검색해줘"를 채팅 메시지로 자동 전송해. AI가 시스템 프롬프트의 정렬 규칙에 따라 sort 파라미터를 바꿔서 재검색할 거야.
+
+```typescript
+// 정렬 칩 클릭 핸들러 예시
+const handleSortChipClick = (sortType: 'distance' | 'accuracy') => {
+  const message = sortType === 'distance' 
+    ? '가까운순으로 다시 검색해줘'
+    : '추천순으로 다시 검색해줘';
+  sendMessage(message);
+};
+```
+
+화면에는 사용자 메시지("추천순으로 다시 검색해줘")가 표시되고, AI가 정렬을 바꿔서 새 결과를 보여줄 거야. 이 방식이 가장 기존 구조를 덜 건드려.
+
+### 메시지 인터페이스 수정
+
+API 응답에서 sort_used를 받아올 수 있도록 메시지 인터페이스에 추가해:
+
+```typescript
+interface SimMessage {
+  role: 'user' | 'assistant';
+  content: string;
+  charts?: ChartData[];
+  markers?: MapMarker[];
+  sort_used?: string;  // 추가: 'distance' 또는 'accuracy'
+}
+```
+
+### API 응답 처리
+
+서버 응답의 markers와 함께 sort_used도 전달돼야 해. routes.ts에서 namyeongdong 응답을 보낼 때:
+
+현재 응답 구조:
+```typescript
+res.json({
+  text: result.reply,
+  audio_url: audioUrl,
+  markers: result.markers,
+  used_tool_use: result.usedToolUse
+});
+```
+
+여기에 sort_used를 추가하려면 namyeongdong-agent.ts에서 sort_used도 추출해야 하는데, 이건 복잡하니까 더 간단한 방법을 써. 검색 결과 카드에서 sort_used를 직접 표시하지 말고, 기본값을 "distance"로 두고, AI 응답 텍스트에 "추천순"이라는 표현이 포함되면 "accuracy"로 판단해:
+
+```typescript
+// 간단한 방법: AI 응답 텍스트에서 정렬 유형 추론
+const inferSortType = (text: string): string => {
+  const accuracyKeywords = ['추천순', '추천하는 곳'];
+  return accuracyKeywords.some(kw => text.includes(kw)) ? 'accuracy' : 'distance';
+};
+```
+
+이 방식이면 routes.ts, agent.ts를 건드리지 않아도 돼.
+
+### 권역 칩과의 스타일 통일
+
+기존 검색 범위 카드의 권역 칩과 같은 디자인 언어를 사용해:
+- 선택 상태: 배경 #F97316, 텍스트 white, border 없음
+- 미선택 상태: 배경 white, 테두리 1px solid #E5E7EB, 텍스트 #6B7280
+- 칩 크기는 권역 칩보다 약간 작게 (패딩 4px 12px, 폰트 13px)
+- 두 칩 사이 간격: 8px
+
+## 테스트 (서버 재시작 후)
+
+아래 4가지를 채팅에 입력해서 확인해줘:
+
+1. "삼겹살집 알려줘" → 거리순으로 검색되고, 결과 카드에 "가까운순" 칩이 활성화 상태인지 확인
+2. "괜찮은 삼겹살집 추천해줘" → 추천순으로 검색되고, "추천순" 칩이 활성화 상태인지 확인. AI가 "카카오맵 추천순으로 찾아봤어요" 같은 표현을 쓰는지 확인. "별점이 높은", "리뷰가 많은" 같은 표현은 안 나와야 함.
+3. 결과가 나온 상태에서 비활성 칩("추천순")을 탭 → 같은 음식으로 추천순 재검색이 되는지 확인
+4. "오늘 날씨 어때?" → 날씨 기능이 여전히 정상 작동하는지 확인 (기존 기능 깨지지 않았는지)
+
+끝나면 테스트 결과를 알려줘.

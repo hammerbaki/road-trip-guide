@@ -442,7 +442,7 @@ if(markers&&markers.length){
 }
 
 const inferSortType = (text: string): string => {
-  const accuracyKeywords = ['인기', '평가가 좋은', '유명한'];
+  const accuracyKeywords = ['추천순', '추천하는 곳'];
   return accuracyKeywords.some(kw => text.includes(kw)) ? 'accuracy' : 'distance';
 };
 
@@ -467,7 +467,7 @@ function RestaurantMarkerList({ markers, messageContent, onSortClick }: { marker
               onClick={() => onSortClick('accuracy')}
               className={`px-3 py-1 rounded-2xl text-[13px] font-medium transition-all ${currentSort === 'accuracy' ? 'bg-[#F97316] text-white' : 'bg-white border border-gray-200 text-gray-500 hover:border-orange-300'}`}
               data-testid="sort-chip-accuracy"
-            >인기순</button>
+            >추천순</button>
           </div>
         )}
         <div className="px-3 pb-3 flex flex-col gap-2">
@@ -1615,7 +1615,7 @@ export function ChatPanel({
                           onSortClick={(sortType) => {
                             const message = sortType === 'distance'
                               ? '가까운순으로 다시 검색해줘'
-                              : '인기순으로 다시 검색해줘';
+                              : '추천순으로 다시 검색해줘';
                             sendWithArea(message);
                           }}
                         />

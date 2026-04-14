@@ -4,6 +4,7 @@ import * as path from "path";
 import { fileURLToPath } from "url";
 import {
   searchRestaurants,
+  getWeather,
   type MapMarker,
 } from "../tools/namyeongdong-tools";
 
@@ -208,6 +209,12 @@ export async function getNamyeongdongResponse(
             error: "카카오 API 호출 실패",
             details: String(err),
           };
+        }
+      } else if (toolBlock.name === "get_weather") {
+        try {
+          toolResult = await getWeather();
+        } catch (err) {
+          toolResult = { error: '날씨 정보 조회 실패', details: String(err) };
         }
       } else {
         toolResult = { error: `Unknown tool: ${toolBlock.name}` };

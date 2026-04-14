@@ -1,0 +1,97 @@
+첫 번째 작업이야. 백엔드 파일 2개를 수정해줘.
+
+## 작업 A: namyeongdong-tools.ts — searchRestaurants에 sort 파라미터 추가
+
+searchRestaurants 함수의 시그니처에 sort 파라미터를 추가하고, axios 호출의 params에 반영해.
+
+수정 전 (함수 시그니처):
+```typescript
+export async function searchRestaurants(
+  query: string,
+  x: number = 126.9718,
+  y: number = 37.5413,
+  radius: number = 1000
+): Promise<SearchRestaurantsResponse> {
+```
+
+수정 후:
+```typescript
+export async function searchRestaurants(
+  query: string,
+  x: number = 126.9718,
+  y: number = 37.5413,
+  radius: number = 1000,
+  sort: 'distance' | 'accuracy' = 'distance'
+): Promise<SearchRestaurantsResponse> {
+```
+
+axios params에서 sort 값을 반영해:
+
+수정 전:
+```typescript
+params: {
+  query: query,
+  x, y, radius,
+  category_group_code: categoryCode,
+  sort: 'distance',
+  size: 5
+}
+```
+
+수정 후:
+```typescript
+params: {
+  query: query,
+  x, y, radius,
+  category_group_code: categoryCode,
+  sort: sort,
+  size: 5
+}
+```
+
+반환값에도 어떤 정렬을 사용했는지 포함해. SearchRestaurantsResponse 인터페이스에 sort_used 필드를 추가해:
+
+```typescript
+export interface SearchRestaurantsResponse {
+  results: RestaurantResult[];
+  total_count: number;
+  query_used: string;
+  radius_used: number;
+  center: { x: number; y: number };
+  sort_used: string;  // 추가
+}
+```
+
+return문에도 추가:
+```typescript
+return {
+  results,
+  total_count: data.meta?.total_count || 0,
+  query_used: query,
+  radius_used: radius,
+  center: { x, y },
+  sort_used: sort  // 추가
+};
+```
+
+기존 getWeather 함수와 다른 코드는 건드리지 마.
+
+## 작업 B: namyeongdong_tools_definition.json — sort 파라미터 추가
+
+search_restaurants의 input_schema > properties에 sort 필드를 추가해:
+
+```json
+"sort": {
+  "type": "string",
+  "enum": ["distance", "accuracy"],
+  "description": "정렬 기준. distance는 거리순(기본값), accuracy는 카카오맵 추천순. 사용자가 '추천해줘', '잘하는 곳', '괜찮은 곳', '좋은 곳'을 강조하면 accuracy를 사용합니다."
+}
+```
+
+기존 query, radius, x, y 필드는 그대로 유지하고, sort만 추가해. required 배열에는 추가하지 마 (기본값 distance를 사용하면 되니까).
+
+description도 수정해. 현재 "거리순으로 정렬된 결과를 반환합니다"를 "거리순 또는 카카오맵 추천순으로 정렬된 결과를 반환합니다"로 변경해.
+
+get_weather Tool은 건드리지 마.
+
+두 파일 다 수정했으면 알려줘.

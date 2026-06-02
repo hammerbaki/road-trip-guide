@@ -6,3 +6,9 @@ id = "gNYAu3gHJdATMhgHHHvby"
 uri = "file://exports/namyeongdong_chatbot_files.tar.gz"
 type = "unspecified"
 title = "남영동 챗봇 핵심 파일 모음 (README 강화본)"
+
+[[outputs]]
+id = "-_HAhUFW-XWk1YHN7ObYc"
+uri = "file://exports/atlas_simulator_full_project.tar.gz"
+type = "unspecified"
+title = "Atlas Simulator 전체 프로젝트 소스 (tar.gz)"
